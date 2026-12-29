@@ -171,7 +171,7 @@ describe('Cartesian charts place values where their axes say', () => {
     const box = all('svg')[0].getBoundingClientRect();
     all('svg')[0].dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: box.left + 300, clientY: box.top + 100 }));
     fixture.detectChanges();
-    expect(all('.recharts-default-tooltip')[0]?.textContent).toMatch(/75|50|25/);
+    expect(all('.recharts-tooltip-item').map(item => item.textContent!.replace(/\s+/g, ''))).toEqual(['v/w:75']);
   });
 
   it('scatter chart', async () => {
