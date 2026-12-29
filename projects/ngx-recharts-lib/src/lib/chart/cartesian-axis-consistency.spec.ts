@@ -1,5 +1,6 @@
 import { Component, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { AreaComponent } from '../cartesian/area.component';
 import { BarComponent } from '../cartesian/bar.component';
 import { CartesianGridComponent } from '../cartesian/cartesian-grid.component';
@@ -153,6 +154,12 @@ class IndependentSameKeyHost { data = DATA; }
     <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
   </ngx-bar-chart>` })
 class CategoryYExpandHost { data = DATA; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-area-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent" stackOffset="silhouette">
+    <svg:g ngx-area dataKey="v" stackId="s"></svg:g><svg:g ngx-area dataKey="w" stackId="s"></svg:g>
+  </ngx-area-chart>` })
+class IndependentSilhouetteHost { data = DATA; }
 
 async function render(host: Type<unknown>) {
   const fixture = TestBed.createComponent(host);
@@ -325,6 +332,12 @@ describe('Cartesian charts place values where their axes say', () => {
     const { all } = await render(CategoryYExpandHost);
     const [v, w] = [bars(all)[0], bars(all)[3]];
     expect(num(v, 'height') + num(w, 'height')).toBeCloseTo(num(all('g > rect')[0], 'height'), -0.5);
+  });
+
+  it('independent y domains: stacked areas touch each other', async () => {
+    const { fixture } = await render(IndependentSilhouetteHost);
+    const [v, w] = fixture.debugElement.queryAll(By.directive(AreaComponent)).map(el => (el.componentInstance as AreaComponent).points());
+    v.forEach((point, i) => expect(w[i].y0).toBeCloseTo(point.y!, 0));
   });
 
   it('composed chart: a line and a stack share the axis', async () => {

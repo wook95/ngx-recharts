@@ -126,22 +126,32 @@ try {
     await page.addScriptTag({ content: outputFiles[0].text });
     return page;
   };
-  // Every chart type has its own page, so they can be measured at the same time
-  await Promise.all(Object.keys(reference).map(async kind => {
+  const probe = await open();
+  const [fractions, names] = await probe.evaluate(() => [window.fractions, window.names]);
+  const measure = async (page, kind, name) => {
+    await page.mouse.move(890, 690);
+    await page.evaluate(([k, n]) => window.show(k, n), [kind, name]);
+    await page.waitForTimeout(80);
+    const { bars, lines, dots, areas, curves, areaDots, ...still } = await page.evaluate(() => window.measure());
+    const hover = [];
+    for (const f of fractions) {
+      await page.mouse.move(still.plot.x + still.plot.width * f, still.plot.y + 50);
+      await page.waitForTimeout(60);
+      hover.push(await page.evaluate(() => window.measureHover()));
+    }
+    return { ...still, ...{ bar: { bars }, area: { areas, curves, dots: areaDots }, line: { lines, dots } }[kind], hover };
+  };
+
+  // Fixed order of cases, measured by several pages at the same time
+  const queue = Object.entries(names).flatMap(([kind, list]) => list.map(name => {
+    reference[kind][name] = null;
+    return [kind, name];
+  }));
+  await Promise.all(Array.from({ length: 8 }, async () => {
     const page = await open();
-    const [fractions, names] = await page.evaluate(k => [window.fractions, window.names[k]], kind);
-    for (const name of names) {
-      await page.mouse.move(890, 690);
-      await page.evaluate(([k, n]) => window.show(k, n), [kind, name]);
-      await page.waitForTimeout(80);
-      const { bars, lines, dots, areas, curves, areaDots, ...still } = await page.evaluate(() => window.measure());
-      const hover = [];
-      for (const f of fractions) {
-        await page.mouse.move(still.plot.x + still.plot.width * f, still.plot.y + 50);
-        await page.waitForTimeout(60);
-        hover.push(await page.evaluate(() => window.measureHover()));
-      }
-      reference[kind][name] = { ...still, ...{ bar: { bars }, area: { areas, curves, dots: areaDots }, line: { lines, dots } }[kind], hover };
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const [kind, name] = next;
+      reference[kind][name] = await measure(page, kind, name);
     }
   }));
 } finally {

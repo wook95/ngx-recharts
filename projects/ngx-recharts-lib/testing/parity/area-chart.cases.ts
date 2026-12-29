@@ -40,6 +40,12 @@ const base: AreaParityCase = {
 const stack = (...keys: string[]): ParityArea[] => keys.map(dataKey => ({ dataKey, stackId: 's' }));
 const stacked: AreaParityCase = { ...base, areas: stack('a', 'b') };
 
+/**
+ * With a row that has no x, recharts 3.3.0 shows the first row and a cursor at 0 while the pointer is
+ * at the right end. That is a defect of the original, so only the drawing is compared.
+ */
+export const AREA_CASES_WITHOUT_HOVER = ['numberXGap'];
+
 export const AREA_CHART_CASES: Record<string, AreaParityCase> = {
   single: base,
   dots: { ...base, areas: [{ dataKey: 'a', dot: true }] },
@@ -85,6 +91,12 @@ export const AREA_CHART_CASES: Record<string, AreaParityCase> = {
   },
   hidden: { ...base, areas: stack('a', 'b', 'c').map((area, i) => ({ ...area, hide: i === 1 })) },
   ownData: { ...base, data: [], areas: [{ dataKey: 'a', data }] },
+  allHidden: { ...base, areas: [{ dataKey: 'a', hide: true }] },
+  stackWithOwnData: { ...base, areas: [{ dataKey: 'a', stackId: 's' }, { dataKey: 'b', stackId: 's', data: [...data].reverse().slice(0, 3) }] },
+  numberX: { ...base, xAxes: [{ dataKey: 'c', type: 'number' }], data: data.map((d, i) => ({ ...d, c: [1, 3, 4, 6, 9][i] })) },
+  numberXGap: { ...base, xAxes: [{ dataKey: 'c', type: 'number' }], data: data.map((d, i) => ({ ...d, c: [1, 3, null, 6, 9][i] })) },
+  numericTexts: { ...stacked, data: data.map(d => ({ ...d, a: String(d.a) })) },
+  allNullConnected: { ...base, areas: stack('a', 'b').map(area => ({ ...area, connectNulls: true })), data: data.map(d => ({ ...d, a: null, b: null })) },
   duplicateNames: { ...stacked, data: data.map((d, i) => ({ ...d, name: i === 3 ? 'A' : d.name })) },
   singleRow: { ...stacked, data: data.slice(0, 1) },
   resized: { ...stacked, width: 450, height: 300 },

@@ -263,16 +263,16 @@ export class LineComponent implements OnDestroy {
     const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data)
       ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
 
-    return data.flatMap((item, index) => {
+    return data.map((item, index): LinePoint => {
       const x = xAxis ? xAxis.position(item, index) : xScale!(index);
-      if (x === null) return [];
       const value = getNullableNumericValue(item, dataKey);
-      return [{
-        x: Number(x.toFixed(1)),
-        y: value === null ? null : Number(yScale(value).toFixed(1)),
+      // Without a place on the x axis the row interrupts the line, like one without a value
+      return {
+        x: Number((x ?? 0).toFixed(1)),
+        y: x === null || value === null ? null : Number(yScale(value).toFixed(1)),
         value,
         payload: item,
-      }];
+      };
     });
   });
 

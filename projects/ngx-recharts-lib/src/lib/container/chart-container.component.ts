@@ -447,10 +447,8 @@ export class ChartContainerComponent {
     color: string;
     payload: ChartData;
   }> {
-    const registeredItems = this.registryService?.visibleItems() ?? [];
-    
-    if (registeredItems.length > 0) {
-      return registeredItems.map(graphicalItem => {
+    if (this.registryService?.items().length) {
+      return this.registryService.visibleItems().map(graphicalItem => {
         const rows = graphicalItem.data ?? this.data();
         const row = rows[indexIn(rows)];
         return {

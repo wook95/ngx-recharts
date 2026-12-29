@@ -290,12 +290,12 @@ export class BarComponent implements OnDestroy {
       barCategoryGap: this.chartDataService?.barCategoryGap() ?? '10%',
       maxBarSize: this.maxBarSize(),
     });
-    const values = self.stackId != null ? this.axisService?.stackedValues(self, data) : undefined;
+    const values = self.stackId != null ? this.axisService?.stackedValues(self) : undefined;
 
     // Outside of a chart, or next to a category y axis, the bar scales itself
     const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data, self.stackId)
       ?? this.scaleService.createLinearScale(
-        this.axisService?.stackDomain(self, data) ?? this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
+        this.axisService?.stackDomain(self) ?? this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
     const [low, high] = [...yScale.domain()].sort((a, b) => a - b);
     const clamp = (value: number) => Math.max(low, Math.min(high, value));
 

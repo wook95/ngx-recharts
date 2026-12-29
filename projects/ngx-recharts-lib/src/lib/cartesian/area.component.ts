@@ -167,7 +167,6 @@ export class AreaComponent implements OnDestroy {
   xAxisId = input<string | number>(0);
   yAxisId = input<string | number>(0);
   stackId = input<string | undefined>(undefined);
-  categoryKey = input<string>('name');
 
   areaClick = output<ChartMouseEvent>();
   areaMouseDown = output<ChartMouseEvent>();
@@ -210,30 +209,33 @@ export class AreaComponent implements OnDestroy {
     const plotArea = this.plotArea();
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
-    const stacked = this.stackId() == null ? undefined : this.axisService?.stackedValues(this.item(), data);
+    const stacked = this.stackId() == null ? undefined : this.axisService?.stackedValues(this.item());
     const xAxis = this.axisService?.axis('x', this.xAxisId());
-    // Outside of a chart, or next to a category y axis, the area scales itself
     const xScale = this.scaleService.createLinearScale([0, data.length - 1], [0, plotArea.width]);
-    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data, this.stackId())
+    const sharedScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data, this.stackId());
+    const onCategoryAxis = this.axisService?.axis('y', this.yAxisId())?.settings.type === 'category';
+    // The axis has nothing to show, so neither has the area
+    if (this.axisService && !sharedScale && !onCategoryAxis) return [];
+    // Outside of a chart, or next to a category y axis, the area scales itself
+    const yScale = sharedScale
       ?? this.scaleService.createLinearScale(
-        this.axisService?.stackDomain(this.item(), data) ?? this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
+        this.axisService?.stackDomain(this.item()) ?? this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
     const base = this.resolveBaseValue(yScale.domain() as [number, number]);
 
-    return data.flatMap((item, index): AreaPoint[] => {
+    return data.map((item, index): AreaPoint => {
       const x = xAxis ? xAxis.position(item, index) : xScale(index);
-      if (x === null) return [];
 
       const own = getValueRange(item, dataKey);
       const isRange = Array.isArray(item[dataKey]);
       const [from, to] = stacked?.[index] ?? (isRange ? own : null) ?? [base, own?.[1]];
-      const missing = to === undefined || (own === null && !(stacked && this.connectNulls()));
-      return [{
-        x: Number(x.toFixed(1)),
+      const missing = x === null || to === undefined || (own === null && !(stacked && this.connectNulls()));
+      return {
+        x: Number((x ?? 0).toFixed(1)),
         y: missing ? null : Number(yScale(to).toFixed(1)),
         y0: Number(yScale(from).toFixed(1)),
         value: isRange ? item[dataKey] : own?.[1] ?? null,
         payload: item,
-      }];
+      };
     });
   });
 

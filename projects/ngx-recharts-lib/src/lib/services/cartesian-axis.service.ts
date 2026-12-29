@@ -180,21 +180,39 @@ export class CartesianAxisService {
    * Start and end value of a bar or area for every row, on top of the items below it in its stack.
    * Items are stacked when they share the y axis and the stack id.
    */
-  stackedValues(bar: GraphicalItemInfo, rows: ChartData[]): [number, number][] {
-    const stack = this.itemsOf('y', bar.yAxisId).filter(item => isStackable(item) && item.stackId === bar.stackId);
-    const series = d3Stack<ChartData, GraphicalItemInfo>()
+  stackedValues(item: GraphicalItemInfo): [number, number][] {
+    const stack = this.itemsOf('y', item.yAxisId).filter(other => isStackable(other) && other.stackId === item.stackId);
+    // Items may have their own rows. They meet by row number, or by name where bars share bands that way.
+    const bandKey = this.sharedBandKey(item.xAxisId);
+    const placeOf = (row: ChartData, index: number) => (bandKey ? nameOf(row, bandKey) : index);
+    const places = new Map<string | number, Map<string, ChartData>>();
+    for (const other of stack) {
+      (other.data ?? this.chartData.data()).forEach((row, index) => {
+        const place = placeOf(row, index);
+        places.set(place, (places.get(place) ?? new Map()).set(other.id, row));
+      });
+    }
+
+    const series = d3Stack<Map<string, ChartData>, GraphicalItemInfo>()
       .keys(stack)
-      .value((row, item) => getNumericDataValue(row, item.dataKey))
-      .offset(getD3StackOffset(this.chartData.stackOffset()))(rows);
-    return series.find(({ key }) => key.id === bar.id)?.map(([from, to]) => [from, to]) ?? [];
+      .value((rows, { id, dataKey }) => (rows.has(id) ? getNumericDataValue(rows.get(id)!, dataKey) : 0))
+      .offset(getD3StackOffset(this.chartData.stackOffset()))([...places.values()])
+      .find(({ key }) => key.id === item.id);
+    if (!series) return [];
+
+    const order = new Map([...places.keys()].map((place, index) => [place, index]));
+    return (item.data ?? this.chartData.data()).map((row, index) => {
+      const [from, to] = series[order.get(placeOf(row, index))!];
+      return [from, to];
+    });
   }
 
   /** Extent of the whole stack of a bar, including zero */
-  stackDomain(bar: GraphicalItemInfo, rows: ChartData[]): NumberDomain | undefined {
+  stackDomain(bar: GraphicalItemInfo): NumberDomain | undefined {
     if (bar.stackId == null) return undefined;
     const totals = this.itemsOf('y', bar.yAxisId)
       .filter(item => isStackable(item) && item.stackId === bar.stackId)
-      .flatMap(item => this.stackedValues(item, rows).flat());
+      .flatMap(item => this.stackedValues(item).flat());
     return totals.reduce<NumberDomain>(([min, max], total) => [Math.min(min, total), Math.max(max, total)], [0, 0]);
   }
 
@@ -307,8 +325,9 @@ export class CartesianAxisService {
     const rows = this.rowsOf(settings);
     // Stacked bars count with their totals, not with their own values
     const stackedBars = this.stackedBarsOn(settings, item);
-    const dataKeys = settings.dataKey
-      ? [settings.dataKey]
+    const independent = this.chartData.yDomainMode() === 'independent';
+    const dataKeys = independent && stackedBars.length > 0 ? []
+      : settings.dataKey ? [settings.dataKey]
       : this.itemsOf(settings.axis, settings.axisId).filter(item => !stackedBars.includes(item)).map(item => item.dataKey);
 
     let min = Infinity;
@@ -321,7 +340,7 @@ export class CartesianAxisService {
         max = Math.max(max, ...value);
       }
     }
-    const totals = stackedBars.flatMap(bar => this.stackedValues(bar, bar.data ?? this.chartData.data()).flat());
+    const totals = stackedBars.flatMap(bar => this.stackedValues(bar).flat());
     // A stack of nothing but zeros has no extent of its own
     if (totals.some(total => total !== 0)) {
       for (const total of totals) {

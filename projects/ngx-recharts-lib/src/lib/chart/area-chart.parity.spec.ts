@@ -1,7 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AREA_CHART_CASES, AreaParityCase } from '../../../testing/parity/area-chart.cases';
+import { AREA_CASES_WITHOUT_HOVER, AREA_CHART_CASES, AreaParityCase } from '../../../testing/parity/area-chart.cases';
 import { AREA_CHART_REFERENCE } from '../../../testing/parity/area-chart.reference';
 import { HOVER_FRACTIONS } from '../../../testing/parity/line-chart.cases';
 import {
@@ -18,7 +18,7 @@ import { AreaChartComponent } from './area-chart.component';
 const CHART = `
   <ngx-area-chart [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'">
     @for (a of c().xAxes; track $index) {
-      <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [reversed]="a.reversed ?? false"></svg:g>
+      <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'" [reversed]="a.reversed ?? false"></svg:g>
     }
     @for (a of c().yAxes; track $index) {
       <svg:g ngx-y-axis [yAxisId]="$any(a.id ?? 0)" [orientation]="a.orientation ?? 'left'" [domain]="a.domain"
@@ -98,6 +98,7 @@ describe('AreaChart parity with recharts 3.3.0', () => {
           expectMatchesReference(await render(host, name), name);
         });
 
+        if (AREA_CASES_WITHOUT_HOVER.includes(name)) continue;
         it(`${name}: hover`, async () => {
           const fixture = await render(host, name);
           HOVER_FRACTIONS.forEach((fraction, step) => {
@@ -108,6 +109,15 @@ describe('AreaChart parity with recharts 3.3.0', () => {
           });
         });
       }
+
+      it('numberXGap: hover shows the closest row that has a place', async () => {
+        const fixture = await render(host, 'numberXGap');
+        moveTo(fixture, REFERENCE['numberXGap'], 0.97);
+        fixture.detectChanges();
+        const tooltip = fixture.debugElement.query(By.directive(TooltipComponent)).componentInstance as TooltipComponent;
+        expect(tooltip.displayLabel()).toBe('9');
+        expect(tooltip.filteredPayload().map(p => p.value)).toEqual([18]);
+      });
 
       // Same chart instance, changed inputs: the result must equal a fresh render of the target case.
       for (const [from, to] of [

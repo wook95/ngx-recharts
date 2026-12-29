@@ -14,24 +14,27 @@ export function getDataValue(item: ChartData, key: string): any {
   return (item as Record<string, any>)[key];
 }
 
-// Type-safe data value getter with default
+// Numbers may come as texts or dates, like in recharts
+function toNumber(value: unknown): number | null {
+  const isNumeric = typeof value === 'number' || value instanceof Date || (typeof value === 'string' && value.trim() !== '');
+  return isNumeric && isFinite(Number(value)) ? Number(value) : null;
+}
+
+// Number behind a key, null when there is none
+export function getNullableNumericValue(item: ChartData, key: string): number | null {
+  return toNumber(getDataValue(item, key));
+}
+
+// Same, but with a default instead of null
 export function getNumericDataValue(item: ChartData, key: string, defaultValue: number = 0): number {
-  const value = getDataValue(item, key);
-  return typeof value === 'number' && !isNaN(value) ? value : defaultValue;
+  return getNullableNumericValue(item, key) ?? defaultValue;
 }
 
 // Both ends of a value: areas may show a range like [10, 35], a single number is its own range
 export function getValueRange(item: ChartData, key: string): [number, number] | null {
-  const value = getDataValue(item, key) as unknown;
-  if (Array.isArray(value)) return isFinite(value[0]) && isFinite(value[1]) && value[0] !== null && value[1] !== null ? [value[0], value[1]] : null;
-  const single = getNullableNumericValue(item, key);
-  return single === null ? null : [single, single];
-}
-
-// Same, but keeps "no value" apart from zero
-export function getNullableNumericValue(item: ChartData, key: string): number | null {
   const value = getDataValue(item, key);
-  return typeof value === 'number' && isFinite(value) ? value : null;
+  const [from, to] = Array.isArray(value) ? value.map(toNumber) : [toNumber(value), toNumber(value)];
+  return from == null || to == null ? null : [from, to];
 }
 
 export interface ChartMargin {
