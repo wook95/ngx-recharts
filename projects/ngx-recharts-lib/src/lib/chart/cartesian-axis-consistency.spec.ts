@@ -288,6 +288,28 @@ describe('Cartesian charts place values where their axes say', () => {
     expect(all('.recharts-tooltip-item').map(item => item.textContent!.replace(/\s+/g, ''))).toEqual(['v:97', 'w:25']);
   });
 
+  for (const [what, extra] of [['a row without a name', { name: null, w: 5 }], ['numbers and texts as names', { name: 1, w: 5 }]] as const) {
+    it(`bars with their own data still go by name with ${what}`, async () => {
+      const fixture = TestBed.createComponent(OwnDataNoAxisHost);
+      fixture.componentInstance.data = [...fixture.componentInstance.data, { name: '1', v: 60 }];
+      fixture.componentInstance.own = [...fixture.componentInstance.own, extra];
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const all = (selector: string) => Array.from(root.querySelectorAll(selector));
+      const [v, w] = all('g[ngx-bar]').map(group => Array.from(group.querySelectorAll('rect')));
+      // Jan is first in the data of v and fourth in the data of w
+      expect(num(w[3], 'x') - num(v[0], 'x')).toBeCloseTo(num(v[0], 'width') + 4, 0);
+
+      const last = v[3].getBoundingClientRect();
+      hoverAt(all('svg')[0], last.left - all('svg')[0].getBoundingClientRect().left + 1);
+      fixture.detectChanges();
+      expect(all('.recharts-tooltip-item').map(item => item.textContent!.replace(/\s+/g, '')))
+        .toEqual(extra.name === 1 ? ['v:60', 'w:5'] : ['v:60']);
+    });
+  }
+
   it('bars with their own data keep their places when the rows have no names', async () => {
     const { all } = await render(OwnDataWithoutNamesHost);
     expect(new Set(bars(all).map(bar => num(bar, 'x'))).size).toBe(3);

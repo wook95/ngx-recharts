@@ -55,6 +55,7 @@ const IMPLICIT_AXES: Record<'x' | 'y', CartesianAxisSettings> = {
   y: { ...IMPLICIT_AXIS, axis: 'y', type: 'number' },
 };
 
+const nameOf = (row: ChartData, key: string) => String(row[key] ?? '');
 /** '0' and 0 are the same axis. */
 const keyOf = (axis: 'x' | 'y', id: AxisId | undefined) => `${axis}-${id ?? 0}`;
 
@@ -97,7 +98,7 @@ export class CartesianAxisService {
       if (axis === 'y') return sources.flat();
       const key = this.sharedBandKey(id);
       return key
-        ? [...new Map(sources.flat().map(row => [String(row[key]), row])).values()]
+        ? [...new Map(sources.flat().map(row => [nameOf(row, key), row])).values()]
         : sources.reduce((longest, rows) => (rows.length > longest.length ? rows : longest), []);
     }
     const own = this.itemsOf(axis, id).flatMap(item => item.data ?? []);
@@ -114,7 +115,7 @@ export class CartesianAxisService {
     if (!this.hasBarsWithData('x', xAxisId)) return undefined;
     const explicit = [...this.settings().values()].find(({ axis, axisId }) => keyOf(axis, axisId) === keyOf('x', xAxisId));
     const key = explicit?.dataKey ?? this.items.categoryKey();
-    const named = this.itemsOf('x', xAxisId).every(item => (item.data ?? this.chartData.data()).every(row => row[key] != null));
+    const named = this.itemsOf('x', xAxisId).some(item => (item.data ?? this.chartData.data()).some(row => row[key] != null));
     return named ? key : undefined;
   }
 
@@ -171,7 +172,7 @@ export class CartesianAxisService {
    */
   findRow(rows: ChartData[], hovered: ChartData, index: number, xAxisId?: AxisId): number {
     const labelKey = this.axis('x', xAxisId)?.settings.dataKey ?? this.sharedBandKey(xAxisId);
-    return labelKey ? rows.findIndex(row => row[labelKey] === hovered[labelKey]) : index in rows ? index : -1;
+    return labelKey ? rows.findIndex(row => nameOf(row, labelKey) === nameOf(hovered, labelKey)) : index in rows ? index : -1;
   }
 
   /**
@@ -220,8 +221,7 @@ export class CartesianAxisService {
     const { dataKey } = settings;
     const bands = this.usesBands();
     const nameKey = settings.axis === 'x' ? this.sharedBandKey(settings.axisId) : undefined;
-    const places = nameKey ? new Map(rows.map((row, index) => [String(row[nameKey]), index])) : undefined;
-    const nameOf = (row: ChartData, key: string) => String(row[key] ?? '');
+    const places = nameKey ? new Map(rows.map((row, index) => [nameOf(row, nameKey), index])) : undefined;
 
     let coordinateAt: (index: number) => number;
     let bandwidth: number | undefined;
@@ -255,7 +255,7 @@ export class CartesianAxisService {
       ticks: values.map((value, index) => ({ value, coordinate: coordinateAt(index) })),
       bandwidth,
       position: (row, index) => {
-        const place = places ? places.get(String(row[nameKey!])) : index;
+        const place = places ? places.get(nameOf(row, nameKey!)) : index;
         return place !== undefined && place in rows ? coordinateAt(place) : null;
       },
     };
