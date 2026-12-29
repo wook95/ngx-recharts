@@ -28,13 +28,14 @@ const { outputFiles } = await esbuild.build({
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
-      import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, usePlotArea } from 'recharts';
+      import { AreaChart, Area, BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, usePlotArea } from 'recharts';
       import { LINE_CHART_CASES, HOVER_FRACTIONS } from './line-chart.cases';
+      import { AREA_CHART_CASES } from './area-chart.cases';
       import { BAR_CHART_CASES } from './bar-chart.cases';
       const Probe = () => { (window as any).plot = usePlotArea(); return null; };
       const colors = ['#111111', '#222222', '#333333'];
       let root: any;
-      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES) };
+      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES), area: Object.keys(AREA_CHART_CASES) };
       (window as any).fractions = HOVER_FRACTIONS;
       const render = (chart: any) => {
         root?.unmount();
@@ -64,8 +65,16 @@ const { outputFiles } = await esbuild.build({
             {c.bars.map((b: any, i: number) => <Bar key={i} dataKey={b.dataKey} stackId={b.stackId} xAxisId={b.xAxisId ?? 0} yAxisId={b.yAxisId ?? 0} hide={b.hide} barSize={b.barSize} maxBarSize={b.maxBarSize} fill={colors[i]} isAnimationActive={false} />)}
             <Probe />
           </BarChart>);
+      const showArea = (c: any) => render(
+          <AreaChart width={c.width} height={c.height} margin={c.margin} data={c.data} stackOffset={c.stackOffset}>
+            {axes(c)}
+            {tooltip(c.areas)}
+            {c.areas.map((a: any, i: number) => <Area key={i} data={a.data} dataKey={a.dataKey} stackId={a.stackId} xAxisId={a.xAxisId ?? 0} yAxisId={a.yAxisId ?? 0} type={a.type} connectNulls={a.connectNulls} baseValue={a.baseValue} hide={a.hide} dot={a.dot} stroke={colors[i]} isAnimationActive={false} />)}
+            <Probe />
+          </AreaChart>);
       (window as any).show = (kind: string, name: string) =>
-        kind === 'bar' ? showBar(BAR_CHART_CASES[name]) : showLine(LINE_CHART_CASES[name]);
+        kind === 'bar' ? showBar(BAR_CHART_CASES[name]) : kind === 'area' ? showArea(AREA_CHART_CASES[name]) : showLine(LINE_CHART_CASES[name]);
+      const toValue = (text: string) => (isNaN(Number(text)) ? text : Number(text));
       const num = (e: Element, k: string) => Number(e.getAttribute(k));
       const all = (s: string, p: ParentNode = document) => Array.from(p.querySelectorAll(s));
       const axis = (sel: string, along: 'x2' | 'y2') => all(sel).map(a => {
@@ -84,6 +93,9 @@ const { outputFiles } = await esbuild.build({
           const { x, y, width, height } = (p as SVGGraphicsElement).getBBox();
           return [x, y, width, height];
         })),
+        areas: all('.recharts-area-area').map(p => p.getAttribute('d')),
+        curves: all('.recharts-area-curve').map(p => p.getAttribute('d')),
+        areaDots: all('.recharts-area-dot').map(d => [num(d, 'cx'), num(d, 'cy')]),
         lines: all('.recharts-line-curve').map(p => p.getAttribute('d')),
         dots: all('.recharts-line-dots').map(g => all('circle', g).map(d => [num(d, 'cx'), num(d, 'cy')])),
       });
@@ -94,7 +106,7 @@ const { outputFiles } = await esbuild.build({
           visible: !!box && box.style.visibility === 'visible',
           box: box && (({ x, y, width, height }) => ({ x, y, width, height }))(box.getBoundingClientRect()),
           label: box?.querySelector('.recharts-tooltip-label')?.textContent ?? '',
-          items: all('.recharts-tooltip-item').map(i => [i.querySelector('.recharts-tooltip-item-name')!.textContent, Number(i.querySelector('.recharts-tooltip-item-value')!.textContent)]),
+          items: all('.recharts-tooltip-item').map(i => [i.querySelector('.recharts-tooltip-item-name')!.textContent, toValue(i.querySelector('.recharts-tooltip-item-value')!.textContent!)]),
           cursor: cursor?.getAttribute('d') ?? null,
           activeDots: all('.recharts-active-dot circle').map(d => [num(d, 'cx'), num(d, 'cy')]),
         };
@@ -106,7 +118,7 @@ const { outputFiles } = await esbuild.build({
 const cdp = process.env.CDP_URL;
 const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'chrome' });
 const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
-const reference = { line: {}, bar: {} };
+const reference = { line: {}, bar: {}, area: {} };
 try {
   const page = await context.newPage();
   await page.setContent('<style>body{margin:0}</style><body></body>');
@@ -117,14 +129,14 @@ try {
       await page.mouse.move(890, 690);
       await page.evaluate(([k, n]) => window.show(k, n), [kind, name]);
       await page.waitForTimeout(80);
-      const { bars, lines, dots, ...still } = await page.evaluate(() => window.measure());
+      const { bars, lines, dots, areas, curves, areaDots, ...still } = await page.evaluate(() => window.measure());
       const hover = [];
       for (const f of fractions) {
         await page.mouse.move(still.plot.x + still.plot.width * f, still.plot.y + 50);
         await page.waitForTimeout(60);
         hover.push(await page.evaluate(() => window.measureHover()));
       }
-      reference[kind][name] = { ...still, ...(kind === 'bar' ? { bars } : { lines, dots }), hover };
+      reference[kind][name] = { ...still, ...{ bar: { bars }, area: { areas, curves, dots: areaDots }, line: { lines, dots } }[kind], hover };
     }
   }
 } finally {

@@ -38,6 +38,16 @@ export function segments(d: string, toAbsolute: (x: number, y: number) => Point 
   );
 }
 
+/** Commands and coordinates of any path made by d3, moved to where they are on screen */
+export function pathPoints(d: string, toAbsolute: (x: number, y: number) => Point = (x, y) => [x, y]): (string | number)[] {
+  return [...d.matchAll(/([A-Z])([^A-Z]*)/g)].flatMap(([, command, args]) => {
+    const numbers = args.split(/[\s,]+|(?=-)/).filter(Boolean).map(Number);
+    const points: number[] = [];
+    for (let i = 0; i < numbers.length; i += 2) points.push(...toAbsolute(numbers[i], numbers[i + 1]));
+    return [command, ...points];
+  });
+}
+
 export function expectClose(actual: unknown, expected: unknown, what: string) {
   if (Array.isArray(expected)) {
     const list = actual as unknown[];
