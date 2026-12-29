@@ -8,7 +8,7 @@ import {
   OnDestroy,
   output,
 } from '@angular/core';
-import { ChartData, getNumericDataValue } from '../core/types';
+import { ChartData, getNullableNumericValue } from '../core/types';
 import { ChartMouseEvent } from '../core/event-types';
 import { ScaleService } from '../services/scale.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
@@ -302,16 +302,17 @@ export class BarComponent implements OnDestroy {
       const start = bandStart(item, index);
       if (start === null) return [];
 
-      const value = getNumericDataValue(item, dataKey);
+      const value = getNullableNumericValue(item, dataKey);
+      const base = clamp(0);
       // Plain bars grow from zero, or from the end of the axis that is closest to it
-      const [from, to] = values?.[index]?.map(clamp) ?? [clamp(0), value];
+      const [from, to] = values?.[index]?.map(clamp) ?? [base, value ?? base];
       const [fromY, toY] = [yScale(from), yScale(to)];
       return [{
-        x: Number((start + slot.offset).toFixed(1)),
+        x: Number((start + slot.offset + Math.min(0, slot.size)).toFixed(1)),
         y: Number(Math.min(fromY, toY).toFixed(1)),
-        width: Number(slot.size.toFixed(1)),
+        width: Number(Math.abs(slot.size).toFixed(1)),
         height: Number(Math.abs(fromY - toY).toFixed(1)),
-        value,
+        value: value ?? 0,
         payload: item,
       }];
     });

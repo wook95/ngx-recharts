@@ -92,8 +92,23 @@ export class CartesianAxisService {
 
   /** Rows along an axis. As in recharts, items of the axis with their own data replace the chart data. */
   rows(axis: 'x' | 'y', id?: AxisId): ChartData[] {
+    if (this.hasBarsWithData(axis, id)) {
+      const all = this.itemsOf(axis, id).flatMap(item => item.data ?? this.chartData.data());
+      return axis === 'x' ? this.uniqueCategories(all, id) : all;
+    }
     const own = this.itemsOf(axis, id).flatMap(item => item.data ?? []);
     return own.length > 0 ? own : this.chartData.data();
+  }
+
+  /** recharts has no data on bars. Here they share one band per category name instead of adding rows. */
+  private hasBarsWithData(axis: 'x' | 'y', id?: AxisId): boolean {
+    return this.itemsOf(axis, id).some(item => item.type === 'bar' && item.data);
+  }
+
+  private uniqueCategories(rows: ChartData[], xAxisId?: AxisId): ChartData[] {
+    const explicit = [...this.settings().values()].find(({ axis, axisId }) => keyOf(axis, axisId) === keyOf('x', xAxisId));
+    const key = explicit?.dataKey ?? this.items.categoryKey();
+    return [...new Map(rows.map(row => [row[key], row])).values()];
   }
 
   private itemsOf(axis: 'x' | 'y', id?: AxisId): GraphicalItemInfo[] {
@@ -188,6 +203,8 @@ export class CartesianAxisService {
     const range = this.range(settings);
     const { dataKey } = settings;
     const bands = this.usesBands();
+    const byName = this.hasBarsWithData(settings.axis, settings.axisId);
+    const nameKey = dataKey ?? this.items.categoryKey();
     const nameOf = (row: ChartData, key: string) => String(row[key] ?? '');
 
     let coordinateAt: (index: number) => number;
@@ -221,7 +238,10 @@ export class CartesianAxisService {
       scale,
       ticks: values.map((value, index) => ({ value, coordinate: coordinateAt(index) })),
       bandwidth,
-      position: (_, index) => (index in rows ? coordinateAt(index) : null),
+      position: (row, index) => {
+        const place = byName ? rows.findIndex(other => nameOf(other, nameKey) === nameOf(row, nameKey)) : index;
+        return place in rows ? coordinateAt(place) : null;
+      },
     };
   }
 
@@ -283,10 +303,12 @@ export class CartesianAxisService {
         if (value > max) max = value;
       }
     }
-    for (const bar of stackedBars) {
-      for (const [from, to] of this.stackedValues(bar, bar.data ?? rows)) {
-        min = Math.min(min, from, to);
-        max = Math.max(max, from, to);
+    const totals = stackedBars.flatMap(bar => this.stackedValues(bar, bar.data ?? this.chartData.data()).flat());
+    // A stack of nothing but zeros has no extent of its own
+    if (totals.some(total => total !== 0)) {
+      for (const total of totals) {
+        if (total < min) min = total;
+        if (total > max) max = total;
       }
     }
     return min <= max ? [min, max] : undefined;
@@ -302,8 +324,10 @@ export class CartesianAxisService {
   }
 
   /** stackOffset="expand" shows shares of the whole, so the axis always runs from 0 to 1 */
-  private isExpanded({ axis, axisId }: CartesianAxisSettings): boolean {
-    return axis === 'y' && this.chartData.stackOffset() === 'expand' &&
-      this.itemsOf('y', axisId).some(item => item.type === 'bar');
+  private isExpanded(settings: CartesianAxisSettings): boolean {
+    if (settings.axis !== 'y' || this.chartData.stackOffset() !== 'expand') return false;
+    return this.chartData.yDomainMode() === 'independent'
+      ? this.stackedBarsOn(settings).length > 0
+      : this.itemsOf('y', settings.axisId).some(item => item.type === 'bar');
   }
 }

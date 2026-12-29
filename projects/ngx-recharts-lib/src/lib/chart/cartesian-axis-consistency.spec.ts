@@ -113,6 +113,20 @@ class IndependentStackHost { data = DATA.map(row => ({ ...row, big: row.v * 1000
   </ngx-composed-chart>` })
 class ComposedStackHost { data = DATA; }
 
+@Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
+    <svg:g ngx-bar dataKey="v"></svg:g><svg:g ngx-bar dataKey="w" [data]="own"></svg:g>
+  </ngx-bar-chart>` })
+class OwnDataBarsHost { data = DATA; own = [{ month: 'Apr', w: 200 }, ...[...DATA].reverse()]; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent" stackOffset="expand">
+    <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
+    <svg:g ngx-bar dataKey="big"></svg:g>
+  </ngx-bar-chart>` })
+class IndependentExpandHost { data = DATA.map(row => ({ ...row, big: row.v * 1000 })); }
+
 async function render(host: Type<unknown>) {
   const fixture = TestBed.createComponent(host);
   fixture.detectChanges();
@@ -218,6 +232,22 @@ describe('Cartesian charts place values where their axes say', () => {
     v.forEach((bar, i) => expect(num(w[i], 'y') + num(w[i], 'height')).toBeCloseTo(num(bar, 'y'), 0));
     expect(num(v[1], 'y')).toBeCloseTo(valueAt(y, 50), 0);
     expect([...v, ...w, ...big].every(bar => num(bar, 'y') >= 0)).toBeTrue();
+  });
+
+  it('bars with their own data share the bands by category name', async () => {
+    const { all, x, y } = await render(OwnDataBarsHost);
+    expect([...x.keys()]).toEqual(['Jan', 'Feb', 'Mar', 'Apr']);
+    const [jan, feb, mar, ownApr, ownMar, ownFeb, ownJan] = bars(all);
+    for (const [name, plain, own] of [['Jan', jan, ownJan], ['Feb', feb, ownFeb], ['Mar', mar, ownMar]] as const) {
+      expect((num(plain, 'x') + num(own, 'x') + num(own, 'width')) / 2).withContext(name).toBeCloseTo(x.get(name)!, -0.5);
+    }
+    expect(num(ownApr, 'y')).toBeCloseTo(valueAt(y, 200), 0);
+  });
+
+  it('independent y domains with expand: only the stack is expanded', async () => {
+    const { all } = await render(IndependentExpandHost);
+    expect(bars(all).length).toBe(9);
+    expect(bars(all).every(bar => num(bar, 'y') >= 0)).toBeTrue();
   });
 
   it('composed chart: a line and a stack share the axis', async () => {

@@ -23,20 +23,22 @@ export function getBarSlot(
   bandwidth: number,
   { barSize, barGap, barCategoryGap, maxBarSize }: BarSlotOptions,
 ): BarSlot {
-  const stacks = new Map<string, GraphicalItemInfo[]>();
+  // A plain object like in recharts, because it puts numeric stack ids first
+  const stacks: Record<string, GraphicalItemInfo[]> = {};
   for (const bar of bars) {
-    if (bar.stackId != null) stacks.set(bar.stackId, [...(stacks.get(bar.stackId) ?? []), bar]);
+    if (bar.stackId != null) (stacks[bar.stackId] ??= []).push(bar);
   }
-  const slots = [...stacks.values(), ...bars.filter(bar => bar.stackId == null).map(bar => [bar])];
+  const slots = [...Object.values(stacks), ...bars.filter(bar => bar.stackId == null).map(bar => [bar])];
   const index = Math.max(0, slots.findIndex(slot => slot.some(bar => bar.id === id)));
   const count = Math.max(1, slots.length);
   const sizes = slots.map(([first]) => first.barSize ?? barSize);
 
   if (sizes[0] !== undefined) {
     const total = sizes.reduce<number>((sum, size) => sum + (size ?? 0), 0);
-    const gap = total + (count - 1) * barGap >= bandwidth ? 0 : barGap;
-    // Bars that do not fit share 90% of the band
-    const fitted = total >= bandwidth ? sizes.map(() => (bandwidth / count) * 0.9) : sizes.map(size => size ?? 0);
+    const overflows = total + (count - 1) * barGap >= bandwidth;
+    const gap = overflows ? 0 : barGap;
+    // Bars that do not even fit without gaps share 90% of the band
+    const fitted = overflows && total >= bandwidth ? sizes.map(() => (bandwidth / count) * 0.9) : sizes.map(size => size ?? 0);
     const used = fitted.reduce((sum, size) => sum + size, 0) + (count - 1) * gap;
     const start = Math.trunc((bandwidth - used) / 2);
     return {
@@ -50,6 +52,7 @@ export function getBarSlot(
   const gap = bandwidth - 2 * margin - (count - 1) * barGap <= 0 ? 0 : barGap;
   let slotSize = (bandwidth - 2 * margin - (count - 1) * gap) / count;
   if (slotSize > 1) slotSize = Math.trunc(slotSize);
+  // Negative when the margins are wider than the band. recharts draws such bars backwards.
   const size = maxBarSize === undefined ? slotSize : Math.min(slotSize, maxBarSize);
   return { offset: margin + (slotSize + gap) * index + (slotSize - size) / 2, size };
 }
