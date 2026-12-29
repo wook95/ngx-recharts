@@ -1,5 +1,5 @@
-// Renders LINE_CHART_CASES with the original recharts and stores the measured coordinates.
-// Not part of the test run: use it only to refresh the reference file.
+// Renders the parity cases with the original recharts and stores the measured coordinates.
+// Not part of the test run: use it only to refresh the reference files.
 //
 //   mkdir /tmp/ref && cd /tmp/ref && npm i recharts@3.3.0 react@18 react-dom@18 react-is@18 esbuild playwright-core
 //   REF_DIR=/tmp/ref node tools/parity/capture.mjs
@@ -28,28 +28,44 @@ const { outputFiles } = await esbuild.build({
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
-      import { LineChart, Line, XAxis, YAxis, Tooltip, usePlotArea } from 'recharts';
+      import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, usePlotArea } from 'recharts';
       import { LINE_CHART_CASES, HOVER_FRACTIONS } from './line-chart.cases';
+      import { BAR_CHART_CASES } from './bar-chart.cases';
       const Probe = () => { (window as any).plot = usePlotArea(); return null; };
       const colors = ['#111111', '#222222', '#333333'];
       let root: any;
-      (window as any).names = Object.keys(LINE_CHART_CASES);
+      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES) };
       (window as any).fractions = HOVER_FRACTIONS;
-      (window as any).show = (name: string) => {
+      const render = (chart: any) => {
         root?.unmount();
         document.body.innerHTML = '<div id="r"></div>';
         root = createRoot(document.getElementById('r')!);
-        const c = LINE_CHART_CASES[name];
-        flushSync(() => root.render(
-          <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
-            {c.xAxes.map((a, i) => <XAxis key={i} label={a.label} orientation={a.orientation as any} xAxisId={a.id ?? 0} dataKey={a.dataKey} type={a.type ?? 'category'} hide={a.hide} reversed={a.reversed} domain={a.domain} />)}
-            {c.yAxes.map((a, i) => <YAxis key={i} label={a.label} yAxisId={a.id ?? 0} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} width={a.width} />)}
-            {/* Without items on axis 0 ngx-recharts follows the first item, recharts has to be told */}
-            <Tooltip isAnimationActive={false} axisId={c.lines.some(l => (l.xAxisId ?? 0) === 0) ? 0 : c.lines[0]?.xAxisId} />
-            {c.lines.map((l, i) => <Line key={i} data={l.data} dataKey={l.dataKey} yAxisId={l.yAxisId ?? 0} xAxisId={l.xAxisId ?? 0} connectNulls={l.connectNulls} hide={l.hide} stroke={colors[i]} isAnimationActive={false} />)}
-            <Probe />
-          </LineChart>));
+        flushSync(() => root.render(chart));
       };
+      // Without items on axis 0 ngx-recharts follows the first item, recharts has to be told
+      const tooltip = (items: any[]) =>
+        <Tooltip isAnimationActive={false} axisId={items.some(l => (l.xAxisId ?? 0) === 0) ? 0 : items[0]?.xAxisId} />;
+      const axes = (c: any) => [
+        ...c.xAxes.map((a: any, i: number) => <XAxis key={'x' + i} label={a.label} orientation={a.orientation as any} xAxisId={a.id ?? 0} dataKey={a.dataKey} type={a.type ?? 'category'} hide={a.hide} reversed={a.reversed} padding={a.padding} domain={a.domain} />),
+        ...c.yAxes.map((a: any, i: number) => <YAxis key={'y' + i} label={a.label} yAxisId={a.id ?? 0} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} allowDataOverflow={a.allowDataOverflow} width={a.width} />),
+      ];
+      const showLine = (c: any) => render(
+          <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
+            {axes(c)}
+            {tooltip(c.lines)}
+            {c.lines.map((l: any, i: number) => <Line key={i} data={l.data} dataKey={l.dataKey} yAxisId={l.yAxisId ?? 0} xAxisId={l.xAxisId ?? 0} connectNulls={l.connectNulls} hide={l.hide} stroke={colors[i]} isAnimationActive={false} />)}
+            <Probe />
+          </LineChart>);
+      const showBar = (c: any) => render(
+          <BarChart width={c.width} height={c.height} margin={c.margin} data={c.data} stackOffset={c.stackOffset}
+            barSize={c.barSize} barGap={c.barGap} barCategoryGap={c.barCategoryGap}>
+            {axes(c)}
+            {tooltip(c.bars)}
+            {c.bars.map((b: any, i: number) => <Bar key={i} dataKey={b.dataKey} stackId={b.stackId} xAxisId={b.xAxisId ?? 0} yAxisId={b.yAxisId ?? 0} hide={b.hide} barSize={b.barSize} maxBarSize={b.maxBarSize} fill={colors[i]} isAnimationActive={false} />)}
+            <Probe />
+          </BarChart>);
+      (window as any).show = (kind: string, name: string) =>
+        kind === 'bar' ? showBar(BAR_CHART_CASES[name]) : showLine(LINE_CHART_CASES[name]);
       const num = (e: Element, k: string) => Number(e.getAttribute(k));
       const all = (s: string, p: ParentNode = document) => Array.from(p.querySelectorAll(s));
       const axis = (sel: string, along: 'x2' | 'y2') => all(sel).map(a => {
@@ -63,6 +79,11 @@ const { outputFiles } = await esbuild.build({
         plot: (window as any).plot,
         xAxes: axis('.recharts-xAxis', 'x2'),
         yAxes: axis('.recharts-yAxis', 'y2'),
+        // Bars are paths that may be drawn upwards, the box is what one sees
+        bars: all('.recharts-bar').map(g => all('.recharts-bar-rectangle path', g).map(p => {
+          const { x, y, width, height } = (p as SVGGraphicsElement).getBBox();
+          return [x, y, width, height];
+        })),
         lines: all('.recharts-line-curve').map(p => p.getAttribute('d')),
         dots: all('.recharts-line-dots').map(g => all('circle', g).map(d => [num(d, 'cx'), num(d, 'cy')])),
       });
@@ -85,31 +106,35 @@ const { outputFiles } = await esbuild.build({
 const cdp = process.env.CDP_URL;
 const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'chrome' });
 const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
-const reference = {};
+const reference = { line: {}, bar: {} };
 try {
   const page = await context.newPage();
   await page.setContent('<style>body{margin:0}</style><body></body>');
   await page.addScriptTag({ content: outputFiles[0].text });
   const fractions = await page.evaluate(() => window.fractions);
-  for (const name of await page.evaluate(() => window.names)) {
-    await page.mouse.move(890, 690);
-    await page.evaluate(n => window.show(n), name);
-    await page.waitForTimeout(80);
-    const still = await page.evaluate(() => window.measure());
-    const hover = [];
-    for (const f of fractions) {
-      await page.mouse.move(still.plot.x + still.plot.width * f, still.plot.y + 50);
-      await page.waitForTimeout(60);
-      hover.push(await page.evaluate(() => window.measureHover()));
+  for (const [kind, names] of Object.entries(await page.evaluate(() => window.names))) {
+    for (const name of names) {
+      await page.mouse.move(890, 690);
+      await page.evaluate(([k, n]) => window.show(k, n), [kind, name]);
+      await page.waitForTimeout(80);
+      const { bars, lines, dots, ...still } = await page.evaluate(() => window.measure());
+      const hover = [];
+      for (const f of fractions) {
+        await page.mouse.move(still.plot.x + still.plot.width * f, still.plot.y + 50);
+        await page.waitForTimeout(60);
+        hover.push(await page.evaluate(() => window.measureHover()));
+      }
+      reference[kind][name] = { ...still, ...(kind === 'bar' ? { bars } : { lines, dots }), hover };
     }
-    reference[name] = { ...still, hover };
   }
 } finally {
   await context.close();
   await browser.close();
 }
-fs.writeFileSync(
-  path.join(parityDir, 'line-chart.reference.ts'),
-  `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const LINE_CHART_REFERENCE = ${JSON.stringify(reference, null, 1)};\n`,
-);
-console.log(`captured ${Object.keys(reference).length} cases`);
+for (const [kind, cases] of Object.entries(reference)) {
+  fs.writeFileSync(
+    path.join(parityDir, `${kind}-chart.reference.ts`),
+    `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${kind.toUpperCase()}_CHART_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
+  );
+  console.log(`captured ${Object.keys(cases).length} ${kind} cases`);
+}

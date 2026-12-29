@@ -1,0 +1,101 @@
+import { ParityAxis } from './line-chart.cases';
+
+/** Inputs shared by the original recharts capture and the Angular parity spec, see line-chart.cases.ts. */
+export interface ParityBar {
+  dataKey: string;
+  stackId?: string;
+  xAxisId?: string | number;
+  yAxisId?: string | number;
+  hide?: boolean;
+  barSize?: number;
+  maxBarSize?: number;
+}
+
+export interface BarParityCase {
+  width: number;
+  height: number;
+  margin: { top: number; right: number; bottom: number; left: number };
+  data: Record<string, string | number | null>[];
+  xAxes: (ParityAxis & { padding?: { left: number; right: number } })[];
+  yAxes: (ParityAxis & { allowDataOverflow?: boolean })[];
+  bars: ParityBar[];
+  stackOffset?: 'none' | 'expand' | 'sign';
+  barSize?: number;
+  barGap?: number;
+  barCategoryGap?: number | string;
+}
+
+const margin = { top: 20, right: 30, bottom: 12, left: 15 };
+const data = [
+  { name: 'A', a: 40, b: 24, c: 10, n: -30, g: 12 },
+  { name: 'B', a: 30, b: 13, c: 22, n: 18, g: null },
+  { name: 'C', a: 20, b: 58, c: 9, n: -12, g: 30 },
+  { name: 'D', a: 27, b: 39, c: 31, n: 25, g: 8 },
+  { name: 'E', a: 18, b: 48, c: 17, n: -5, g: 21 },
+];
+const base: BarParityCase = {
+  width: 600, height: 400, margin, data,
+  xAxes: [{ dataKey: 'name' }], yAxes: [{}], bars: [{ dataKey: 'a' }],
+};
+const grouped: BarParityCase = { ...base, bars: [{ dataKey: 'a' }, { dataKey: 'b' }] };
+const stacked: BarParityCase = { ...base, bars: [{ dataKey: 'a', stackId: 's' }, { dataKey: 'b', stackId: 's' }] };
+const signed = [{ dataKey: 'a', stackId: 's' }, { dataKey: 'n', stackId: 's' }, { dataKey: 'c', stackId: 's' }];
+
+export const BAR_CHART_CASES: Record<string, BarParityCase> = {
+  single: base,
+  grouped,
+  stacked,
+  stackedThree: { ...base, bars: ['a', 'b', 'c'].map(dataKey => ({ dataKey, stackId: 's' })) },
+  twoStacks: {
+    ...base,
+    bars: [
+      { dataKey: 'a', stackId: 's' }, { dataKey: 'b', stackId: 's' },
+      { dataKey: 'c', stackId: 't' }, { dataKey: 'g', stackId: 't' },
+    ],
+  },
+  // The plain bar comes first, recharts still gives the first place to the stack
+  stackAndPlain: { ...base, bars: [{ dataKey: 'c' }, ...stacked.bars] },
+  negativePlain: { ...base, bars: [{ dataKey: 'a' }, { dataKey: 'n' }] },
+  negativeNone: { ...base, bars: signed },
+  negativeSign: { ...base, bars: signed, stackOffset: 'sign' },
+  expand: { ...stacked, stackOffset: 'expand' },
+  nullStacked: { ...base, bars: [{ dataKey: 'a', stackId: 's' }, { dataKey: 'g', stackId: 's' }, { dataKey: 'c', stackId: 's' }] },
+  nullGrouped: { ...base, bars: [{ dataKey: 'a' }, { dataKey: 'g' }] },
+  yDomain: { ...stacked, yAxes: [{ domain: [0, 200] }] },
+  yDomainClipped: { ...stacked, yAxes: [{ domain: [0, 50], allowDataOverflow: true }] },
+  yDomainAboveZero: { ...base, yAxes: [{ domain: [10, 60], allowDataOverflow: true }] },
+  dualAxisStacks: {
+    ...base,
+    yAxes: [{ id: 'left' }, { id: 'right', orientation: 'right' }],
+    bars: [
+      { dataKey: 'a', stackId: 's', yAxisId: 'left' }, { dataKey: 'b', stackId: 's', yAxisId: 'left' },
+      { dataKey: 'c', stackId: 't', yAxisId: 'right' }, { dataKey: 'g', stackId: 't', yAxisId: 'right' },
+    ],
+  },
+  sameStackOnTwoAxes: {
+    ...base,
+    yAxes: [{ id: 'left' }, { id: 'right', orientation: 'right' }],
+    bars: [
+      { dataKey: 'a', stackId: 's', yAxisId: 'left' }, { dataKey: 'b', stackId: 's', yAxisId: 'left' },
+      { dataKey: 'c', stackId: 's', yAxisId: 'right' },
+    ],
+  },
+  hiddenInStack: { ...base, bars: [{ dataKey: 'a', stackId: 's' }, { dataKey: 'b', stackId: 's', hide: true }, { dataKey: 'c', stackId: 's' }] },
+  hiddenInGroup: { ...base, bars: [{ dataKey: 'a' }, { dataKey: 'b', hide: true }, { dataKey: 'c' }] },
+  barSizeChart: { ...grouped, barSize: 20 },
+  barSizeOwn: { ...base, barSize: 20, bars: [{ dataKey: 'a', barSize: 12 }, { dataKey: 'b' }] },
+  barSizeTooBig: { ...grouped, barSize: 80 },
+  barSizeStack: { ...base, bars: [{ dataKey: 'a', stackId: 's', barSize: 30 }, { dataKey: 'b', stackId: 's' }, { dataKey: 'c', barSize: 10 }] },
+  maxBarSize: { ...base, bars: [{ dataKey: 'a', maxBarSize: 15 }, { dataKey: 'b', maxBarSize: 15 }] },
+  gaps: { ...grouped, barGap: 10, barCategoryGap: 5 },
+  gapsPercent: { ...grouped, barGap: 0, barCategoryGap: '25%' },
+  gapTooBig: { ...grouped, barGap: 100 },
+  xPadding: { ...stacked, xAxes: [{ dataKey: 'name', padding: { left: 40, right: 20 } }] },
+  xReversed: { ...grouped, xAxes: [{ dataKey: 'name', reversed: true }] },
+  yReversed: { ...stacked, yAxes: [{ reversed: true }] },
+  duplicateNames: { ...stacked, data: data.map((d, i) => ({ ...d, name: i === 3 ? 'A' : d.name })) },
+  noAxes: { ...stacked, xAxes: [], yAxes: [] },
+  singleRow: { ...stacked, data: data.slice(0, 1) },
+  resized: { ...stacked, width: 450, height: 300 },
+  newData: { ...stacked, data: data.slice(0, 4).map(d => ({ ...d, a: d.a * 3 })) },
+};
