@@ -417,17 +417,19 @@ export class ChartContainerComponent {
     this.hover.set(index === -1 ? null : { index, y });
   }
 
-  /** Row whose position on the x axis is closest to the pointer */
+  /** Row whose position on the x axis is closest to the pointer, the left one when two are equally close */
   private nearestRow(x: number, data: ChartData[]): number {
-    const xAxis = this.axes?.axis('x', this.registryService?.visibleItems()[0]?.xAxisId);
+    const xAxis = this.axes?.axis('x', this.tooltipAxisId());
     let nearest = -1;
+    let nearestPosition = Infinity;
     let smallest = Infinity;
     data.forEach((row, index) => {
       const position = xAxis?.position(row, index);
       if (position == null) return;
       const distance = Math.abs(position - x);
-      if (distance < smallest) {
+      if (distance < smallest || (distance === smallest && position < nearestPosition)) {
         smallest = distance;
+        nearestPosition = position;
         nearest = index;
       }
     });

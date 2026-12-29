@@ -31,6 +31,8 @@ export interface GraphicalItemInfo {
   hide?: boolean;
   /** Stack ID for stacking bars/areas together */
   stackId?: string;
+  /** Width of a bar in pixels */
+  barSize?: number;
   /** Fill opacity */
   fillOpacity?: number;
   /** Stroke width */

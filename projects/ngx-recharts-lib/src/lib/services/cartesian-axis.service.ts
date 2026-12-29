@@ -1,6 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { ScaleLinear } from 'd3-scale';
+import { stack as d3Stack } from 'd3-shape';
 import { AxisOrientation, AxisType } from '../core/axis-types';
-import { ChartData, getNullableNumericValue } from '../core/types';
+import { ChartData, getNullableNumericValue, getNumericDataValue } from '../core/types';
+import { getD3StackOffset } from '../shared/d3-helpers';
 import { AxisDomainInput, DEFAULT_NUMBER_DOMAIN, NumberDomain, resolveNumberDomain } from '../util/axis-domain';
 import { getNiceTickValues, getTickValuesFixedDomain } from '../util/get-nice-tick-values';
 import { AxisRegistration, AxisRegistryService } from './axis-registry.service';
@@ -131,13 +134,13 @@ export class CartesianAxisService {
    * Scale an item draws its values with. With independent y domains every item gets its own.
    * Undefined on a category axis, which cannot place numbers.
    */
-  valueScale(yAxisId: AxisId | undefined, dataKey: string, rows: ChartData[]): ((value: number) => number) | undefined {
+  valueScale(yAxisId: AxisId | undefined, dataKey: string, rows: ChartData[]): ScaleLinear<number, number> | undefined {
     const axis = this.axis('y', yAxisId);
     const settings = axis?.settings ?? IMPLICIT_AXES.y;
     if (settings.type === 'category') return undefined;
     return this.chartData.yDomainMode() === 'independent'
-      ? this.resolveNumber({ ...settings, dataKey, data: rows })?.scale
-      : axis?.scale;
+      ? this.resolveNumber({ ...settings, dataKey, data: rows })?.scale as ScaleLinear<number, number> | undefined
+      : axis?.scale as ScaleLinear<number, number> | undefined;
   }
 
   /**
@@ -147,6 +150,19 @@ export class CartesianAxisService {
   findRow(rows: ChartData[], hovered: ChartData, index: number, xAxisId?: AxisId): number {
     const labelKey = this.axis('x', xAxisId)?.settings.dataKey;
     return labelKey ? rows.findIndex(row => row[labelKey] === hovered[labelKey]) : index in rows ? index : -1;
+  }
+
+  /**
+   * Start and end value of a bar for every row, on top of the bars below it in its stack.
+   * Bars are stacked when they share the y axis and the stack id.
+   */
+  stackedValues(bar: GraphicalItemInfo, rows: ChartData[]): [number, number][] {
+    const stack = this.itemsOf('y', bar.yAxisId).filter(item => item.type === 'bar' && item.stackId === bar.stackId);
+    const series = d3Stack<ChartData, GraphicalItemInfo>()
+      .keys(stack)
+      .value((row, item) => getNumericDataValue(row, item.dataKey))
+      .offset(getD3StackOffset(this.chartData.stackOffset()))(rows);
+    return series.find(({ key }) => key.id === bar.id)?.map(([from, to]) => [from, to]) ?? [];
   }
 
   /** Data key that names the categories of an x axis */
@@ -176,11 +192,11 @@ export class CartesianAxisService {
 
     let coordinateAt: (index: number) => number;
     let bandwidth: number | undefined;
-    const bandKey = dataKey ?? this.items.categoryKey();
     if (bands) {
-      const band = this.scales.createBandScale(rows.map(row => nameOf(row, bandKey)), range);
-      bandwidth = band.bandwidth();
-      coordinateAt = index => (band(nameOf(rows[index], bandKey)) ?? 0) + band.bandwidth() / 2;
+      // One band per row, so repeated names keep their own place
+      const step = (range[1] - range[0]) / rows.length;
+      bandwidth = Math.abs(step);
+      coordinateAt = index => range[0] + step * (index + 0.5);
     } else {
       coordinateAt = this.scales.createLinearScale([0, rows.length - 1], range);
     }
@@ -213,7 +229,9 @@ export class CartesianAxisService {
     const independent = settings.axis === 'y' && this.chartData.yDomainMode() === 'independent';
     const dataDomain = independent && !settings.dataKey ? undefined : this.dataDomain(settings);
     const definition = settings.domain ?? DEFAULT_NUMBER_DOMAIN;
-    const domain = resolveNumberDomain(definition, dataDomain, settings.allowDataOverflow);
+    const domain = this.isExpanded(settings)
+      ? [0, 1] as NumberDomain
+      : resolveNumberDomain(definition, dataDomain, settings.allowDataOverflow);
     if (!domain) return undefined;
 
     const { tickCount, allowDecimals } = settings;
@@ -249,9 +267,11 @@ export class CartesianAxisService {
   /** Extent of everything drawn on a number axis */
   private dataDomain(settings: CartesianAxisSettings): NumberDomain | undefined {
     const rows = this.rowsOf(settings);
+    // Stacked bars count with their totals, not with their own values
+    const stackedBars = this.stackedBarsOn(settings);
     const dataKeys = settings.dataKey
       ? [settings.dataKey]
-      : this.itemsOf(settings.axis, settings.axisId).map(item => item.dataKey);
+      : this.itemsOf(settings.axis, settings.axisId).filter(item => !stackedBars.includes(item)).map(item => item.dataKey);
 
     let min = Infinity;
     let max = -Infinity;
@@ -263,6 +283,27 @@ export class CartesianAxisService {
         if (value > max) max = value;
       }
     }
+    for (const bar of stackedBars) {
+      for (const [from, to] of this.stackedValues(bar, bar.data ?? rows)) {
+        min = Math.min(min, from, to);
+        max = Math.max(max, from, to);
+      }
+    }
     return min <= max ? [min, max] : undefined;
+  }
+
+  /** With independent y domains only the stack that contains the data key counts */
+  private stackedBarsOn({ axis, axisId, dataKey }: CartesianAxisSettings): GraphicalItemInfo[] {
+    if (axis !== 'y') return [];
+    const bars = this.itemsOf('y', axisId).filter(item => item.type === 'bar' && item.stackId != null);
+    if (this.chartData.yDomainMode() !== 'independent') return bars;
+    const stackIds = new Set(bars.filter(bar => bar.dataKey === dataKey).map(bar => bar.stackId));
+    return bars.filter(bar => stackIds.has(bar.stackId));
+  }
+
+  /** stackOffset="expand" shows shares of the whole, so the axis always runs from 0 to 1 */
+  private isExpanded({ axis, axisId }: CartesianAxisSettings): boolean {
+    return axis === 'y' && this.chartData.stackOffset() === 'expand' &&
+      this.itemsOf('y', axisId).some(item => item.type === 'bar');
   }
 }

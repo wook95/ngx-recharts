@@ -116,14 +116,15 @@ describe('BarChart parity with recharts 3.3.0', () => {
         });
       }
 
-      for (const to of ['resized', 'newData', 'hiddenInStack']) {
+      // The third row stays active. newData has fewer rows, there the next pointer position is on it.
+      for (const [to, step] of [['resized', 2], ['newData', 3], ['hiddenInStack', 2]] as const) {
         it(`stacked -> ${to}: an open tooltip follows without moving the mouse`, async () => {
           const fixture = await render(host, 'stacked');
           moveTo(fixture, REFERENCE['stacked'], HOVER_FRACTIONS[2]);
           fixture.detectChanges();
           fixture.componentInstance.name.set(to);
           await settle(fixture);
-          expectHoverMatches(fixture, to, 2);
+          expectHoverMatches(fixture, to, step);
         });
       }
     });

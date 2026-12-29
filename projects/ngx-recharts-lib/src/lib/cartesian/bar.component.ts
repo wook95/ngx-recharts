@@ -12,13 +12,12 @@ import { ChartData, getNumericDataValue } from '../core/types';
 import { ChartMouseEvent } from '../core/event-types';
 import { ScaleService } from '../services/scale.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
-import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
+import { GraphicalItemInfo, GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { createChartDimensions } from '../shared/chart-dimensions';
 import { ChartDataService } from '../services/chart-data.service';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ClipPathService } from '../services/clip-path.service';
-import { stack as d3Stack } from 'd3-shape';
-import { getD3StackOffset } from '../shared/d3-helpers';
+import { getBarSlot } from '../util/bar-slots';
 
 export interface BarRect {
   x: number;
@@ -49,6 +48,7 @@ export interface BarRect {
             [attr.fill]="'#eee'"
             [attr.opacity]="0.5" />
         }
+        @if (bar.width > 0 && bar.height > 0) {
         <svg:rect
           class="recharts-bar-rectangle"
           [attr.x]="bar.x"
@@ -69,6 +69,7 @@ export interface BarRect {
           (mouseout)="handleBarMouseOut($event, bar.payload, $index)"
           (mouseenter)="handleBarMouseEnter($event, bar.payload, $index)"
           (mouseleave)="handleBarMouseLeave($event, bar.payload, $index)" />
+        }
         @if (label()) {
           <svg:text
             class="recharts-bar-label"
@@ -93,21 +94,24 @@ export class BarComponent implements OnDestroy {
   private static nextId = 0;
   private readonly itemId = `bar-${BarComponent.nextId++}`;
 
+  private readonly item = computed((): GraphicalItemInfo => ({
+    id: this.itemId,
+    type: 'bar',
+    dataKey: this.dataKey(),
+    data: this.data().length > 0 ? this.data() : undefined,
+    name: this.name()?.toString(),
+    fill: this.fill(),
+    stroke: this.stroke(),
+    xAxisId: this.xAxisId(),
+    yAxisId: this.yAxisId(),
+    hide: this.hide(),
+    stackId: this.stackId(),
+    barSize: this.barSize(),
+  }));
+
   constructor() {
     effect(() => {
-      this.registryService?.replace(this.itemId, {
-        id: this.itemId,
-        type: 'bar',
-        dataKey: this.dataKey(),
-        data: this.data().length > 0 ? this.data() : undefined,
-        name: this.name()?.toString(),
-        fill: this.fill(),
-        stroke: this.stroke(),
-        xAxisId: this.xAxisId(),
-        yAxisId: this.yAxisId(),
-        hide: this.hide(),
-        stackId: this.stackId(),
-      });
+      this.registryService?.replace(this.itemId, this.item());
     });
   }
 
@@ -266,207 +270,50 @@ export class BarComponent implements OnDestroy {
 
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
-    // Create scales using D3
+    const xAxis = this.axisService?.axis('x', this.xAxisId());
+    // Outside of a chart the bar scales itself
     const ck = this.axisService?.categoryKey(this.xAxisId()) ?? this.registryService?.categoryKey() ?? this.categoryKey();
-    const xDomain = this.scaleService.getCategoryDomain(data, ck);
-
-    const xScale = this.scaleService.createBandScale(xDomain, [0, plotArea.width]);
+    const xScale = this.scaleService.createBandScale(this.scaleService.getCategoryDomain(data, ck), [0, plotArea.width]);
     const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data)
       ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
+    const [low, high] = [...yScale.domain()].sort((a, b) => a - b);
+    const clamp = (value: number) => Math.max(low, Math.min(high, value));
 
-    // Bands of the shared x axis, which also knows about padding and reversed
-    const xAxis = this.axisService?.axis('x', this.xAxisId());
     const bandwidth = xAxis?.bandwidth ?? xScale.bandwidth();
-    const bandStart = (item: ChartData, index: number) =>
-      xAxis?.bandwidth !== undefined
-        ? xAxis.position(item, index)! - bandwidth / 2
-        : (xScale(String(item[ck] || '')) ?? 0);
     // Rows beyond the end of the axis have no place, recharts skips them too
-    const placedRows = xAxis?.bandwidth !== undefined
-      ? data.filter((item, index) => xAxis.position(item, index) !== null)
-      : data;
+    const bandStart = (item: ChartData, index: number) => {
+      if (xAxis?.bandwidth === undefined) return xScale(String(item[ck] ?? '')) ?? 0;
+      const center = xAxis.position(item, index);
+      return center === null ? null : center - bandwidth / 2;
+    };
 
-    const myStackId = this.stackId();
+    const neighbours = this.registryService?.visibleItems()
+      .filter(item => item.type === 'bar' && String(item.xAxisId ?? 0) === String(this.xAxisId())) ?? [];
+    const self = neighbours.find(item => item.id === this.itemId) ?? this.item();
+    const slot = getBarSlot(neighbours.includes(self) ? neighbours : [self], self.id, bandwidth, {
+      barSize: this.chartDataService?.barSize(),
+      barGap: this.chartDataService?.barGap() ?? 4,
+      barCategoryGap: this.chartDataService?.barCategoryGap() ?? '10%',
+      maxBarSize: this.maxBarSize(),
+    });
+    const values = self.stackId != null ? this.axisService?.stackedValues(self, data) : undefined;
 
-    if (myStackId) {
-      // STACKED: bars share the same x position, stack vertically
-      const stackedBars = this.registryService?.getItemsByType('bar')
-        .filter(item => !item.hide && item.stackId === myStackId) ?? [];
-      const myStackIndex = stackedBars.findIndex(item => item.id === this.itemId);
-      const resolvedIndex = myStackIndex === -1 ? 0 : myStackIndex;
+    return data.flatMap((item, index): BarRect[] => {
+      const start = bandStart(item, index);
+      if (start === null) return [];
 
-      const currentStackOffset = this.chartDataService?.stackOffset() ?? 'none';
-
-      if (currentStackOffset !== 'none') {
-        // Use d3 stack() for non-default offset modes
-        const stackKeys = stackedBars.map(b => b.dataKey);
-        const d3OffsetFn = getD3StackOffset(currentStackOffset);
-
-        const stackGenerator = d3Stack<ChartData>()
-          .keys(stackKeys)
-          .value((d, key) => getNumericDataValue(d, key))
-          .offset(d3OffsetFn);
-
-        const stackedSeries = stackGenerator(data);
-        const mySeries = stackedSeries[resolvedIndex];
-
-        if (!mySeries) return [];
-
-        // For 'expand' the domain is [0, 1]; for others, derive from stacked data
-        let stackMin = Infinity;
-        let stackMax = -Infinity;
-        for (const series of stackedSeries) {
-          for (const point of series) {
-            if (point[0] < stackMin) stackMin = point[0];
-            if (point[1] > stackMax) stackMax = point[1];
-          }
-        }
-        const stackYScale = this.scaleService.createLinearScale(
-          [Math.min(0, stackMin), stackMax],
-          [plotArea.height, 0]
-        );
-
-        return placedRows.map((item, index) => {
-          const bandX = bandStart(item, index);
-          const width = bandwidth;
-
-          const [y0, y1] = mySeries[index];
-          const topY = stackYScale(y1);
-          const baseY = stackYScale(y0);
-          const y = Math.min(baseY, topY);
-          const height = Math.abs(baseY - topY);
-
-          return {
-            x: Number(bandX.toFixed(1)),
-            y: Number(y.toFixed(1)),
-            width: Number(width.toFixed(1)),
-            height: Number(height.toFixed(1)),
-            value: getNumericDataValue(item, dataKey),
-            payload: item,
-          };
-        });
-      }
-
-      // Default 'none' offset: manual accumulation (preserves existing behavior)
-      return placedRows.map((item, index) => {
-        const value = getNumericDataValue(item, dataKey);
-
-        const bandX = bandStart(item, index);
-        const width = bandwidth;
-
-        // Sum values of preceding bars in the stack
-        let baseValue = 0;
-        for (let i = 0; i < resolvedIndex; i++) {
-          const prevDataKey = stackedBars[i].dataKey;
-          baseValue += getNumericDataValue(item, prevDataKey);
-        }
-
-        const baseY = yScale(baseValue);
-        const topY = yScale(baseValue + value);
-        const y = Math.min(baseY, topY);
-        const height = Math.abs(baseY - topY);
-
-        return {
-          x: Number(bandX.toFixed(1)),
-          y: Number(y.toFixed(1)),
-          width: Number(width.toFixed(1)),
-          height: Number(height.toFixed(1)),
-          value,
-          payload: item,
-        };
-      });
-    } else {
-      // GROUPED: side-by-side bars
-      let barIndex = 0;
-      let totalBars = 1;
-
-      if (this.registryService) {
-        const allBars = this.registryService.getItemsByType('bar')
-          .filter(item => !item.hide && !item.stackId);
-        totalBars = Math.max(allBars.length, 1);
-        barIndex = allBars.findIndex(item => item.id === this.itemId);
-        if (barIndex === -1) barIndex = 0; // fallback if not yet registered
-      }
-
-      // Resolve chart-level or component-level barSize
-      const chartBarSize = this.chartDataService?.barSize();
-      const componentBarSize = this.barSize();
-      const resolvedBarSize = chartBarSize ?? componentBarSize;
-
-      // Resolve barGap: chart-level takes precedence over default
-      const chartBarGap = this.chartDataService?.barGap() ?? 4;
-
-      // Resolve barCategoryGap: chart-level takes precedence over default
-      const chartBarCategoryGap = this.chartDataService?.barCategoryGap() ?? '10%';
-
-      return placedRows.map((item, index) => {
-        const value = getNumericDataValue(item, dataKey);
-
-        const bandX = bandStart(item, index);
-        const fullBandWidth = bandwidth;
-
-        // Apply category gap to shrink available width per category
-        let categoryGapPx: number;
-        if (typeof chartBarCategoryGap === 'string' && chartBarCategoryGap.endsWith('%')) {
-          const pct = parseFloat(chartBarCategoryGap) / 100;
-          categoryGapPx = fullBandWidth * pct;
-        } else {
-          categoryGapPx = Number(chartBarCategoryGap);
-        }
-        const availableWidth = fullBandWidth - categoryGapPx;
-
-        // Calculate grouped bar positioning
-        let singleBarWidth: number;
-        let groupOffset: number;
-
-        if (resolvedBarSize !== undefined) {
-          // Fixed bar size: use it directly, center the group
-          singleBarWidth = resolvedBarSize;
-          const totalGroupWidth = totalBars * resolvedBarSize + (totalBars - 1) * chartBarGap;
-          const groupStart = bandX + (fullBandWidth - totalGroupWidth) / 2;
-          const x = groupStart + barIndex * (resolvedBarSize + chartBarGap);
-
-          const zeroY = yScale(0);
-          const barY = yScale(value);
-          const y = Math.min(barY, zeroY);
-          const height = Math.abs(barY - zeroY);
-
-          return {
-            x: Number(x.toFixed(1)),
-            y: Number(y.toFixed(1)),
-            width: Number(singleBarWidth.toFixed(1)),
-            height: Number(height.toFixed(1)),
-            value,
-            payload: item,
-          };
-        }
-
-        // Auto-calculated bar width with barGap between grouped bars
-        if (totalBars > 1) {
-          const totalGap = (totalBars - 1) * chartBarGap;
-          singleBarWidth = (availableWidth - totalGap) / totalBars;
-          groupOffset = (fullBandWidth - availableWidth) / 2;
-        } else {
-          singleBarWidth = availableWidth;
-          groupOffset = (fullBandWidth - availableWidth) / 2;
-        }
-
-        const x = bandX + groupOffset + barIndex * (singleBarWidth + chartBarGap);
-
-        const zeroY = yScale(0);
-        const barY = yScale(value);
-        const y = Math.min(barY, zeroY);
-        const height = Math.abs(barY - zeroY);
-
-        return {
-          x: Number(x.toFixed(1)),
-          y: Number(y.toFixed(1)),
-          width: Number(singleBarWidth.toFixed(1)),
-          height: Number(height.toFixed(1)),
-          value,
-          payload: item,
-        };
-      });
-    }
+      const value = getNumericDataValue(item, dataKey);
+      // Plain bars grow from zero, or from the end of the axis that is closest to it
+      const [from, to] = values?.[index]?.map(clamp) ?? [clamp(0), value];
+      const [fromY, toY] = [yScale(from), yScale(to)];
+      return [{
+        x: Number((start + slot.offset).toFixed(1)),
+        y: Number(Math.min(fromY, toY).toFixed(1)),
+        width: Number(slot.size.toFixed(1)),
+        height: Number(Math.abs(fromY - toY).toFixed(1)),
+        value,
+        payload: item,
+      }];
+    });
   });
 }

@@ -97,6 +97,22 @@ class ShortAxisHost { data = DATA; own = DATA.slice(1); }
   </ngx-line-chart>` })
 class SinglePointHost { data = DATA.slice(0, 1); }
 
+@Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent">
+    <svg:g ngx-y-axis dataKey="v"></svg:g>
+    <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
+    <svg:g ngx-bar dataKey="big"></svg:g>
+  </ngx-bar-chart>` })
+class IndependentStackHost { data = DATA.map(row => ({ ...row, big: row.v * 1000 })); }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-composed-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
+    <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
+    <svg:g ngx-line dataKey="v"></svg:g>
+  </ngx-composed-chart>` })
+class ComposedStackHost { data = DATA; }
+
 async function render(host: Type<unknown>) {
   const fixture = TestBed.createComponent(host);
   fixture.detectChanges();
@@ -112,6 +128,11 @@ async function render(host: Type<unknown>) {
   return { fixture, all, x: ticks('ngx-x-axis', 0), y: ticks('ngx-y-axis', 1) };
 }
 const num = (el: Element, key: string) => Number(el.getAttribute(key));
+/** Reads a value off the axis, between its first and last tick */
+function valueAt(ticks: Map<string, number>, value: number) {
+  const [[from, start], [to, end]] = [[...ticks][0], [...ticks][ticks.size - 1]];
+  return start + ((end - start) * (value - Number(from))) / (Number(to) - Number(from));
+}
 const bars = (all: (s: string) => Element[]) => all('g[ngx-bar] rect');
 
 describe('Cartesian charts place values where their axes say', () => {
@@ -189,6 +210,22 @@ describe('Cartesian charts place values where their axes say', () => {
   it('a single point stays visible without dots', async () => {
     const { all } = await render(SinglePointHost);
     expect(all('.recharts-line-dot').length).toBe(1);
+  });
+
+  it('independent y domains: a stack shares one scale, which the axis of its data key shows', async () => {
+    const { all, y } = await render(IndependentStackHost);
+    const [v, w, big] = [0, 3, 6].map(start => bars(all).slice(start, start + 3));
+    v.forEach((bar, i) => expect(num(w[i], 'y') + num(w[i], 'height')).toBeCloseTo(num(bar, 'y'), 0));
+    expect(num(v[1], 'y')).toBeCloseTo(valueAt(y, 50), 0);
+    expect([...v, ...w, ...big].every(bar => num(bar, 'y') >= 0)).toBeTrue();
+  });
+
+  it('composed chart: a line and a stack share the axis', async () => {
+    const { all, y } = await render(ComposedStackHost);
+    const top = bars(all)[4]; // Feb: 50 + 75
+    expect(num(top, 'y')).toBeCloseTo(valueAt(y, 125), 0);
+    expect(num(top, 'y')).toBeGreaterThanOrEqual(0);
+    expect(num(all('.recharts-line-dot')[1], 'cy')).toBeCloseTo(num(bars(all)[1], 'y'), 0);
   });
 
   it('scatter tooltip shows the y value', async () => {
