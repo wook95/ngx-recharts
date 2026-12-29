@@ -271,14 +271,8 @@ export class BarComponent implements OnDestroy {
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
     const xAxis = this.axisService?.axis('x', this.xAxisId());
-    // Outside of a chart the bar scales itself
     const ck = this.axisService?.categoryKey(this.xAxisId()) ?? this.registryService?.categoryKey() ?? this.categoryKey();
     const xScale = this.scaleService.createBandScale(this.scaleService.getCategoryDomain(data, ck), [0, plotArea.width]);
-    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data)
-      ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
-    const [low, high] = [...yScale.domain()].sort((a, b) => a - b);
-    const clamp = (value: number) => Math.max(low, Math.min(high, value));
-
     const bandwidth = xAxis?.bandwidth ?? xScale.bandwidth();
     // Rows beyond the end of the axis have no place, recharts skips them too
     const bandStart = (item: ChartData, index: number) => {
@@ -297,6 +291,13 @@ export class BarComponent implements OnDestroy {
       maxBarSize: this.maxBarSize(),
     });
     const values = self.stackId != null ? this.axisService?.stackedValues(self, data) : undefined;
+
+    // Outside of a chart, or next to a category y axis, the bar scales itself
+    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data, self.stackId)
+      ?? this.scaleService.createLinearScale(
+        this.axisService?.stackDomain(self, data) ?? this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
+    const [low, high] = [...yScale.domain()].sort((a, b) => a - b);
+    const clamp = (value: number) => Math.max(low, Math.min(high, value));
 
     return data.flatMap((item, index): BarRect[] => {
       const start = bandStart(item, index);

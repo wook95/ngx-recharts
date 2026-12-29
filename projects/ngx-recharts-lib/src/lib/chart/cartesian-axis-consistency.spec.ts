@@ -127,6 +127,33 @@ class OwnDataBarsHost { data = DATA; own = [{ month: 'Apr', w: 200 }, ...[...DAT
   </ngx-bar-chart>` })
 class IndependentExpandHost { data = DATA.map(row => ({ ...row, big: row.v * 1000 })); }
 
+@Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-bar dataKey="v"></svg:g><svg:g ngx-bar dataKey="w" [data]="own"></svg:g>
+  </ngx-bar-chart>` })
+class OwnDataNoAxisHost {
+  data: Record<string, any>[] = DATA.map(({ month, v }) => ({ name: month, v }));
+  own: Record<string, any>[] = [{ name: 'Apr', w: 7 }, ...[...DATA].reverse().map(({ month, w }) => ({ name: month, w }))];
+}
+
+@Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="[]" [width]="600" [height]="400"><svg:g ngx-bar dataKey="v" [data]="own"></svg:g></ngx-bar-chart>` })
+class OwnDataWithoutNamesHost { own = DATA; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent" stackOffset="expand">
+    <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
+    <svg:g ngx-bar dataKey="v"></svg:g>
+  </ngx-bar-chart>` })
+class IndependentSameKeyHost { data = DATA; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400" stackOffset="expand">
+    <svg:g ngx-y-axis type="category" dataKey="month"></svg:g>
+    <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
+  </ngx-bar-chart>` })
+class CategoryYExpandHost { data = DATA; }
+
 async function render(host: Type<unknown>) {
   const fixture = TestBed.createComponent(host);
   fixture.detectChanges();
@@ -142,6 +169,10 @@ async function render(host: Type<unknown>) {
   return { fixture, all, x: ticks('ngx-x-axis', 0), y: ticks('ngx-y-axis', 1) };
 }
 const num = (el: Element, key: string) => Number(el.getAttribute(key));
+function hoverAt(svg: Element, x: number) {
+  const box = svg.getBoundingClientRect();
+  svg.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: box.left + x, clientY: box.top + 100 }));
+}
 /** Reads a value off the axis, between its first and last tick */
 function valueAt(ticks: Map<string, number>, value: number) {
   const [[from, start], [to, end]] = [[...ticks][0], [...ticks][ticks.size - 1]];
@@ -250,6 +281,30 @@ describe('Cartesian charts place values where their axes say', () => {
     expect(bars(all).every(bar => num(bar, 'y') >= 0)).toBeTrue();
   });
 
+  it('bars with their own data: the tooltip shows the rows of the hovered band without an x axis', async () => {
+    const { fixture, all } = await render(OwnDataNoAxisHost);
+    hoverAt(all('svg')[0], 10);
+    fixture.detectChanges();
+    expect(all('.recharts-tooltip-item').map(item => item.textContent!.replace(/\s+/g, ''))).toEqual(['v:97', 'w:25']);
+  });
+
+  it('bars with their own data keep their places when the rows have no names', async () => {
+    const { all } = await render(OwnDataWithoutNamesHost);
+    expect(new Set(bars(all).map(bar => num(bar, 'x'))).size).toBe(3);
+  });
+
+  it('independent y domains with expand: a plain bar may use the data key of a stacked one', async () => {
+    const { all } = await render(IndependentSameKeyHost);
+    expect(bars(all).length).toBe(9);
+    expect(bars(all).every(bar => num(bar, 'y') >= 0)).toBeTrue();
+  });
+
+  it('expand fills the plot next to a category y axis', async () => {
+    const { all } = await render(CategoryYExpandHost);
+    const [v, w] = [bars(all)[0], bars(all)[3]];
+    expect(num(v, 'height') + num(w, 'height')).toBeCloseTo(num(all('g > rect')[0], 'height'), -0.5);
+  });
+
   it('composed chart: a line and a stack share the axis', async () => {
     const { all, y } = await render(ComposedStackHost);
     const top = bars(all)[4]; // Feb: 50 + 75
@@ -260,8 +315,7 @@ describe('Cartesian charts place values where their axes say', () => {
 
   it('scatter tooltip shows the y value', async () => {
     const { fixture, all } = await render(ScatterHost);
-    const box = all('svg')[0].getBoundingClientRect();
-    all('svg')[0].dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: box.left + 300, clientY: box.top + 100 }));
+    hoverAt(all('svg')[0], 300);
     fixture.detectChanges();
     expect(all('.recharts-tooltip-item').map(item => item.textContent!.replace(/\s+/g, ''))).toEqual(['v/w:75']);
   });
