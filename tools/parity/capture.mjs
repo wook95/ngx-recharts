@@ -44,8 +44,8 @@ const { outputFiles } = await esbuild.build({
           <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
             {c.xAxes.map((a, i) => <XAxis key={i} label={a.label} orientation={a.orientation as any} xAxisId={a.id ?? 0} dataKey={a.dataKey} type={a.type ?? 'category'} hide={a.hide} reversed={a.reversed} domain={a.domain} />)}
             {c.yAxes.map((a, i) => <YAxis key={i} label={a.label} yAxisId={a.id ?? 0} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} width={a.width} />)}
-            {/* ngx-recharts follows the x axis of the first item, recharts has to be told */}
-            <Tooltip isAnimationActive={false} axisId={c.lines[0]?.xAxisId ?? 0} />
+            {/* Without items on axis 0 ngx-recharts follows the first item, recharts has to be told */}
+            <Tooltip isAnimationActive={false} axisId={c.lines.some(l => (l.xAxisId ?? 0) === 0) ? 0 : c.lines[0]?.xAxisId} />
             {c.lines.map((l, i) => <Line key={i} data={l.data} dataKey={l.dataKey} yAxisId={l.yAxisId ?? 0} xAxisId={l.xAxisId ?? 0} connectNulls={l.connectNulls} hide={l.hide} stroke={colors[i]} isAnimationActive={false} />)}
             <Probe />
           </LineChart>));

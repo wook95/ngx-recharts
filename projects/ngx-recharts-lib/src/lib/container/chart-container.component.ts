@@ -309,8 +309,11 @@ export class ChartContainerComponent {
     });
   }
 
-  /** The x axis the pointer is matched against */
-  private tooltipAxisId = computed(() => this.registryService?.visibleItems()[0]?.xAxisId);
+  /** The x axis the pointer is matched against: the default axis, or the one of the first item if nothing uses it */
+  private tooltipAxisId = computed(() => {
+    const ids = (this.registryService?.visibleItems() ?? []).map(item => item.xAxisId ?? 0);
+    return ids.some(id => String(id) === '0') ? 0 : ids[0];
+  });
 
   /** The tooltip box stays inside the plot area unless configured otherwise */
   protected tooltipBounds = computed(() => {

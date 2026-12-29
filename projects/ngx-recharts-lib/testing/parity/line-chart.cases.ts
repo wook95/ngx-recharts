@@ -86,6 +86,11 @@ export const LINE_CHART_CASES: Record<string, ParityCase> = {
     xAxes: [{ id: 'a', dataKey: 'name' }, { id: 'b', dataKey: 'name', orientation: 'top' }],
     lines: [{ dataKey: 'b', xAxisId: 'a', data: data.slice(0, 3) }, { dataKey: 'r', xAxisId: 'b', data }],
   },
+  tooltipOnDefaultAxis: {
+    ...base, data: [],
+    xAxes: [{ id: 'b', dataKey: 'name', orientation: 'top' }, { dataKey: 'name' }],
+    lines: [{ dataKey: 'r', xAxisId: 'b', data: data.slice(0, 3).reverse() }, { dataKey: 'b', data: data.slice(0, 3) }],
+  },
   duplicateNames: { ...base, data: data.map((d, i) => ({ ...d, name: i === 3 ? 'A' : d.name })) },
   singleRow: { ...base, data: data.slice(0, 1) },
   topRightAxes: { ...base, xAxes: [{ dataKey: 'name', orientation: 'top' }], yAxes: [{ orientation: 'right' }] },
