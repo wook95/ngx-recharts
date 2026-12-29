@@ -1,9 +1,10 @@
 import { computed, Injectable, signal, Signal } from '@angular/core';
+import { ChartData } from '../core/types';
 import { TooltipPayload } from '../component/tooltip.component';
 
 export interface TooltipState {
-  /** Row of the chart data that is hovered */
-  index: number;
+  /** Index of the hovered row within the rows of an item, -1 when it has no such row */
+  indexIn(rows: ChartData[]): number;
   coordinate: { x: number; y: number };
   payload: TooltipPayload[];
   label: string;
@@ -27,8 +28,11 @@ export class TooltipService {
   readonly payload = computed(() => this.derived()?.payload ?? this._payload());
   readonly label = computed(() => this.derived()?.label ?? this._label());
   readonly coordinate = computed(() => this.derived()?.coordinate ?? this._coordinate());
-  /** -1 when nothing is hovered or the row is unknown */
-  readonly activeIndex = computed(() => this.derived()?.index ?? -1);
+
+  /** Undefined when the tooltip was opened without a row, e.g. by showTooltip() */
+  activeIndexIn(rows: ChartData[]): number | undefined {
+    return this.derived()?.indexIn(rows);
+  }
 
   connect(source: Signal<TooltipState | null>): void {
     this._source.set(source);

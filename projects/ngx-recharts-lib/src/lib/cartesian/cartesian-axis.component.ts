@@ -44,7 +44,7 @@ export interface ViewBox {
       }
 
       <!-- Ticks -->
-      @for (tick of filteredTicks(); track tick.value) {
+      @for (tick of filteredTicks(); track $index) {
       <svg:g
         class="recharts-cartesian-axis-tick"
         [attr.transform]="getTickTransform(tick.coordinate)"
@@ -400,16 +400,14 @@ export class CartesianAxisComponent implements OnDestroy {
     return 'central';
   });
 
+  /** Labels sit at the outer edge of the axis box, next to the tick texts */
   labelPosition = computed(() => {
-    const orientation = this.orientation();
-    const width = this.actualWidth();
-    const height = this.actualHeight();
-
-    if (orientation === 'top' || orientation === 'bottom') {
-      return { x: width / 2, y: orientation === 'top' ? -40 : 40 };
-    } else {
-      // Increase distance from tick text for Y-axis labels
-      return { x: orientation === 'left' ? -60 : 60, y: height / 2 };
+    const size = this.boxSize();
+    switch (this.orientation()) {
+      case 'top': return { x: this.actualWidth() / 2, y: 6 - size };
+      case 'bottom': return { x: this.actualWidth() / 2, y: size + 4 };
+      case 'left': return { x: 10 - size, y: this.actualHeight() / 2 };
+      default: return { x: size - 2, y: this.actualHeight() / 2 };
     }
   });
 
@@ -444,11 +442,7 @@ export class CartesianAxisComponent implements OnDestroy {
     return unitStr ? `${value}${unitStr}` : String(value);
   }
 
-  private occupiedSize = computed(() => {
-    if (this.hide() || this.mirror()) return 0;
-    const isX = this.axisDirection() === 'x';
-    // The label is drawn outside of the ticks and needs its own room
-    const labelSize = this.label() ? 34 : 0;
-    return (this.axisSize() ?? (isX ? 30 : 60)) + labelSize;
-  });
+  private boxSize = computed(() => this.axisSize() ?? (this.axisDirection() === 'x' ? 30 : 60));
+
+  private occupiedSize = computed(() => (this.hide() || this.mirror() ? 0 : this.boxSize()));
 }

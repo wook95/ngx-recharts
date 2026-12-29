@@ -173,7 +173,7 @@ export const IndependentYDomain: Story = {
       <ngx-line-chart [data]="data" [width]="width" [height]="height" yDomainMode="independent">
         <svg:g ngx-cartesian-grid [horizontal]="true" [vertical]="false"></svg:g>
         <svg:g ngx-x-axis dataKey="name"></svg:g>
-        <svg:g ngx-y-axis></svg:g>
+        <svg:g ngx-y-axis dataKey="uv"></svg:g>
         <svg:g ngx-line dataKey="uv" stroke="#8884d8" name="UV (100–4000)"></svg:g>
         <svg:g ngx-line dataKey="pv" stroke="#82ca9d" name="PV (1000–9800)"></svg:g>
         <ngx-legend></ngx-legend>

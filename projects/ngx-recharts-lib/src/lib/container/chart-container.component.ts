@@ -84,7 +84,7 @@ import { TOOLTIP_HIT_TEST_STRATEGY, TooltipHitTestStrategy } from '../services/t
             [contentStyle]="tooltipConfig().contentStyle"
             [labelStyle]="tooltipConfig().labelStyle"
             [cursor]="tooltipConfig().cursor"
-            [viewBox]="tooltipConfig().viewBox"
+            [viewBox]="tooltipConfig().viewBox ?? tooltipBounds()"
             [allowEscapeViewBox]="tooltipConfig().allowEscapeViewBox"
             [position]="tooltipConfig().position"
             [formatter]="tooltipConfig().formatter"
@@ -271,18 +271,20 @@ export class ChartContainerComponent {
 
   private readonly cartesianTooltip = computed<TooltipState | null>(() => {
     const hover = this.hover();
-    const row = hover && this.data()[hover.index];
+    const row = hover && this.axes?.rows()[hover.index];
     if (!hover || !row) return null;
 
-    const xAxis = this.axes?.axis('x', this.registryService?.visibleItems()[0]?.xAxisId);
+    const xAxisId = this.registryService?.visibleItems()[0]?.xAxisId;
+    const xAxis = this.axes?.axis('x', xAxisId);
     const x = xAxis?.position(row, hover.index);
     if (x == null) return null;
 
-    const payload = this.generateTooltipPayload(row, hover.index);
+    const indexIn = (rows: ChartData[]) => this.axes!.findRow(rows, row, hover.index, xAxisId);
+    const payload = this.generateTooltipPayload(row, indexIn);
     const offset = this.plotOffset();
     const labelKey = xAxis?.settings.dataKey;
     return {
-      index: hover.index,
+      indexIn,
       coordinate: { x: x + offset.left, y: this.snapY(hover.y, payload) + offset.top },
       payload,
       // Without a data key on the x axis recharts labels rows by their index
@@ -306,6 +308,12 @@ export class ChartContainerComponent {
       this.registryService?.setBandScale(scale);
     });
   }
+
+  /** The tooltip box stays inside the plot area unless configured otherwise */
+  protected tooltipBounds = computed(() => {
+    const { left, top } = this.plotOffset();
+    return { x: left, y: top, width: this.plotWidth(), height: this.plotHeight() };
+  });
 
   /** Top left corner of the plot area */
   plotOffset = computed(() => this.responsiveService?.totalOffset() ?? this.margin());
@@ -358,7 +366,7 @@ export class ChartContainerComponent {
     }
 
     // Find closest data point
-    const data = this.data();
+    const data = this.hitTestStrategy ? this.data() : (this.axes?.rows() ?? []);
     if (data.length === 0) {
       return;
     }
@@ -382,7 +390,7 @@ export class ChartContainerComponent {
         const item = data[result.dataIndex];
         if (item && this.currentDataIndex !== result.dataIndex) {
           this.currentDataIndex = result.dataIndex;
-          const payload = this.generateTooltipPayload(item, result.dataIndex);
+          const payload = this.generateTooltipPayload(item, () => result.dataIndex);
           if (this._tooltipService) {
             this._tooltipService.showTooltip(
               result.coordinate,
@@ -420,7 +428,7 @@ export class ChartContainerComponent {
     return nearest;
   }
 
-  private generateTooltipPayload(item: ChartData, index: number): Array<{
+  private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number): Array<{
     dataKey: string;
     value: number | null;
     name: string;
@@ -431,10 +439,11 @@ export class ChartContainerComponent {
     
     if (registeredItems.length > 0) {
       return registeredItems.map(graphicalItem => {
-        const row = graphicalItem.data ? graphicalItem.data[index] : item;
+        const rows = graphicalItem.data ?? this.data();
+        const row = rows[indexIn(rows)];
         return {
           dataKey: graphicalItem.dataKey,
-          value: row ? getNullableNumericValue(row, graphicalItem.dataKey) : null,
+          value: row ? getNullableNumericValue(row, graphicalItem.valueKey ?? graphicalItem.dataKey) : null,
           name: graphicalItem.name || graphicalItem.dataKey,
           color: graphicalItem.stroke || graphicalItem.fill || '#8884d8',
           payload: row ?? item,

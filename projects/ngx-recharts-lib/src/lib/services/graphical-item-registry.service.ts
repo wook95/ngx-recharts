@@ -13,6 +13,8 @@ export interface GraphicalItemInfo {
   type: 'line' | 'bar' | 'area' | 'scatter' | 'pie' | 'radar' | 'radialBar' | 'funnel';
   /** Data key used to extract values from chart data */
   dataKey: string;
+  /** Key of the value shown in the tooltip when it is not dataKey */
+  valueKey?: string;
   /** Rows of this item when they differ from the chart data */
   data?: ChartData[];
   /** Display name for legend/tooltip */

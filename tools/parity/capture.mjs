@@ -42,10 +42,10 @@ const { outputFiles } = await esbuild.build({
         const c = LINE_CHART_CASES[name];
         flushSync(() => root.render(
           <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
-            {c.xAxes.map((a, i) => <XAxis key={i} xAxisId={a.id ?? 0} dataKey={a.dataKey} type={a.type ?? 'category'} hide={a.hide} reversed={a.reversed} domain={a.domain} />)}
-            {c.yAxes.map((a, i) => <YAxis key={i} yAxisId={a.id ?? 0} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} width={a.width} />)}
+            {c.xAxes.map((a, i) => <XAxis key={i} label={a.label} orientation={a.orientation as any} xAxisId={a.id ?? 0} dataKey={a.dataKey} type={a.type ?? 'category'} hide={a.hide} reversed={a.reversed} domain={a.domain} />)}
+            {c.yAxes.map((a, i) => <YAxis key={i} label={a.label} yAxisId={a.id ?? 0} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} width={a.width} />)}
             <Tooltip isAnimationActive={false} />
-            {c.lines.map((l, i) => <Line key={i} dataKey={l.dataKey} yAxisId={l.yAxisId ?? 0} connectNulls={l.connectNulls} hide={l.hide} stroke={colors[i]} isAnimationActive={false} />)}
+            {c.lines.map((l, i) => <Line key={i} data={l.data} dataKey={l.dataKey} yAxisId={l.yAxisId ?? 0} connectNulls={l.connectNulls} hide={l.hide} stroke={colors[i]} isAnimationActive={false} />)}
             <Probe />
           </LineChart>));
       };
@@ -70,6 +70,7 @@ const { outputFiles } = await esbuild.build({
         const cursor = document.querySelector('.recharts-tooltip-cursor');
         return {
           visible: !!box && box.style.visibility === 'visible',
+          box: box && (({ x, y, width, height }) => ({ x, y, width, height }))(box.getBoundingClientRect()),
           label: box?.querySelector('.recharts-tooltip-label')?.textContent ?? '',
           items: all('.recharts-tooltip-item').map(i => [i.querySelector('.recharts-tooltip-item-name')!.textContent, Number(i.querySelector('.recharts-tooltip-item-value')!.textContent)]),
           cursor: cursor?.getAttribute('d') ?? null,

@@ -58,6 +58,32 @@ class ScatterHost { data = DATA; }
   </ngx-line-chart>` })
 class IndependentHost { data = DATA.map(row => ({ ...row, small: row.w / 1000 })); }
 
+@Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-x-axis dataKey="month" [padding]="{ left: 60, right: 60 }" [reversed]="true"></svg:g>
+    <svg:g ngx-bar dataKey="v"></svg:g>
+  </ngx-bar-chart>` })
+class ReversedBarHost { data = DATA; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-composed-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-y-axis type="category" dataKey="month"></svg:g>
+    <svg:g ngx-line dataKey="v"></svg:g><svg:g ngx-bar dataKey="v"></svg:g>
+  </ngx-composed-chart>` })
+class CategoryYHost { data = DATA; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-line-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent">
+    <svg:g ngx-line dataKey="v" [data]="own"></svg:g>
+  </ngx-line-chart>` })
+class IndependentOwnDataHost { data = DATA; own = DATA.map(row => ({ ...row, v: row.v * 100 })); }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-area-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-area dataKey="v" [data]="own" [dot]="true"></svg:g>
+  </ngx-area-chart>` })
+class LongAreaHost { data = DATA; own = [...DATA, { month: 'Apr', v: 10, w: 1 }, { month: 'May', v: 20, w: 1 }]; }
+
 async function render(host: Type<unknown>) {
   const fixture = TestBed.createComponent(host);
   fixture.detectChanges();
@@ -109,6 +135,43 @@ describe('Cartesian charts place values where their axes say', () => {
     expect(dots[1]).toBeCloseTo(y.get('50')!, 0);
     // 0.075 on a 0 to 0.08 domain
     expect(dots[4]).toBeLessThan(y.get('75')!);
+  });
+
+  it('bars follow padding and reversed of the x axis', async () => {
+    const { all, x } = await render(ReversedBarHost);
+    const centers = bars(all).map(bar => num(bar, 'x') + num(bar, 'width') / 2);
+    ['Jan', 'Feb', 'Mar'].forEach((month, i) => expect(centers[i]).toBeCloseTo(x.get(month)!, 0));
+    expect(centers[0]).toBeGreaterThan(centers[2]);
+  });
+
+  it('a category y axis does not break lines and bars', async () => {
+    const { all } = await render(CategoryYHost);
+    const values = [...all('.recharts-line-dot').map(d => num(d, 'cy')), ...bars(all).map(b => num(b, 'y'))];
+    expect(values.length).toBe(6);
+    expect(values.every(value => value >= 0 && value <= 400)).toBeTrue();
+  });
+
+  it('independent y domains use the rows of the line', async () => {
+    const { all } = await render(IndependentOwnDataHost);
+    const dots = all('.recharts-line-dot').map(dot => num(dot, 'cy'));
+    expect(dots.length).toBe(3);
+    expect(dots.every(cy => cy >= 0 && cy <= 400)).toBeTrue();
+  });
+
+  it('an area with more rows than the chart spreads over the whole width', async () => {
+    const { all } = await render(LongAreaHost);
+    const xs = all('.recharts-area-dot').map(dot => num(dot, 'cx'));
+    expect(xs.length).toBe(5);
+    expect(xs).toEqual([...xs].sort((a, b) => a - b));
+    expect(new Set(xs).size).toBe(5);
+  });
+
+  it('scatter tooltip shows the y value', async () => {
+    const { fixture, all } = await render(ScatterHost);
+    const box = all('svg')[0].getBoundingClientRect();
+    all('svg')[0].dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: box.left + 300, clientY: box.top + 100 }));
+    fixture.detectChanges();
+    expect(all('.recharts-default-tooltip')[0]?.textContent).toMatch(/75|50|25/);
   });
 
   it('scatter chart', async () => {

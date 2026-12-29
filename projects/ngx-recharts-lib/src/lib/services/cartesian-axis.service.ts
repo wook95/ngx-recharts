@@ -32,6 +32,8 @@ export interface ResolvedAxis extends AxisRegistration {
   type: 'x' | 'y';
   settings: CartesianAxisSettings;
   ticks: { value: any; coordinate: number }[];
+  /** Width of one category when the axis is divided into bands */
+  bandwidth?: number;
   /** Coordinate of a data row inside the plot area, null when the row has no value on this axis */
   position(row: ChartData, index: number): number | null;
 }
@@ -85,10 +87,10 @@ export class CartesianAxisService {
     });
   }
 
-  /** Chart rows, or the rows of the first item that brings its own data */
+  /** Rows along the axes. As in recharts, items with their own data replace the chart data. */
   readonly rows = computed<ChartData[]>(() => {
-    const data = this.chartData.data();
-    return data.length > 0 ? data : (this.items.visibleItems().find(item => item.data)?.data ?? []);
+    const own = this.items.visibleItems().flatMap(item => item.data ?? []);
+    return own.length > 0 ? own : this.chartData.data();
   });
 
   private readonly usesBands = computed(() =>
@@ -120,12 +122,26 @@ export class CartesianAxisService {
     return this.axes().get(keyOf(axis, id));
   }
 
-  /** Scale an item draws its values with. With independent y domains every item gets its own. */
-  valueScale(yAxisId: AxisId | undefined, dataKey: string): ((value: number) => number) | undefined {
-    const settings = this.axis('y', yAxisId)?.settings;
+  /**
+   * Scale an item draws its values with. With independent y domains every item gets its own.
+   * Undefined on a category axis, which cannot place numbers.
+   */
+  valueScale(yAxisId: AxisId | undefined, dataKey: string, rows: ChartData[]): ((value: number) => number) | undefined {
+    const axis = this.axis('y', yAxisId);
+    const settings = axis?.settings ?? IMPLICIT_AXES.y;
+    if (settings.type === 'category') return undefined;
     return this.chartData.yDomainMode() === 'independent'
-      ? this.resolveNumber({ ...(settings ?? IMPLICIT_AXES.y), dataKey })?.scale
-      : this.axis('y', yAxisId)?.scale;
+      ? this.resolveNumber({ ...settings, dataKey, data: rows })?.scale
+      : axis?.scale;
+  }
+
+  /**
+   * Finds the hovered row in the rows of an item. Rows are matched by their label,
+   * because items may bring their own data in another order.
+   */
+  findRow(rows: ChartData[], hovered: ChartData, index: number, xAxisId?: AxisId): number {
+    const labelKey = this.axis('x', xAxisId)?.settings.dataKey;
+    return labelKey ? rows.findIndex(row => row[labelKey] === hovered[labelKey]) : index in rows ? index : -1;
   }
 
   /** Data key that names the categories of an x axis */
@@ -154,9 +170,11 @@ export class CartesianAxisService {
     const nameOf = (row: ChartData, key: string) => String(row[key] ?? '');
 
     let coordinateAt: (index: number) => number;
+    let bandwidth: number | undefined;
     const bandKey = dataKey ?? this.items.categoryKey();
     if (bands) {
       const band = this.scales.createBandScale(rows.map(row => nameOf(row, bandKey)), range);
+      bandwidth = band.bandwidth();
       coordinateAt = index => (band(nameOf(rows[index], bandKey)) ?? 0) + band.bandwidth() / 2;
     } else {
       coordinateAt = this.scales.createLinearScale([0, rows.length - 1], range);
@@ -181,12 +199,8 @@ export class CartesianAxisService {
       range,
       scale,
       ticks: values.map((value, index) => ({ value, coordinate: coordinateAt(index) })),
-      position: (row, index) => {
-        if (!dataKey || nameOf(row, dataKey) === values[index]) {
-          return index in rows ? coordinateAt(index) : null;
-        }
-        return scale(row[dataKey]) ?? null;
-      },
+      bandwidth,
+      position: (_, index) => (index in rows ? coordinateAt(index) : null),
     };
   }
 
@@ -234,7 +248,7 @@ export class CartesianAxisService {
 
     const sources: [ChartData[], string][] = settings.dataKey
       ? [[this.rowsOf(settings), settings.dataKey]]
-      : this.items.visibleItems().filter(isMine).map(item => [item.data ?? this.rowsOf(settings), item.dataKey]);
+      : this.items.visibleItems().filter(isMine).map(item => [item.data ?? (settings.data?.length ? settings.data : this.chartData.data()), item.dataKey]);
 
     let min = Infinity;
     let max = -Infinity;

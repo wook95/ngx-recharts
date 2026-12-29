@@ -102,6 +102,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -119,6 +125,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -136,6 +148,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -153,6 +171,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -170,6 +194,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -187,6 +217,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -243,6 +279,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 25,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "0",
     "items": [
      [
@@ -260,6 +302,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 163.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "1",
     "items": [
      [
@@ -277,6 +325,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 302.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "2",
     "items": [
      [
@@ -294,6 +348,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 302.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "2",
     "items": [
      [
@@ -311,6 +371,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 441.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "3",
     "items": [
      [
@@ -328,6 +394,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "4",
     "items": [
      [
@@ -446,6 +518,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -463,6 +541,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -480,6 +564,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -497,6 +587,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -514,6 +610,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -531,6 +633,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -649,6 +757,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -666,6 +780,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -683,6 +803,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -700,6 +826,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -717,6 +849,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -734,6 +872,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -852,6 +996,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -869,6 +1019,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -886,6 +1042,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -903,6 +1065,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -920,6 +1088,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -937,6 +1111,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -1108,6 +1288,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 92
+    },
     "label": "A",
     "items": [
      [
@@ -1133,6 +1319,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 193.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "B",
     "items": [
      [
@@ -1158,6 +1350,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 302.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "C",
     "items": [
      [
@@ -1183,6 +1381,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 302.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "C",
     "items": [
      [
@@ -1208,6 +1412,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 411.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "D",
     "items": [
      [
@@ -1233,6 +1443,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 441.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "E",
     "items": [
      [
@@ -1412,6 +1628,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 125,
+     "y": 80,
+     "width": 66.453125,
+     "height": 92
+    },
     "label": "A",
     "items": [
      [
@@ -1437,6 +1659,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 238.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "B",
     "items": [
      [
@@ -1462,6 +1690,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 352.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "C",
     "items": [
      [
@@ -1487,6 +1721,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 352.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "C",
     "items": [
      [
@@ -1512,6 +1752,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 466.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "D",
     "items": [
      [
@@ -1537,6 +1783,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "E",
     "items": [
      [
@@ -1659,6 +1911,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -1676,6 +1934,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -1693,6 +1957,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": false,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 32.671875,
+     "height": 40
+    },
     "label": "C",
     "items": [],
     "cursor": "M322.5,20L322.5,358",
@@ -1700,6 +1970,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": false,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 32.671875,
+     "height": 40
+    },
     "label": "C",
     "items": [],
     "cursor": "M322.5,20L322.5,358",
@@ -1707,6 +1983,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -1724,6 +2006,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -1838,6 +2126,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -1855,6 +2149,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -1872,6 +2172,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": false,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 32.671875,
+     "height": 40
+    },
     "label": "C",
     "items": [],
     "cursor": "M322.5,20L322.5,358",
@@ -1879,6 +2185,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": false,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 32.671875,
+     "height": 40
+    },
     "label": "C",
     "items": [],
     "cursor": "M322.5,20L322.5,358",
@@ -1886,6 +2198,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -1903,6 +2221,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -2040,6 +2364,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 92
+    },
     "label": "A",
     "items": [
      [
@@ -2065,6 +2395,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "B",
     "items": [
      [
@@ -2090,6 +2426,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2107,6 +2449,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2124,6 +2472,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "D",
     "items": [
      [
@@ -2149,6 +2503,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "E",
     "items": [
      [
@@ -2275,6 +2635,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 62.90625,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -2292,6 +2658,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 62.90625,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -2309,6 +2681,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 62.90625,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2326,6 +2704,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 62.90625,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2343,6 +2727,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 62.90625,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -2360,6 +2750,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 497.09375,
+     "y": 80,
+     "width": 62.90625,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -2478,6 +2874,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 63.78125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -2495,6 +2897,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -2512,6 +2920,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2529,6 +2943,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2546,6 +2966,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 63.78125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -2563,6 +2989,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 509.546875,
+     "y": 80,
+     "width": 50.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -2681,6 +3113,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -2698,6 +3136,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -2715,6 +3159,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2732,6 +3182,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2749,6 +3205,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -2766,6 +3228,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -2822,6 +3290,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 25,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -2839,6 +3313,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 163.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -2856,6 +3336,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 302.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2873,6 +3359,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 302.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -2890,6 +3382,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 441.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -2907,6 +3405,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -3025,6 +3529,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -3042,6 +3552,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -3059,6 +3575,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -3076,6 +3598,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -3093,6 +3621,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -3110,6 +3644,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -3228,6 +3768,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "0",
     "items": [
      [
@@ -3245,6 +3791,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 126.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "1",
     "items": [
      [
@@ -3262,6 +3814,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 291.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "5",
     "items": [
      [
@@ -3279,6 +3837,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 415,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "8",
     "items": [
      [
@@ -3296,6 +3860,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 497.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "10",
     "items": [
      [
@@ -3313,6 +3883,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 497.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "10",
     "items": [
      [
@@ -3431,6 +4007,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -3448,6 +4030,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 171.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -3465,6 +4053,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 257.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -3482,6 +4076,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 257.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -3499,6 +4099,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 343.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -3516,6 +4122,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 351.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -3634,6 +4246,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -3651,6 +4269,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -3668,6 +4292,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -3685,6 +4315,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -3702,6 +4338,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -3719,6 +4361,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 493.546875,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [
@@ -3856,6 +4504,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 92
+    },
     "label": "A",
     "items": [
      [
@@ -3881,6 +4535,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "B",
     "items": [
      [
@@ -3906,6 +4566,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -3923,6 +4589,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -3940,6 +4612,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "D",
     "items": [
      [
@@ -3965,6 +4643,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
     "label": "E",
     "items": [
      [
@@ -3985,6 +4669,1536 @@ export const LINE_CHART_REFERENCE = {
      [
       570,
       -233.5
+     ]
+    ]
+   }
+  ]
+ },
+ "ownDataReordered": {
+  "plot": {
+   "x": 75,
+   "y": 20,
+   "width": 495,
+   "height": 338
+  },
+  "xAxes": [
+   {
+    "line": [
+     75,
+     358,
+     570,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "E",
+      "at": 75
+     },
+     {
+      "value": "D",
+      "at": 198.75
+     },
+     {
+      "value": "C",
+      "at": 322.5
+     },
+     {
+      "value": "B",
+      "at": 446.25
+     },
+     {
+      "value": "A",
+      "at": 570
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     75,
+     20,
+     75,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 358
+     },
+     {
+      "value": "25",
+      "at": 273.5
+     },
+     {
+      "value": "50",
+      "at": 189
+     },
+     {
+      "value": "75",
+      "at": 104.5
+     },
+     {
+      "value": "100",
+      "at": 20
+     }
+    ]
+   }
+  ],
+  "lines": [
+   "M75,20L198.75,87.6L322.5,155.2L446.25,53.8L570,121.4",
+   "M75,354.62L198.75,351.24L322.5,347.86L446.25,351.24L570,354.62"
+  ],
+  "dots": [
+   [
+    [
+     75,
+     20
+    ],
+    [
+     198.75,
+     87.59999999999998
+    ],
+    [
+     322.5,
+     155.20000000000002
+    ],
+    [
+     446.25,
+     53.79999999999999
+    ],
+    [
+     570,
+     121.40000000000002
+    ]
+   ],
+   [
+    [
+     75,
+     354.62
+    ],
+    [
+     198.75,
+     351.23999999999995
+    ],
+    [
+     322.5,
+     347.86
+    ],
+    [
+     446.25,
+     351.23999999999995
+    ],
+    [
+     570,
+     354.62
+    ]
+   ]
+  ],
+  "hover": [
+   {
+    "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
+    "label": "E",
+    "items": [
+     [
+      "b",
+      70
+     ],
+     [
+      "r",
+      1
+     ]
+    ],
+    "cursor": "M75,20L75,358",
+    "activeDots": [
+     [
+      570,
+      121.40000000000002
+     ],
+     [
+      75,
+      354.62
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
+    "label": "D",
+    "items": [
+     [
+      "b",
+      90
+     ],
+     [
+      "r",
+      2
+     ]
+    ],
+    "cursor": "M198.75,20L198.75,358",
+    "activeDots": [
+     [
+      446.25,
+      53.79999999999999
+     ],
+     [
+      198.75,
+      351.23999999999995
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
+    "label": "C",
+    "items": [
+     [
+      "b",
+      60
+     ],
+     [
+      "r",
+      3
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      155.20000000000002
+     ],
+     [
+      322.5,
+      347.86
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
+    "label": "C",
+    "items": [
+     [
+      "b",
+      60
+     ],
+     [
+      "r",
+      3
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      155.20000000000002
+     ],
+     [
+      322.5,
+      347.86
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
+    "label": "B",
+    "items": [
+     [
+      "b",
+      80
+     ],
+     [
+      "r",
+      2
+     ]
+    ],
+    "cursor": "M446.25,20L446.25,358",
+    "activeDots": [
+     [
+      198.75,
+      87.59999999999998
+     ],
+     [
+      446.25,
+      351.23999999999995
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 493.546875,
+     "y": 80,
+     "width": 66.453125,
+     "height": 92
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ],
+     [
+      "r",
+      1
+     ]
+    ],
+    "cursor": "M570,20L570,358",
+    "activeDots": [
+     [
+      75,
+      20
+     ],
+     [
+      570,
+      354.62
+     ]
+    ]
+   }
+  ]
+ },
+ "ownDataOnly": {
+  "plot": {
+   "x": 75,
+   "y": 20,
+   "width": 495,
+   "height": 338
+  },
+  "xAxes": [
+   {
+    "line": [
+     75,
+     358,
+     570,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 75.00000000000003
+     },
+     {
+      "value": "B",
+      "at": 145.71428571428572
+     },
+     {
+      "value": "C",
+      "at": 216.42857142857144
+     },
+     {
+      "value": "A",
+      "at": 287.1428571428571
+     },
+     {
+      "value": "B",
+      "at": 357.8571428571429
+     },
+     {
+      "value": "C",
+      "at": 428.57142857142856
+     },
+     {
+      "value": "D",
+      "at": 499.2857142857142
+     },
+     {
+      "value": "E",
+      "at": 570
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     75,
+     20,
+     75,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 358
+     },
+     {
+      "value": "25",
+      "at": 273.5
+     },
+     {
+      "value": "50",
+      "at": 189
+     },
+     {
+      "value": "75",
+      "at": 104.5
+     },
+     {
+      "value": "100",
+      "at": 20
+     }
+    ]
+   }
+  ],
+  "lines": [
+   "M75,20L145.714,87.6L216.429,155.2",
+   "M75,354.62L145.714,351.24L216.429,347.86L287.143,351.24L357.857,354.62"
+  ],
+  "dots": [
+   [
+    [
+     75.00000000000003,
+     20
+    ],
+    [
+     145.71428571428572,
+     87.59999999999998
+    ],
+    [
+     216.42857142857144,
+     155.20000000000002
+    ]
+   ],
+   [
+    [
+     75.00000000000003,
+     354.62
+    ],
+    [
+     145.71428571428572,
+     351.23999999999995
+    ],
+    [
+     216.42857142857144,
+     347.86
+    ],
+    [
+     287.1428571428571,
+     351.23999999999995
+    ],
+    [
+     357.8571428571429,
+     354.62
+    ]
+   ]
+  ],
+  "hover": [
+   {
+    "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 92
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ],
+     [
+      "r",
+      1
+     ]
+    ],
+    "cursor": "M75,20L75,358",
+    "activeDots": [
+     [
+      75.00000000000003,
+      20
+     ],
+     [
+      75.00000000000003,
+      354.62
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 155.7142791748047,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
+    "label": "B",
+    "items": [
+     [
+      "b",
+      80
+     ],
+     [
+      "r",
+      2
+     ]
+    ],
+    "cursor": "M145.714,20L145.714,358",
+    "activeDots": [
+     [
+      145.71428571428572,
+      87.59999999999998
+     ],
+     [
+      145.71428571428572,
+      351.23999999999995
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 297.1428527832031,
+     "y": 80,
+     "width": 66.453125,
+     "height": 92
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ],
+     [
+      "r",
+      1
+     ]
+    ],
+    "cursor": "M287.143,20L287.143,358",
+    "activeDots": [
+     [
+      75.00000000000003,
+      20
+     ],
+     [
+      75.00000000000003,
+      354.62
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 367.8571472167969,
+     "y": 80,
+     "width": 58.453125,
+     "height": 92
+    },
+    "label": "B",
+    "items": [
+     [
+      "b",
+      80
+     ],
+     [
+      "r",
+      2
+     ]
+    ],
+    "cursor": "M357.857,20L357.857,358",
+    "activeDots": [
+     [
+      145.71428571428572,
+      87.59999999999998
+     ],
+     [
+      145.71428571428572,
+      351.23999999999995
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 509.28570556640625,
+     "y": 80,
+     "width": 47.78125,
+     "height": 66
+    },
+    "label": "D",
+    "items": [
+     [
+      "r",
+      2
+     ]
+    ],
+    "cursor": "M499.286,20L499.286,358",
+    "activeDots": [
+     [
+      287.1428571428571,
+      351.23999999999995
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 512.21875,
+     "y": 80,
+     "width": 47.78125,
+     "height": 66
+    },
+    "label": "E",
+    "items": [
+     [
+      "r",
+      1
+     ]
+    ],
+    "cursor": "M570,20L570,358",
+    "activeDots": [
+     [
+      357.8571428571429,
+      354.62
+     ]
+    ]
+   }
+  ]
+ },
+ "duplicateNames": {
+  "plot": {
+   "x": 75,
+   "y": 20,
+   "width": 495,
+   "height": 338
+  },
+  "xAxes": [
+   {
+    "line": [
+     75,
+     358,
+     570,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 75
+     },
+     {
+      "value": "B",
+      "at": 198.75
+     },
+     {
+      "value": "C",
+      "at": 322.5
+     },
+     {
+      "value": "A",
+      "at": 446.25
+     },
+     {
+      "value": "E",
+      "at": 570
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     75,
+     20,
+     75,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 358
+     },
+     {
+      "value": "25",
+      "at": 273.5
+     },
+     {
+      "value": "50",
+      "at": 189
+     },
+     {
+      "value": "75",
+      "at": 104.5
+     },
+     {
+      "value": "100",
+      "at": 20
+     }
+    ]
+   }
+  ],
+  "lines": [
+   "M75,20L198.75,87.6L322.5,155.2L446.25,53.8L570,121.4"
+  ],
+  "dots": [
+   [
+    [
+     75,
+     20
+    ],
+    [
+     198.75,
+     87.59999999999998
+    ],
+    [
+     322.5,
+     155.20000000000002
+    ],
+    [
+     446.25,
+     53.79999999999999
+    ],
+    [
+     570,
+     121.40000000000002
+    ]
+   ]
+  ],
+  "hover": [
+   {
+    "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M75,20L75,358",
+    "activeDots": [
+     [
+      75,
+      20
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "B",
+    "items": [
+     [
+      "b",
+      80
+     ]
+    ],
+    "cursor": "M198.75,20L198.75,358",
+    "activeDots": [
+     [
+      198.75,
+      87.59999999999998
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "C",
+    "items": [
+     [
+      "b",
+      60
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      155.20000000000002
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "C",
+    "items": [
+     [
+      "b",
+      60
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      155.20000000000002
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M446.25,20L446.25,358",
+    "activeDots": [
+     [
+      75,
+      20
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "E",
+    "items": [
+     [
+      "b",
+      70
+     ]
+    ],
+    "cursor": "M570,20L570,358",
+    "activeDots": [
+     [
+      570,
+      121.40000000000002
+     ]
+    ]
+   }
+  ]
+ },
+ "singleRow": {
+  "plot": {
+   "x": 75,
+   "y": 20,
+   "width": 495,
+   "height": 338
+  },
+  "xAxes": [
+   {
+    "line": [
+     75,
+     358,
+     570,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 322.5
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     75,
+     20,
+     75,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 358
+     },
+     {
+      "value": "25",
+      "at": 273.5
+     },
+     {
+      "value": "50",
+      "at": 189
+     },
+     {
+      "value": "75",
+      "at": 104.5
+     },
+     {
+      "value": "100",
+      "at": 20
+     }
+    ]
+   }
+  ],
+  "lines": [],
+  "dots": [
+   [
+    [
+     322.5,
+     20
+    ]
+   ]
+  ],
+  "hover": [
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      20
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      20
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      20
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      20
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      20
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      20
+     ]
+    ]
+   }
+  ]
+ },
+ "topRightAxes": {
+  "plot": {
+   "x": 15,
+   "y": 50,
+   "width": 495,
+   "height": 338
+  },
+  "xAxes": [
+   {
+    "line": [
+     15,
+     50,
+     510,
+     50
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 15
+     },
+     {
+      "value": "B",
+      "at": 138.75
+     },
+     {
+      "value": "C",
+      "at": 262.5
+     },
+     {
+      "value": "D",
+      "at": 386.25
+     },
+     {
+      "value": "E",
+      "at": 510
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     510,
+     50,
+     510,
+     388
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 388
+     },
+     {
+      "value": "25",
+      "at": 303.5
+     },
+     {
+      "value": "50",
+      "at": 219
+     },
+     {
+      "value": "75",
+      "at": 134.5
+     },
+     {
+      "value": "100",
+      "at": 50
+     }
+    ]
+   }
+  ],
+  "lines": [
+   "M15,50L138.75,117.6L262.5,185.2L386.25,83.8L510,151.4"
+  ],
+  "dots": [
+   [
+    [
+     15,
+     50
+    ],
+    [
+     138.75,
+     117.59999999999998
+    ],
+    [
+     262.5,
+     185.20000000000002
+    ],
+    [
+     386.25,
+     83.79999999999998
+    ],
+    [
+     510,
+     151.40000000000003
+    ]
+   ]
+  ],
+  "hover": [
+   {
+    "visible": true,
+    "box": {
+     "x": 25,
+     "y": 110,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M15,50L15,388",
+    "activeDots": [
+     [
+      15,
+      50
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 148.75,
+     "y": 110,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "B",
+    "items": [
+     [
+      "b",
+      80
+     ]
+    ],
+    "cursor": "M138.75,50L138.75,388",
+    "activeDots": [
+     [
+      138.75,
+      117.59999999999998
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 272.5,
+     "y": 110,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "C",
+    "items": [
+     [
+      "b",
+      60
+     ]
+    ],
+    "cursor": "M262.5,50L262.5,388",
+    "activeDots": [
+     [
+      262.5,
+      185.20000000000002
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 272.5,
+     "y": 110,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "C",
+    "items": [
+     [
+      "b",
+      60
+     ]
+    ],
+    "cursor": "M262.5,50L262.5,388",
+    "activeDots": [
+     [
+      262.5,
+      185.20000000000002
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 396.25,
+     "y": 110,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "D",
+    "items": [
+     [
+      "b",
+      90
+     ]
+    ],
+    "cursor": "M386.25,50L386.25,388",
+    "activeDots": [
+     [
+      386.25,
+      83.79999999999998
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 441.546875,
+     "y": 110,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "E",
+    "items": [
+     [
+      "b",
+      70
+     ]
+    ],
+    "cursor": "M510,50L510,388",
+    "activeDots": [
+     [
+      510,
+      151.40000000000003
+     ]
+    ]
+   }
+  ]
+ },
+ "axisLabel": {
+  "plot": {
+   "x": 75,
+   "y": 20,
+   "width": 495,
+   "height": 338
+  },
+  "xAxes": [
+   {
+    "line": [
+     75,
+     358,
+     570,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 75
+     },
+     {
+      "value": "B",
+      "at": 198.75
+     },
+     {
+      "value": "C",
+      "at": 322.5
+     },
+     {
+      "value": "D",
+      "at": 446.25
+     },
+     {
+      "value": "E",
+      "at": 570
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     75,
+     20,
+     75,
+     358
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 358
+     },
+     {
+      "value": "25",
+      "at": 273.5
+     },
+     {
+      "value": "50",
+      "at": 189
+     },
+     {
+      "value": "75",
+      "at": 104.5
+     },
+     {
+      "value": "100",
+      "at": 20
+     }
+    ]
+   }
+  ],
+  "lines": [
+   "M75,20L198.75,87.6L322.5,155.2L446.25,53.8L570,121.4"
+  ],
+  "dots": [
+   [
+    [
+     75,
+     20
+    ],
+    [
+     198.75,
+     87.59999999999998
+    ],
+    [
+     322.5,
+     155.20000000000002
+    ],
+    [
+     446.25,
+     53.79999999999999
+    ],
+    [
+     570,
+     121.40000000000002
+    ]
+   ]
+  ],
+  "hover": [
+   {
+    "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 66.453125,
+     "height": 66
+    },
+    "label": "A",
+    "items": [
+     [
+      "b",
+      100
+     ]
+    ],
+    "cursor": "M75,20L75,358",
+    "activeDots": [
+     [
+      75,
+      20
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "B",
+    "items": [
+     [
+      "b",
+      80
+     ]
+    ],
+    "cursor": "M198.75,20L198.75,358",
+    "activeDots": [
+     [
+      198.75,
+      87.59999999999998
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "C",
+    "items": [
+     [
+      "b",
+      60
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      155.20000000000002
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "C",
+    "items": [
+     [
+      "b",
+      60
+     ]
+    ],
+    "cursor": "M322.5,20L322.5,358",
+    "activeDots": [
+     [
+      322.5,
+      155.20000000000002
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "D",
+    "items": [
+     [
+      "b",
+      90
+     ]
+    ],
+    "cursor": "M446.25,20L446.25,358",
+    "activeDots": [
+     [
+      446.25,
+      53.79999999999999
+     ]
+    ]
+   },
+   {
+    "visible": true,
+    "box": {
+     "x": 501.546875,
+     "y": 80,
+     "width": 58.453125,
+     "height": 66
+    },
+    "label": "E",
+    "items": [
+     [
+      "b",
+      70
+     ]
+    ],
+    "cursor": "M570,20L570,358",
+    "activeDots": [
+     [
+      570,
+      121.40000000000002
      ]
     ]
    }
@@ -4091,6 +6305,12 @@ export const LINE_CHART_REFERENCE = {
   "hover": [
    {
     "visible": true,
+    "box": {
+     "x": 85,
+     "y": 80,
+     "width": 47.78125,
+     "height": 66
+    },
     "label": "A",
     "items": [
      [
@@ -4108,6 +6328,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 208.75,
+     "y": 80,
+     "width": 47.78125,
+     "height": 66
+    },
     "label": "B",
     "items": [
      [
@@ -4125,6 +6351,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 47.78125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -4142,6 +6374,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 332.5,
+     "y": 80,
+     "width": 47.78125,
+     "height": 66
+    },
     "label": "C",
     "items": [
      [
@@ -4159,6 +6397,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 456.25,
+     "y": 80,
+     "width": 47.78125,
+     "height": 66
+    },
     "label": "D",
     "items": [
      [
@@ -4176,6 +6420,12 @@ export const LINE_CHART_REFERENCE = {
    },
    {
     "visible": true,
+    "box": {
+     "x": 512.21875,
+     "y": 80,
+     "width": 47.78125,
+     "height": 66
+    },
     "label": "E",
     "items": [
      [

@@ -15,16 +15,16 @@ const TOLERANCE = 1;
 const CHART = `
   <ngx-line-chart [data]="c().data" [width]="c().width" [height]="c().height" [margin]="c().margin">
     @for (a of c().xAxes; track $index) {
-      <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'"
+      <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [label]="a.label" [orientation]="a.orientation ?? 'bottom'" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'"
         [hide]="a.hide ?? false" [reversed]="a.reversed ?? false" [domain]="a.domain"></svg:g>
     }
     @for (a of c().yAxes; track $index) {
-      <svg:g ngx-y-axis [yAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey ?? ''" [orientation]="a.orientation ?? 'left'" [domain]="a.domain"
+      <svg:g ngx-y-axis [yAxisId]="$any(a.id ?? 0)" [label]="a.label" [dataKey]="a.dataKey ?? ''" [orientation]="a.orientation ?? 'left'" [domain]="a.domain"
         [hide]="a.hide ?? false" [reversed]="a.reversed ?? false" [width]="a.width ?? 60"></svg:g>
     }
     @for (l of c().lines; track $index) {
       <svg:g ngx-line [dataKey]="l.dataKey" [yAxisId]="l.yAxisId ?? 0" [connectNulls]="l.connectNulls ?? false"
-        [hide]="l.hide ?? false" [isAnimationActive]="false"></svg:g>
+        [data]="$any(l.data ?? [])" [hide]="l.hide ?? false" [isAnimationActive]="false"></svg:g>
     }
   </ngx-line-chart>`;
 
@@ -167,6 +167,24 @@ function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step:
   expect(tooltip.displayLabel()).withContext(`${what} label`).toBe(reference.label);
   expect(tooltip.filteredPayload().map(p => [p.name, p.value])).withContext(`${what} items`).toEqual(reference.items);
 
+  if (reference.visible) {
+    const box = tooltip['elementRef'].nativeElement.querySelector('.recharts-default-tooltip') as HTMLElement;
+    const text = box.textContent!.replace(/\s+/g, '');
+    expect(text).withContext(`${what} text`)
+      .toBe(reference.label + reference.items.map(([key, value]: [string, number]) => `${key}:${value}`).join(''));
+
+    // Fonts differ, so compare the edges that face the pointer.
+    const chart = svg.getBoundingClientRect();
+    const rect = box.getBoundingClientRect();
+    const pointer = segments(reference.cursor)[0][0][0];
+    const facing = (left: number, right: number) => (left > pointer ? left : right);
+    expectClose(
+      [facing(rect.left - chart.left, rect.right - chart.left), rect.top - chart.top],
+      [facing(reference.box.x, reference.box.x + reference.box.width), reference.box.y],
+      `${what} box`,
+    );
+  }
+
   const cursor = query(svg, '.recharts-cursor')[0];
   expectClose(
     cursor && [[attr(cursor, 'x1'), attr(cursor, 'y1')], [attr(cursor, 'x2'), attr(cursor, 'y2')]],
@@ -211,6 +229,12 @@ describe('LineChart clipping', () => {
 
 describe('LineChart parity with recharts 3.3.0', () => {
   let now = 0;
+  const noTransitions = document.createElement('style');
+  noTransitions.textContent = '* { transition: none !important; }';
+
+  // The tooltip box slides to its place, measure where it ends up.
+  beforeAll(() => document.head.append(noTransitions));
+  afterAll(() => noTransitions.remove());
 
   beforeEach(() => {
     // The container ignores mouse moves closer than 16ms apart.
@@ -230,6 +254,7 @@ describe('LineChart parity with recharts 3.3.0', () => {
           HOVER_FRACTIONS.forEach((fraction, step) => {
             moveTo(fixture, name, fraction);
             fixture.detectChanges();
+            fixture.detectChanges(); // the box is placed after it has been measured
             expectHoverMatches(fixture, name, step);
           });
         });

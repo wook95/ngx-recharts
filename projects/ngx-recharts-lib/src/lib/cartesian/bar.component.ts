@@ -99,6 +99,7 @@ export class BarComponent implements OnDestroy {
         id: this.itemId,
         type: 'bar',
         dataKey: this.dataKey(),
+        data: this.data().length > 0 ? this.data() : undefined,
         name: this.name()?.toString(),
         fill: this.fill(),
         stroke: this.stroke(),
@@ -270,8 +271,16 @@ export class BarComponent implements OnDestroy {
     const xDomain = this.scaleService.getCategoryDomain(data, ck);
 
     const xScale = this.scaleService.createBandScale(xDomain, [0, plotArea.width]);
-    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey)
+    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data)
       ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
+
+    // Bands of the shared x axis, which also knows about padding and reversed
+    const xAxis = this.axisService?.axis('x', this.xAxisId());
+    const bandwidth = xAxis?.bandwidth ?? xScale.bandwidth();
+    const bandStart = (item: ChartData, index: number) =>
+      xAxis?.bandwidth !== undefined
+        ? (xAxis.position(item, index) ?? 0) - bandwidth / 2
+        : (xScale(String(item[ck] || '')) ?? 0);
 
     const myStackId = this.stackId();
 
@@ -313,12 +322,11 @@ export class BarComponent implements OnDestroy {
           [plotArea.height, 0]
         );
 
-        return data.map((item, i) => {
-          const categoryValue = String(item[ck] || '');
-          const bandX = xScale(categoryValue) || 0;
-          const width = xScale.bandwidth();
+        return data.map((item, index) => {
+          const bandX = bandStart(item, index);
+          const width = bandwidth;
 
-          const [y0, y1] = mySeries[i];
+          const [y0, y1] = mySeries[index];
           const topY = stackYScale(y1);
           const baseY = stackYScale(y0);
           const y = Math.min(baseY, topY);
@@ -336,12 +344,11 @@ export class BarComponent implements OnDestroy {
       }
 
       // Default 'none' offset: manual accumulation (preserves existing behavior)
-      return data.map((item) => {
+      return data.map((item, index) => {
         const value = getNumericDataValue(item, dataKey);
-        const categoryValue = String(item[ck] || '');
 
-        const bandX = xScale(categoryValue) || 0;
-        const width = xScale.bandwidth();
+        const bandX = bandStart(item, index);
+        const width = bandwidth;
 
         // Sum values of preceding bars in the stack
         let baseValue = 0;
@@ -388,12 +395,11 @@ export class BarComponent implements OnDestroy {
       // Resolve barCategoryGap: chart-level takes precedence over default
       const chartBarCategoryGap = this.chartDataService?.barCategoryGap() ?? '10%';
 
-      return data.map((item) => {
+      return data.map((item, index) => {
         const value = getNumericDataValue(item, dataKey);
-        const categoryValue = String(item[ck] || '');
 
-        const bandX = xScale(categoryValue) || 0;
-        const fullBandWidth = xScale.bandwidth();
+        const bandX = bandStart(item, index);
+        const fullBandWidth = bandwidth;
 
         // Apply category gap to shrink available width per category
         let categoryGapPx: number;

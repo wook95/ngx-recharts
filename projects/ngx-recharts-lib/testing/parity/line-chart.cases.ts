@@ -11,6 +11,7 @@ export interface ParityAxis {
   hide?: boolean;
   reversed?: boolean;
   width?: number;
+  label?: string;
 }
 
 export interface ParityLine {
@@ -18,6 +19,8 @@ export interface ParityLine {
   yAxisId?: string | number;
   connectNulls?: boolean;
   hide?: boolean;
+  /** Rows of this line only */
+  data?: ParityCase['data'];
 }
 
 export interface ParityCase {
@@ -71,6 +74,15 @@ export const LINE_CHART_CASES: Record<string, ParityCase> = {
   resized: { ...base, width: 450, height: 300 },
   newData: { ...base, data: data.map(d => ({ ...d, b: (d.b as number) * 3 })) },
   yAxisDataKey: { ...base, yAxes: [{ dataKey: 'g' }], lines: [{ dataKey: 'g' }, { dataKey: 'b' }] },
+  ownDataReordered: { ...base, lines: [{ dataKey: 'b' }, { dataKey: 'r', data: [...data].reverse() }] },
+  ownDataOnly: {
+    ...base, data: [],
+    lines: [{ dataKey: 'b', data: data.slice(0, 3) }, { dataKey: 'r', data }],
+  },
+  duplicateNames: { ...base, data: data.map((d, i) => ({ ...d, name: i === 3 ? 'A' : d.name })) },
+  singleRow: { ...base, data: data.slice(0, 1) },
+  topRightAxes: { ...base, xAxes: [{ dataKey: 'name', orientation: 'top' }], yAxes: [{ orientation: 'right' }] },
+  axisLabel: { ...base, yAxes: [{ label: 'Value' }], xAxes: [{ dataKey: 'name', label: 'Name' }] },
   hiddenLine: { ...base, lines: [{ dataKey: 'r' }, { dataKey: 'b', hide: true }] },
 };
 

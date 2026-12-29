@@ -37,7 +37,8 @@ export interface LinePoint {
   },
   template: `
     @if (!hide() && finalPoints().length > 0) {
-      <!-- Line path -->
+      <!-- Line path, a single point has none -->
+      @if (finalPoints().length > 1) {
       <svg:path
         class="recharts-line-curve"
         [attr.d]="linePath()"
@@ -56,6 +57,7 @@ export interface LinePoint {
         (mouseout)="handleMouseOut($event)"
         (mouseenter)="handleMouseEnter($event)"
         (mouseleave)="handleMouseLeave($event)" />
+      }
 
       <!-- Regular Dots -->
       @if (shouldShowDots()) {
@@ -257,7 +259,7 @@ export class LineComponent implements OnDestroy {
     const xAxis = this.axisService?.axis('x', this.xAxisId());
     // Outside of a chart the line scales itself
     const xScale = xAxis ? null : this.scaleService.createLinearScale([0, data.length - 1], [0, plotArea.width]);
-    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey)
+    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data)
       ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
 
     return data.flatMap((item, index) => {
@@ -356,10 +358,10 @@ export class LineComponent implements OnDestroy {
       return -1;
     }
 
-    const index = this.tooltipService.activeIndex();
-    if (index !== -1) return index;
-
     const points = this.finalPoints();
+    const index = this.tooltipService.activeIndexIn(points.map(point => point.payload));
+    if (index !== undefined) return index;
+
     const tooltipCoordinate = this.tooltipService.coordinate();
     const tooltipX = tooltipCoordinate.x;
 

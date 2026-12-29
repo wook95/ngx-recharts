@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import {
   AllowEscapeViewBox,
@@ -114,8 +115,8 @@ export class TooltipComponent {
       if (el) {
         const rect = el.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
-          this.tooltipWidth = rect.width;
-          this.tooltipHeight = rect.height;
+          this.tooltipWidth.set(rect.width);
+          this.tooltipHeight.set(rect.height);
         }
       }
     });
@@ -186,8 +187,8 @@ export class TooltipComponent {
   });
 
   // Tooltip dimensions (will be updated by DOM measurement)
-  private tooltipWidth = 150; // Default estimate
-  private tooltipHeight = 80; // Default estimate
+  private tooltipWidth = signal(150); // Default estimate
+  private tooltipHeight = signal(80); // Default estimate
 
   finalPosition = computed(() => {
     const fixedPos = this.position();
@@ -204,8 +205,8 @@ export class TooltipComponent {
     return this.calculateTooltipPosition({
       coordinate: coord,
       offset,
-      tooltipWidth: this.tooltipWidth,
-      tooltipHeight: this.tooltipHeight,
+      tooltipWidth: this.tooltipWidth(),
+      tooltipHeight: this.tooltipHeight(),
       viewBox,
       allowEscape,
     });
@@ -226,48 +227,16 @@ export class TooltipComponent {
     viewBox?: TooltipViewBox;
     allowEscape: AllowEscapeViewBox;
   }): { x: number; y: number } {
-    // recharts positioning logic
-    const negativeX = coordinate.x - tooltipWidth - offset;
-    const positiveX = coordinate.x + offset;
-    const negativeY = coordinate.y - tooltipHeight - offset;
-    const positiveY = coordinate.y + offset;
-
-    let finalX = positiveX; // Default: right of data point
-    let finalY = negativeY; // Default: above data point
-
-    // Handle X positioning with viewBox constraints
-    if (viewBox && !allowEscape.x) {
-      if (positiveX + tooltipWidth > viewBox.x + viewBox.width) {
-        // Doesn't fit on right, try left
-        if (negativeX >= viewBox.x) {
-          finalX = negativeX;
-        } else {
-          // Doesn't fit on either side, clamp to viewBox
-          finalX = Math.max(
-            viewBox.x,
-            Math.min(positiveX, viewBox.x + viewBox.width - tooltipWidth)
-          );
-        }
-      }
-    }
-
-    // Handle Y positioning with viewBox constraints
-    if (viewBox && !allowEscape.y) {
-      if (negativeY < viewBox.y) {
-        // Doesn't fit above, try below
-        if (positiveY + tooltipHeight <= viewBox.y + viewBox.height) {
-          finalY = positiveY;
-        } else {
-          // Doesn't fit below either, clamp to viewBox
-          finalY = Math.max(
-            viewBox.y,
-            Math.min(negativeY, viewBox.y + viewBox.height - tooltipHeight)
-          );
-        }
-      }
-    }
-
-    return { x: finalX, y: finalY };
+    const place = (position: number, size: number, start?: number, length?: number, escape?: boolean) => {
+      const after = position + offset;
+      if (escape || start === undefined || length === undefined) return after;
+      const fits = after + size <= start + length;
+      return Math.max(fits ? after : position - size - offset, start);
+    };
+    return {
+      x: place(coordinate.x, tooltipWidth, viewBox?.x, viewBox?.width, allowEscape.x),
+      y: place(coordinate.y, tooltipHeight, viewBox?.y, viewBox?.height, allowEscape.y),
+    };
   }
 
   wrapperStyles = computed(() => {

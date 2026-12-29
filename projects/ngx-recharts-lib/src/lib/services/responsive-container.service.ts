@@ -13,13 +13,6 @@ export interface AxisSpace {
   size: number;
 }
 
-export interface AxisInfo {
-  hasBottomXAxisLabel: boolean;
-  hasTopXAxisLabel: boolean;
-  hasLeftYAxisLabel: boolean;
-  hasRightYAxisLabel: boolean;
-}
-
 export interface LegendOffset {
   width: number;
   height: number;
@@ -52,13 +45,6 @@ export class ResponsiveContainerService {
     height: 40, // Default legend space
   });
   
-  private _axisInfo = signal<AxisInfo>({
-    hasBottomXAxisLabel: false,
-    hasTopXAxisLabel: false,
-    hasLeftYAxisLabel: false,
-    hasRightYAxisLabel: false,
-  });
-
   readonly width = this._width.asReadonly();
   readonly height = this._height.asReadonly();
   readonly margin = this._margin.asReadonly();
@@ -68,7 +54,6 @@ export class ResponsiveContainerService {
     return total;
   });
   readonly legendOffset = this._legendOffset.asReadonly();
-  readonly axisInfo = this._axisInfo.asReadonly();
 
   // Total offset calculation following recharts pattern
   readonly totalOffset = computed(() => {
@@ -130,16 +115,8 @@ export class ResponsiveContainerService {
     return distance;
   }
 
-  setAxisOffset(offset: Partial<AxisOffset>): void {
-    this._axisOffset.update(current => ({ ...current, ...offset }));
-  }
-  
   setLegendOffset(offset: Partial<LegendOffset>): void {
     this._legendOffset.update(current => ({ ...current, ...offset }));
-  }
-  
-  setAxisInfo(info: Partial<AxisInfo>): void {
-    this._axisInfo.update(current => ({ ...current, ...info }));
   }
   
   resetOffsets(): void {
@@ -152,12 +129,6 @@ export class ResponsiveContainerService {
     this._legendOffset.set({
       width: 0,
       height: 0,
-    });
-    this._axisInfo.set({
-      hasBottomXAxisLabel: false,
-      hasTopXAxisLabel: false,
-      hasLeftYAxisLabel: false,
-      hasRightYAxisLabel: false,
     });
   }
 }

@@ -126,6 +126,7 @@ export class AreaComponent implements OnDestroy {
         id: this.itemId,
         type: 'area',
         dataKey: this.dataKey(),
+        data: this.data().length > 0 ? this.data() : undefined,
         name: this.name()?.toString(),
         fill: this.fill(),
         stroke: this.stroke(),
@@ -203,7 +204,7 @@ export class AreaComponent implements OnDestroy {
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
     const xAxis = this.axisService?.axis('x', this.xAxisId());
-    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey)
+    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data)
       ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
 
     // Check if we are in a ComposedChart with bars -- use band-center positioning
@@ -258,25 +259,26 @@ export class AreaComponent implements OnDestroy {
       );
 
       const connectNulls = this.connectNulls();
-      const mappedPoints = data.map((item, index) => {
+      const mappedPoints = data.flatMap((item, index) => {
         const value = getNumericDataValue(item, dataKey);
         const [y0Val, y1Val] = mySeries[index];
 
-        let x: number;
+        let x: number | null;
         if (bandScale) {
           const bandX = bandScale(String(item[ck] || '')) ?? 0;
           x = bandX + bandScale.bandwidth() / 2;
         } else {
-          x = xAxis ? (xAxis.position(item, index) ?? 0) : xScale!(index);
+          x = xAxis ? xAxis.position(item, index) : xScale!(index);
         }
 
-        return {
+        if (x === null) return [];
+        return [{
           x: Number(x.toFixed(1)),
           y: Number(stackYScale(y1Val).toFixed(1)),
           y0: Number(stackYScale(y0Val).toFixed(1)),
           value,
           payload: item,
-        };
+        }];
       });
 
       if (connectNulls) {
@@ -287,28 +289,29 @@ export class AreaComponent implements OnDestroy {
 
     // Default path: no d3 stack (preserves existing behavior)
     const connectNulls = this.connectNulls();
-    const mappedPoints = data.map((item, index) => {
+    const mappedPoints = data.flatMap((item, index) => {
       const value = getNumericDataValue(item, dataKey);
 
-      let x: number;
+      let x: number | null;
       if (bandScale) {
         // ComposedChart with bars: position at band center
         const bandX = bandScale(String(item[ck] || '')) ?? 0;
         x = bandX + bandScale.bandwidth() / 2;
       } else {
         // Standalone AreaChart or ComposedChart without bars: linear scale
-        x = xAxis ? (xAxis.position(item, index) ?? 0) : xScale!(index);
+        x = xAxis ? xAxis.position(item, index) : xScale!(index);
       }
 
       const y = yScale(value);
 
-      return {
+      if (x === null) return [];
+      return [{
         x: Number(x.toFixed(1)),
         y: Number(y.toFixed(1)),
         y0: plotArea.height,
         value,
         payload: item,
-      };
+      }];
     });
 
     if (connectNulls) {
@@ -378,8 +381,8 @@ export class AreaComponent implements OnDestroy {
     if (!isActive) return -1;
 
     const points = this.points();
-    const index = this.tooltipService.activeIndex();
-    if (index !== -1) return index;
+    const index = this.tooltipService.activeIndexIn(this.points().map(point => point.payload));
+    if (index !== undefined) return index;
 
     const tooltipX = this.tooltipService.coordinate().x;
 
