@@ -23,7 +23,7 @@ const CHART = `
         [hide]="a.hide ?? false" [reversed]="a.reversed ?? false" [width]="a.width ?? 60"></svg:g>
     }
     @for (l of c().lines; track $index) {
-      <svg:g ngx-line [dataKey]="l.dataKey" [yAxisId]="l.yAxisId ?? 0" [connectNulls]="l.connectNulls ?? false"
+      <svg:g ngx-line [dataKey]="l.dataKey" [yAxisId]="l.yAxisId ?? 0" [xAxisId]="l.xAxisId ?? 0" [connectNulls]="l.connectNulls ?? false"
         [data]="$any(l.data ?? [])" [hide]="l.hide ?? false" [isAnimationActive]="false"></svg:g>
     }
   </ngx-line-chart>`;

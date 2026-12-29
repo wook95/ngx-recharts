@@ -279,8 +279,12 @@ export class BarComponent implements OnDestroy {
     const bandwidth = xAxis?.bandwidth ?? xScale.bandwidth();
     const bandStart = (item: ChartData, index: number) =>
       xAxis?.bandwidth !== undefined
-        ? (xAxis.position(item, index) ?? 0) - bandwidth / 2
+        ? xAxis.position(item, index)! - bandwidth / 2
         : (xScale(String(item[ck] || '')) ?? 0);
+    // Rows beyond the end of the axis have no place, recharts skips them too
+    const placedRows = xAxis?.bandwidth !== undefined
+      ? data.filter((item, index) => xAxis.position(item, index) !== null)
+      : data;
 
     const myStackId = this.stackId();
 
@@ -322,7 +326,7 @@ export class BarComponent implements OnDestroy {
           [plotArea.height, 0]
         );
 
-        return data.map((item, index) => {
+        return placedRows.map((item, index) => {
           const bandX = bandStart(item, index);
           const width = bandwidth;
 
@@ -344,7 +348,7 @@ export class BarComponent implements OnDestroy {
       }
 
       // Default 'none' offset: manual accumulation (preserves existing behavior)
-      return data.map((item, index) => {
+      return placedRows.map((item, index) => {
         const value = getNumericDataValue(item, dataKey);
 
         const bandX = bandStart(item, index);
@@ -395,7 +399,7 @@ export class BarComponent implements OnDestroy {
       // Resolve barCategoryGap: chart-level takes precedence over default
       const chartBarCategoryGap = this.chartDataService?.barCategoryGap() ?? '10%';
 
-      return data.map((item, index) => {
+      return placedRows.map((item, index) => {
         const value = getNumericDataValue(item, dataKey);
 
         const bandX = bandStart(item, index);

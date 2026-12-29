@@ -87,11 +87,16 @@ export class CartesianAxisService {
     });
   }
 
-  /** Rows along the axes. As in recharts, items with their own data replace the chart data. */
-  readonly rows = computed<ChartData[]>(() => {
-    const own = this.items.visibleItems().flatMap(item => item.data ?? []);
+  /** Rows along an axis. As in recharts, items of the axis with their own data replace the chart data. */
+  rows(axis: 'x' | 'y', id?: AxisId): ChartData[] {
+    const own = this.itemsOf(axis, id).flatMap(item => item.data ?? []);
     return own.length > 0 ? own : this.chartData.data();
-  });
+  }
+
+  private itemsOf(axis: 'x' | 'y', id?: AxisId): GraphicalItemInfo[] {
+    return this.items.visibleItems()
+      .filter(item => keyOf(axis, axis === 'x' ? item.xAxisId : item.yAxisId) === keyOf(axis, id));
+  }
 
   private readonly usesBands = computed(() =>
     this.chartData.chartType() === 'bar' ||
@@ -157,7 +162,7 @@ export class CartesianAxisService {
   }
 
   private rowsOf(settings: CartesianAxisSettings): ChartData[] {
-    return settings.data?.length ? settings.data : this.rows();
+    return settings.data?.length ? settings.data : this.rows(settings.axis, settings.axisId);
   }
 
   private resolveCategory(settings: CartesianAxisSettings): ResolvedAxis | undefined {
@@ -243,16 +248,14 @@ export class CartesianAxisService {
 
   /** Extent of everything drawn on a number axis */
   private dataDomain(settings: CartesianAxisSettings): NumberDomain | undefined {
-    const isMine = (item: GraphicalItemInfo) =>
-      keyOf(settings.axis, settings.axis === 'x' ? item.xAxisId : item.yAxisId) === keyOf(settings.axis, settings.axisId);
-
-    const sources: [ChartData[], string][] = settings.dataKey
-      ? [[this.rowsOf(settings), settings.dataKey]]
-      : this.items.visibleItems().filter(isMine).map(item => [item.data ?? (settings.data?.length ? settings.data : this.chartData.data()), item.dataKey]);
+    const rows = this.rowsOf(settings);
+    const dataKeys = settings.dataKey
+      ? [settings.dataKey]
+      : this.itemsOf(settings.axis, settings.axisId).map(item => item.dataKey);
 
     let min = Infinity;
     let max = -Infinity;
-    for (const [rows, dataKey] of sources) {
+    for (const dataKey of dataKeys) {
       for (const row of rows) {
         const value = getNullableNumericValue(row, dataKey);
         if (value === null) continue;

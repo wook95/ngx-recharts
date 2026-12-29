@@ -322,7 +322,8 @@ export class LineComponent implements OnDestroy {
   // Dot configuration
   shouldShowDots = computed(() => {
     const dotConfig = this.dot();
-    return dotConfig !== false;
+    // A single point has no line, without its dot nothing would be visible
+    return dotConfig !== false || this.finalPoints().length === 1;
   });
 
   dotProps = computed(() => {

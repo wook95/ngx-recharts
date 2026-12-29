@@ -271,10 +271,10 @@ export class ChartContainerComponent {
 
   private readonly cartesianTooltip = computed<TooltipState | null>(() => {
     const hover = this.hover();
-    const row = hover && this.axes?.rows()[hover.index];
+    const row = hover && this.axes?.rows('x', this.tooltipAxisId())[hover.index];
     if (!hover || !row) return null;
 
-    const xAxisId = this.registryService?.visibleItems()[0]?.xAxisId;
+    const xAxisId = this.tooltipAxisId();
     const xAxis = this.axes?.axis('x', xAxisId);
     const x = xAxis?.position(row, hover.index);
     if (x == null) return null;
@@ -308,6 +308,9 @@ export class ChartContainerComponent {
       this.registryService?.setBandScale(scale);
     });
   }
+
+  /** The x axis the pointer is matched against */
+  private tooltipAxisId = computed(() => this.registryService?.visibleItems()[0]?.xAxisId);
 
   /** The tooltip box stays inside the plot area unless configured otherwise */
   protected tooltipBounds = computed(() => {
@@ -366,7 +369,7 @@ export class ChartContainerComponent {
     }
 
     // Find closest data point
-    const data = this.hitTestStrategy ? this.data() : (this.axes?.rows() ?? []);
+    const data = this.hitTestStrategy ? this.data() : (this.axes?.rows('x', this.tooltipAxisId()) ?? []);
     if (data.length === 0) {
       return;
     }

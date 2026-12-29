@@ -17,6 +17,7 @@ export interface ParityAxis {
 export interface ParityLine {
   dataKey: string;
   yAxisId?: string | number;
+  xAxisId?: string | number;
   connectNulls?: boolean;
   hide?: boolean;
   /** Rows of this line only */
@@ -78,6 +79,12 @@ export const LINE_CHART_CASES: Record<string, ParityCase> = {
   ownDataOnly: {
     ...base, data: [],
     lines: [{ dataKey: 'b', data: data.slice(0, 3) }, { dataKey: 'r', data }],
+  },
+  ownDataMixed: { ...base, lines: [{ dataKey: 'b' }, { dataKey: 'r', data: data.slice(1, 3) }] },
+  ownDataTwoXAxes: {
+    ...base, data: [],
+    xAxes: [{ id: 'a', dataKey: 'name' }, { id: 'b', dataKey: 'name', orientation: 'top' }],
+    lines: [{ dataKey: 'b', xAxisId: 'a', data: data.slice(0, 3) }, { dataKey: 'r', xAxisId: 'b', data }],
   },
   duplicateNames: { ...base, data: data.map((d, i) => ({ ...d, name: i === 3 ? 'A' : d.name })) },
   singleRow: { ...base, data: data.slice(0, 1) },

@@ -84,6 +84,19 @@ class IndependentOwnDataHost { data = DATA; own = DATA.map(row => ({ ...row, v: 
   </ngx-area-chart>` })
 class LongAreaHost { data = DATA; own = [...DATA, { month: 'Apr', v: 10, w: 1 }, { month: 'May', v: 20, w: 1 }]; }
 
+@Component({ standalone: true, imports, template: `
+  <ngx-composed-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-x-axis dataKey="month"></svg:g>
+    <svg:g ngx-bar dataKey="v"></svg:g><svg:g ngx-line dataKey="v" [data]="own"></svg:g>
+  </ngx-composed-chart>` })
+class ShortAxisHost { data = DATA; own = DATA.slice(1); }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-line-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-line dataKey="v" [dot]="false"></svg:g>
+  </ngx-line-chart>` })
+class SinglePointHost { data = DATA.slice(0, 1); }
+
 async function render(host: Type<unknown>) {
   const fixture = TestBed.createComponent(host);
   fixture.detectChanges();
@@ -164,6 +177,18 @@ describe('Cartesian charts place values where their axes say', () => {
     expect(xs.length).toBe(5);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
     expect(new Set(xs).size).toBe(5);
+  });
+
+  it('bars without a place on the axis are not drawn', async () => {
+    const { all } = await render(ShortAxisHost);
+    const xs = bars(all).map(bar => num(bar, 'x'));
+    expect(xs.length).toBe(2);
+    expect(xs.every(x => x >= 0)).toBeTrue();
+  });
+
+  it('a single point stays visible without dots', async () => {
+    const { all } = await render(SinglePointHost);
+    expect(all('.recharts-line-dot').length).toBe(1);
   });
 
   it('scatter tooltip shows the y value', async () => {
