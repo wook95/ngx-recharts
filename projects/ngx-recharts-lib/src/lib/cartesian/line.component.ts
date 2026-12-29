@@ -8,7 +8,8 @@ import {
   OnDestroy,
   output,
 } from '@angular/core';
-import { line as d3Line, curveLinear, curveMonotoneX, curveCardinal, curveBasis, curveStep, curveStepBefore, curveStepAfter, curveBasisClosed, curveBasisOpen, curveLinearClosed, curveBumpX, curveBumpY, curveNatural, curveMonotoneY } from 'd3-shape';
+import { line as d3Line } from 'd3-shape';
+import { CurveType, getCurveFactory } from '../util/curve-factory';
 import { ChartData, getNullableNumericValue } from '../core/types';
 import { ChartMouseEvent } from '../core/event-types';
 import { ScaleService } from '../services/scale.service';
@@ -132,7 +133,7 @@ export class LineComponent implements OnDestroy {
   data = input<ChartData[]>([]);
 
   // Interpolation type
-  type = input<'basis' | 'basisClosed' | 'basisOpen' | 'bumpX' | 'bumpY' | 'bump' | 'cardinal' | 'linear' | 'linearClosed' | 'natural' | 'monotoneX' | 'monotoneY' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter' | ((context: any) => any)>('linear');
+  type = input<CurveType>('linear');
 
   // Axis IDs
   xAxisId = input<string | number>(0);
@@ -281,37 +282,13 @@ export class LineComponent implements OnDestroy {
     return providedPoints.length > 0 ? providedPoints : this.calculatedPoints();
   });
 
-  private getCurveFunction() {
-    const type = this.type();
-    switch (type) {
-      case 'basis': return curveBasis;
-      case 'basisClosed': return curveBasisClosed;
-      case 'basisOpen': return curveBasisOpen;
-      case 'bumpX': return curveBumpX;
-      case 'bumpY': return curveBumpY;
-      case 'bump': return curveBumpX;
-      case 'cardinal': return curveCardinal;
-      case 'linearClosed': return curveLinearClosed;
-      case 'natural': return curveNatural;
-      case 'monotoneX': return curveMonotoneX;
-      case 'monotoneY': return curveMonotoneY;
-      case 'monotone': return curveMonotoneX;
-      case 'step': return curveStep;
-      case 'stepBefore': return curveStepBefore;
-      case 'stepAfter': return curveStepAfter;
-      default: return curveLinear;
-    }
-  }
-
   linePath = computed(() => {
     const points = this.finalPoints();
     if (points.length === 0) return '';
-    const curveType = this.type();
-    const curveFn = typeof curveType === 'function' ? curveType : this.getCurveFunction();
     const lineGen = d3Line<LinePoint>()
       .x(d => d.x)
       .y(d => d.y!)
-      .curve(curveFn);
+      .curve(getCurveFactory(this.type()));
     const hasValue = (d: LinePoint) => d.y !== null;
     if (this.connectNulls()) {
       return lineGen(points.filter(hasValue)) || '';

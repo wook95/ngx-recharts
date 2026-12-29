@@ -113,13 +113,13 @@ export function moveTo(fixture: ComponentFixture<unknown>, reference: any, fract
 export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipComponent, reference: any, what: string) {
   expect(tooltip.shouldShow()).withContext(`${what} visible`).toBe(reference.visible);
   expect(tooltip.displayLabel()).withContext(`${what} label`).toBe(reference.label);
-  expect(tooltip.filteredPayload().map(p => [p.name, p.value])).withContext(`${what} items`).toEqual(reference.items);
+  expect(tooltip.filteredPayload().map(p => [p.name, Array.isArray(p.value) ? p.value.join(' ~ ') : p.value])).withContext(`${what} items`).toEqual(reference.items);
 
   if (reference.visible) {
     const box = tooltip['elementRef'].nativeElement.querySelector('.recharts-default-tooltip') as HTMLElement;
     const text = box.textContent!.replace(/\s+/g, '');
     expect(text).withContext(`${what} text`)
-      .toBe(reference.label + reference.items.map(([key, value]: [string, number]) => `${key}:${value}`).join(''));
+      .toBe(reference.label + reference.items.map(([key, value]: [string, number]) => `${key}:${value}`).join('').replace(/\s+/g, ''));
 
     // Fonts differ, so compare the edges that face the pointer.
     const chart = svg.getBoundingClientRect();

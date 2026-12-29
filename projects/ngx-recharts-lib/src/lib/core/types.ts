@@ -20,6 +20,14 @@ export function getNumericDataValue(item: ChartData, key: string, defaultValue: 
   return typeof value === 'number' && !isNaN(value) ? value : defaultValue;
 }
 
+// Both ends of a value: areas may show a range like [10, 35], a single number is its own range
+export function getValueRange(item: ChartData, key: string): [number, number] | null {
+  const value = getDataValue(item, key) as unknown;
+  if (Array.isArray(value)) return isFinite(value[0]) && isFinite(value[1]) && value[0] !== null && value[1] !== null ? [value[0], value[1]] : null;
+  const single = getNullableNumericValue(item, key);
+  return single === null ? null : [single, single];
+}
+
 // Same, but keeps "no value" apart from zero
 export function getNullableNumericValue(item: ChartData, key: string): number | null {
   const value = getDataValue(item, key);

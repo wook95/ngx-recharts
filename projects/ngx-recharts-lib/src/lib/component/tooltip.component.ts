@@ -309,6 +309,6 @@ export class TooltipComponent {
     if (typeof item.value === 'number') {
       return item.value.toLocaleString();
     }
-    return String(item.value);
+    return Array.isArray(item.value) ? item.value.join(' ~ ') : String(item.value);
   }
 }

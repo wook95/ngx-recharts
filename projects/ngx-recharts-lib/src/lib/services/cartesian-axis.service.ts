@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { ScaleLinear } from 'd3-scale';
 import { stack as d3Stack } from 'd3-shape';
 import { AxisOrientation, AxisType } from '../core/axis-types';
-import { ChartData, getNullableNumericValue, getNumericDataValue } from '../core/types';
+import { ChartData, getNullableNumericValue, getNumericDataValue, getValueRange } from '../core/types';
 import { getD3StackOffset } from '../shared/d3-helpers';
 import { AxisDomainInput, DEFAULT_NUMBER_DOMAIN, NumberDomain, resolveNumberDomain } from '../util/axis-domain';
 import { getNiceTickValues, getTickValuesFixedDomain } from '../util/get-nice-tick-values';
@@ -56,6 +56,7 @@ const IMPLICIT_AXES: Record<'x' | 'y', CartesianAxisSettings> = {
 };
 
 const nameOf = (row: ChartData, key: string) => String(row[key] ?? '');
+const isStackable = (item: GraphicalItemInfo) => item.type === 'bar' || item.type === 'area';
 /** '0' and 0 are the same axis. */
 const keyOf = (axis: 'x' | 'y', id: AxisId | undefined) => `${axis}-${id ?? 0}`;
 
@@ -176,11 +177,11 @@ export class CartesianAxisService {
   }
 
   /**
-   * Start and end value of a bar for every row, on top of the bars below it in its stack.
-   * Bars are stacked when they share the y axis and the stack id.
+   * Start and end value of a bar or area for every row, on top of the items below it in its stack.
+   * Items are stacked when they share the y axis and the stack id.
    */
   stackedValues(bar: GraphicalItemInfo, rows: ChartData[]): [number, number][] {
-    const stack = this.itemsOf('y', bar.yAxisId).filter(item => item.type === 'bar' && item.stackId === bar.stackId);
+    const stack = this.itemsOf('y', bar.yAxisId).filter(item => isStackable(item) && item.stackId === bar.stackId);
     const series = d3Stack<ChartData, GraphicalItemInfo>()
       .keys(stack)
       .value((row, item) => getNumericDataValue(row, item.dataKey))
@@ -192,7 +193,7 @@ export class CartesianAxisService {
   stackDomain(bar: GraphicalItemInfo, rows: ChartData[]): NumberDomain | undefined {
     if (bar.stackId == null) return undefined;
     const totals = this.itemsOf('y', bar.yAxisId)
-      .filter(item => item.type === 'bar' && item.stackId === bar.stackId)
+      .filter(item => isStackable(item) && item.stackId === bar.stackId)
       .flatMap(item => this.stackedValues(item, rows).flat());
     return totals.reduce<NumberDomain>(([min, max], total) => [Math.min(min, total), Math.max(max, total)], [0, 0]);
   }
@@ -314,10 +315,10 @@ export class CartesianAxisService {
     let max = -Infinity;
     for (const dataKey of dataKeys) {
       for (const row of rows) {
-        const value = getNullableNumericValue(row, dataKey);
+        const value = getValueRange(row, dataKey);
         if (value === null) continue;
-        if (value < min) min = value;
-        if (value > max) max = value;
+        min = Math.min(min, ...value);
+        max = Math.max(max, ...value);
       }
     }
     const totals = stackedBars.flatMap(bar => this.stackedValues(bar, bar.data ?? this.chartData.data()).flat());
@@ -334,7 +335,7 @@ export class CartesianAxisService {
   /** With independent y domains only the stack of the item counts, or the one that contains the data key of the axis */
   private stackedBarsOn({ axis, axisId, dataKey }: CartesianAxisSettings, item?: { stackId?: string }): GraphicalItemInfo[] {
     if (axis !== 'y') return [];
-    const bars = this.itemsOf('y', axisId).filter(item => item.type === 'bar' && item.stackId != null);
+    const bars = this.itemsOf('y', axisId).filter(item => isStackable(item) && item.stackId != null);
     if (this.chartData.yDomainMode() !== 'independent') return bars;
     const stackIds = new Set(item ? [item.stackId] : bars.filter(bar => bar.dataKey === dataKey).map(bar => bar.stackId));
     return bars.filter(bar => stackIds.has(bar.stackId));
@@ -345,6 +346,6 @@ export class CartesianAxisService {
     if (settings.axis !== 'y' || this.chartData.stackOffset() !== 'expand') return false;
     return this.chartData.yDomainMode() === 'independent'
       ? this.stackedBarsOn(settings, item).length > 0
-      : this.itemsOf('y', settings.axisId).some(item => item.type === 'bar');
+      : true;
   }
 }

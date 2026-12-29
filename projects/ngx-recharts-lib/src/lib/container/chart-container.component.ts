@@ -23,6 +23,10 @@ import { GraphicalItemRegistryService } from '../services/graphical-item-registr
 import { ScaleService } from '../services/scale.service';
 import { TOOLTIP_HIT_TEST_STRATEGY, TooltipHitTestStrategy } from '../services/tooltip-hit-test-strategy';
 
+/** Ranges like [10, 35] are shown as they are */
+const tooltipValue = (row: ChartData, key: string) =>
+  Array.isArray(row[key]) ? row[key] as unknown as [number, number] : getNullableNumericValue(row, key);
+
 @Component({
   selector: 'ngx-chart-container',
   standalone: true,
@@ -438,7 +442,7 @@ export class ChartContainerComponent {
 
   private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number): Array<{
     dataKey: string;
-    value: number | null;
+    value: number | [number, number] | null;
     name: string;
     color: string;
     payload: ChartData;
@@ -451,7 +455,7 @@ export class ChartContainerComponent {
         const row = rows[indexIn(rows)];
         return {
           dataKey: graphicalItem.dataKey,
-          value: row ? getNullableNumericValue(row, graphicalItem.valueKey ?? graphicalItem.dataKey) : null,
+          value: row ? tooltipValue(row, graphicalItem.valueKey ?? graphicalItem.dataKey) : null,
           name: graphicalItem.name || graphicalItem.dataKey,
           color: graphicalItem.stroke || graphicalItem.fill || '#8884d8',
           payload: row ?? item,
@@ -526,14 +530,14 @@ export class ChartContainerComponent {
   }
 
   /** With snapToDataPoint the tooltip sticks to the value closest to the pointer */
-  private snapY(y: number, payload: { dataKey: string; value: number | null }[]): number {
+  private snapY(y: number, payload: { dataKey: string; value: number | [number, number] | null }[]): number {
     if (!this.tooltipConfig().snapToDataPoint) return y;
 
     const items = this.registryService?.visibleItems() ?? [];
     const positions = payload.flatMap(({ dataKey, value }) => {
       if (value === null) return [];
       const item = items.find(i => i.dataKey === dataKey);
-      const position = this.axes?.axis('y', item?.yAxisId)?.scale(value);
+      const position = this.axes?.axis('y', item?.yAxisId)?.scale(Array.isArray(value) ? value[1] : value);
       return position == null ? [] : [position as number];
     });
     return positions.length

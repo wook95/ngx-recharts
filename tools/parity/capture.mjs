@@ -120,11 +120,16 @@ const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch
 const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
 const reference = { line: {}, bar: {}, area: {} };
 try {
-  const page = await context.newPage();
-  await page.setContent('<style>body{margin:0}</style><body></body>');
-  await page.addScriptTag({ content: outputFiles[0].text });
-  const fractions = await page.evaluate(() => window.fractions);
-  for (const [kind, names] of Object.entries(await page.evaluate(() => window.names))) {
+  const open = async () => {
+    const page = await context.newPage();
+    await page.setContent('<style>body{margin:0}</style><body></body>');
+    await page.addScriptTag({ content: outputFiles[0].text });
+    return page;
+  };
+  // Every chart type has its own page, so they can be measured at the same time
+  await Promise.all(Object.keys(reference).map(async kind => {
+    const page = await open();
+    const [fractions, names] = await page.evaluate(k => [window.fractions, window.names[k]], kind);
     for (const name of names) {
       await page.mouse.move(890, 690);
       await page.evaluate(([k, n]) => window.show(k, n), [kind, name]);
@@ -138,7 +143,7 @@ try {
       }
       reference[kind][name] = { ...still, ...{ bar: { bars }, area: { areas, curves, dots: areaDots }, line: { lines, dots } }[kind], hover };
     }
-  }
+  }));
 } finally {
   await context.close();
   await browser.close();

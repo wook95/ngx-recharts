@@ -26,7 +26,7 @@ const CHART = `
     }
     @for (a of c().areas; track $index) {
       <svg:g ngx-area [dataKey]="a.dataKey" [data]="$any(a.data ?? [])" [stackId]="a.stackId" [xAxisId]="a.xAxisId ?? 0" [yAxisId]="a.yAxisId ?? 0"
-        [type]="$any(a.type ?? 'linear')" [connectNulls]="a.connectNulls ?? false"
+        [type]="$any(a.type ?? 'linear')" [connectNulls]="a.connectNulls ?? false" [baseValue]="a.baseValue"
         [hide]="a.hide ?? false" [dot]="a.dot ?? false"></svg:g>
     }
   </ngx-area-chart>`;
