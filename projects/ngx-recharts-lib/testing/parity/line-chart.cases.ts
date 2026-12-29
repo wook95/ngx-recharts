@@ -70,6 +70,7 @@ export const LINE_CHART_CASES: Record<string, ParityCase> = {
   numberX: { ...base, xAxes: [{ dataKey: 't', type: 'number' }] },
   resized: { ...base, width: 450, height: 300 },
   newData: { ...base, data: data.map(d => ({ ...d, b: (d.b as number) * 3 })) },
+  yAxisDataKey: { ...base, yAxes: [{ dataKey: 'g' }], lines: [{ dataKey: 'g' }, { dataKey: 'b' }] },
   hiddenLine: { ...base, lines: [{ dataKey: 'r' }, { dataKey: 'b', hide: true }] },
 };
 

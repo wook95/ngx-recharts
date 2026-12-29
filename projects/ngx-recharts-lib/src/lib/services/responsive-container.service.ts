@@ -8,6 +8,11 @@ export interface AxisOffset {
   bottom: number;
 }
 
+export interface AxisSpace {
+  side: keyof AxisOffset;
+  size: number;
+}
+
 export interface AxisInfo {
   hasBottomXAxisLabel: boolean;
   hasTopXAxisLabel: boolean;
@@ -39,6 +44,9 @@ export class ResponsiveContainerService {
     bottom: 30, // Default X-axis space
   });
   
+  /** Space taken by each axis component, in the order the axes were added */
+  private _axisSpaces = signal<ReadonlyMap<string, AxisSpace>>(new Map());
+
   private _legendOffset = signal<LegendOffset>({
     width: 0,
     height: 40, // Default legend space
@@ -54,14 +62,18 @@ export class ResponsiveContainerService {
   readonly width = this._width.asReadonly();
   readonly height = this._height.asReadonly();
   readonly margin = this._margin.asReadonly();
-  readonly axisOffset = this._axisOffset.asReadonly();
+  readonly axisOffset = computed<AxisOffset>(() => {
+    const total = { ...this._axisOffset() };
+    for (const { side, size } of this._axisSpaces().values()) total[side] += size;
+    return total;
+  });
   readonly legendOffset = this._legendOffset.asReadonly();
   readonly axisInfo = this._axisInfo.asReadonly();
 
   // Total offset calculation following recharts pattern
   readonly totalOffset = computed(() => {
     const margin = this._margin();
-    const axisOffset = this._axisOffset();
+    const axisOffset = this.axisOffset();
     const legendOffset = this._legendOffset();
     
     return {
@@ -94,6 +106,30 @@ export class ResponsiveContainerService {
     this._margin.set(margin);
   }
   
+  setAxisSpace(instanceId: string, space: AxisSpace): void {
+    this._axisSpaces.update(all => new Map(all).set(instanceId, space));
+  }
+
+  removeAxisSpace(instanceId: string): void {
+    this._axisSpaces.update(all => {
+      const rest = new Map(all);
+      rest.delete(instanceId);
+      return rest;
+    });
+  }
+
+  /** Distance from the plot area to an axis: the space of the axes added before it on the same side */
+  axisDistance(instanceId: string): number {
+    const spaces = this._axisSpaces();
+    const side = spaces.get(instanceId)?.side;
+    let distance = 0;
+    for (const [id, space] of spaces) {
+      if (id === instanceId) break;
+      if (space.side === side) distance += space.size;
+    }
+    return distance;
+  }
+
   setAxisOffset(offset: Partial<AxisOffset>): void {
     this._axisOffset.update(current => ({ ...current, ...offset }));
   }

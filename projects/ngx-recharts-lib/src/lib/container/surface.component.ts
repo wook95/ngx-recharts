@@ -39,8 +39,8 @@ import { ResponsiveContainerService } from '../services/responsive-container.ser
         <svg:defs>
           <svg:clipPath [attr.id]="clipPathService!.clipPathId">
             <svg:rect
-              [attr.x]="clipX()"
-              [attr.y]="clipY()"
+              x="0"
+              y="0"
               [attr.width]="clipWidth()"
               [attr.height]="clipHeight()"
             />
@@ -76,9 +76,7 @@ export class SurfaceComponent {
   // Computed viewBox — uses input override if provided, else auto-computed
   resolvedViewBox = computed(() => this.viewBox() ?? `0 0 ${this.width()} ${this.height()}`);
 
-  // Clip rect coordinates (absolute SVG coordinates)
-  clipX = computed(() => this.responsiveService?.totalOffset().left ?? 0);
-  clipY = computed(() => this.responsiveService?.totalOffset().top ?? 0);
+  // The clipped items already sit inside the group moved to the plot area, so the rect starts at 0
   clipWidth = computed(() => this.responsiveService?.plotWidth() ?? this.width());
   clipHeight = computed(() => this.responsiveService?.plotHeight() ?? this.height());
 

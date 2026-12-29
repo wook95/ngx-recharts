@@ -59,7 +59,7 @@ export const Default: Story = {
       <ngx-bar-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'bar'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#8884d8"></svg:g>
       </ngx-bar-chart>
     `,
@@ -78,7 +78,7 @@ export const MultipleBars: Story = {
       <ngx-bar-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'bar'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#8884d8"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#82ca9d"></svg:g>
       </ngx-bar-chart>
@@ -102,7 +102,7 @@ export const WithCustomColors: Story = {
         [margin]="{ top: 20, right: 30, bottom: 20, left: 30 }">
         <svg:g ngx-cartesian-grid strokeDasharray="5 5" stroke="#e0e0e0"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'bar'" [label]="'Categories'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv" [label]="'Values'"></svg:g>
+        <svg:g ngx-y-axis [data]="data" [label]="'Values'"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#ff7300"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#413ea0"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="amt" fill="#82ca9d"></svg:g>
@@ -154,7 +154,7 @@ export const Interactive: Story = {
       >
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'bar'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#8884d8"></svg:g>
       </ngx-bar-chart>
     `,

@@ -16,6 +16,7 @@ import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { createChartDimensions } from '../shared/chart-dimensions';
 import { ChartDataService } from '../services/chart-data.service';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ClipPathService } from '../services/clip-path.service';
 import {
   line as d3Line,
@@ -113,6 +114,7 @@ export class AreaComponent implements OnDestroy {
   private tooltipService = inject(CHART_TOOLTIP_SERVICE, { optional: true });
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private chartDataService = inject(ChartDataService, { optional: true });
+  private axisService = inject(CartesianAxisService, { optional: true });
   clipPathService = inject(ClipPathService, { optional: true });
 
   private static nextId = 0;
@@ -200,12 +202,12 @@ export class AreaComponent implements OnDestroy {
 
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
-    const yDomain = this.chartDataService?.unifiedYDomain()
-      ?? this.scaleService.getLinearDomain(data, dataKey);
-    const yScale = this.scaleService.createLinearScale(yDomain, [plotArea.height, 0]);
+    const xAxis = this.axisService?.axis('x', this.xAxisId());
+    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey)
+      ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
 
     // Check if we are in a ComposedChart with bars -- use band-center positioning
-    const hasBars = this.registryService && this.registryService.getItemsByType('bar').length > 0;
+    const hasBars = !xAxis && this.registryService && this.registryService.getItemsByType('bar').length > 0;
 
     // Create scale once outside the loop
     const ck = this.registryService?.categoryKey() ?? this.categoryKey();
@@ -265,7 +267,7 @@ export class AreaComponent implements OnDestroy {
           const bandX = bandScale(String(item[ck] || '')) ?? 0;
           x = bandX + bandScale.bandwidth() / 2;
         } else {
-          x = xScale!(index);
+          x = xAxis ? (xAxis.position(item, index) ?? 0) : xScale!(index);
         }
 
         return {
@@ -295,7 +297,7 @@ export class AreaComponent implements OnDestroy {
         x = bandX + bandScale.bandwidth() / 2;
       } else {
         // Standalone AreaChart or ComposedChart without bars: linear scale
-        x = xScale!(index);
+        x = xAxis ? (xAxis.position(item, index) ?? 0) : xScale!(index);
       }
 
       const y = yScale(value);
@@ -376,6 +378,9 @@ export class AreaComponent implements OnDestroy {
     if (!isActive) return -1;
 
     const points = this.points();
+    const index = this.tooltipService.activeIndex();
+    if (index !== -1) return index;
+
     const tooltipX = this.tooltipService.coordinate().x;
 
     let closestIndex = -1;

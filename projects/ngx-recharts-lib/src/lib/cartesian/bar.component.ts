@@ -15,6 +15,7 @@ import { ResponsiveContainerService } from '../services/responsive-container.ser
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { createChartDimensions } from '../shared/chart-dimensions';
 import { ChartDataService } from '../services/chart-data.service';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ClipPathService } from '../services/clip-path.service';
 import { stack as d3Stack } from 'd3-shape';
 import { getD3StackOffset } from '../shared/d3-helpers';
@@ -86,6 +87,7 @@ export class BarComponent implements OnDestroy {
   private responsiveService = inject(ResponsiveContainerService, { optional: true });
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private chartDataService = inject(ChartDataService, { optional: true });
+  private axisService = inject(CartesianAxisService, { optional: true });
   clipPathService = inject(ClipPathService, { optional: true });
 
   private static nextId = 0;
@@ -264,13 +266,12 @@ export class BarComponent implements OnDestroy {
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
     // Create scales using D3
-    const ck = this.registryService?.categoryKey() ?? this.categoryKey();
+    const ck = this.axisService?.categoryKey(this.xAxisId()) ?? this.registryService?.categoryKey() ?? this.categoryKey();
     const xDomain = this.scaleService.getCategoryDomain(data, ck);
-    const yDomain = this.chartDataService?.unifiedYDomain()
-      ?? this.scaleService.getLinearDomain(data, dataKey);
 
     const xScale = this.scaleService.createBandScale(xDomain, [0, plotArea.width]);
-    const yScale = this.scaleService.createLinearScale(yDomain, [plotArea.height, 0]);
+    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey)
+      ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
 
     const myStackId = this.stackId();
 

@@ -1,5 +1,6 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { ScaleBand } from 'd3-scale';
+import { ChartData } from '../core/types';
 
 /**
  * Represents a graphical item (Line, Bar, Area, Scatter) registered in the chart.
@@ -12,6 +13,8 @@ export interface GraphicalItemInfo {
   type: 'line' | 'bar' | 'area' | 'scatter' | 'pie' | 'radar' | 'radialBar' | 'funnel';
   /** Data key used to extract values from chart data */
   dataKey: string;
+  /** Rows of this item when they differ from the chart data */
+  data?: ChartData[];
   /** Display name for legend/tooltip */
   name?: string;
   /** Stroke color (for Line, Area outline) */

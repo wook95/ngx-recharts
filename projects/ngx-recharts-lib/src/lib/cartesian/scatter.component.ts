@@ -9,6 +9,7 @@ import {
   output,
 } from '@angular/core';
 import { ChartMouseEvent } from '../core/event-types';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { AxisRegistryService } from '../services/axis-registry.service';
 import { ChartDataService } from '../services/chart-data.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
@@ -70,6 +71,7 @@ export class ScatterComponent implements OnDestroy {
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private responsiveService = inject(ResponsiveContainerService, { optional: true });
   private scaleService = inject(ScaleService);
+  private axisService = inject(CartesianAxisService, { optional: true });
   clipPathService = inject(ClipPathService, { optional: true });
 
   private static nextId = 0;
@@ -233,6 +235,12 @@ export class ScatterComponent implements OnDestroy {
     });
   }
 
+  /** Scale of a number axis with its own data key. Other axes say nothing about scatter values. */
+  private numberScale(axis: 'x' | 'y', id: string) {
+    const resolved = this.axisService?.axis(axis, id);
+    return resolved?.settings.type === 'number' && resolved.settings.dataKey ? resolved.scale : undefined;
+  }
+
   scatterPoints = computed((): ScatterPoint[] => {
     const data = this.resolvedData();
     const dk = this.dataKey();
@@ -252,7 +260,7 @@ export class ScatterComponent implements OnDestroy {
     const xDomainMin = xMin > 0 ? 0 : xMin;
     const xDomainMax = xMax < 0 ? 0 : (xMax === xDomainMin ? xDomainMin + 1 : xMax);
     const xDomain: [number, number] = [xDomainMin, xDomainMax];
-    const xScale = this.scaleService.createLinearScale(xDomain, [0, plotArea.width]);
+    const xScale = this.numberScale('x', this.xAxisId()) ?? this.scaleService.createLinearScale(xDomain, [0, plotArea.width]);
 
     // Compute y domain and scale (include 0 to match axis behavior)
     const yValues = data.map(d => Number(d[yKey] ?? 0));
@@ -261,7 +269,7 @@ export class ScatterComponent implements OnDestroy {
     const yDomainMin = yMin > 0 ? 0 : yMin;
     const yDomainMax = yMax < 0 ? 0 : (yMax === yDomainMin ? yDomainMin + 1 : yMax);
     const yDomain: [number, number] = [yDomainMin, yDomainMax];
-    const yScale = this.scaleService.createLinearScale(yDomain, [plotArea.height, 0]);
+    const yScale = this.numberScale('y', this.yAxisId()) ?? this.scaleService.createLinearScale(yDomain, [plotArea.height, 0]);
 
     // Get z-axis scale if available
     const zAxisReg = this.axisRegistry?.getZAxis(this.zAxisId());

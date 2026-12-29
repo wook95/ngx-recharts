@@ -5,6 +5,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 
 @Component({
@@ -60,6 +61,8 @@ export class CartesianGridComponent {
   private responsiveService = inject(ResponsiveContainerService, {
     optional: true,
   });
+
+  private axisService = inject(CartesianAxisService, { optional: true });
 
   // Recharts API inputs
   x = input<number>(0);
@@ -123,6 +126,9 @@ export class CartesianGridComponent {
       return explicitPoints;
     }
 
+    const ticks = this.axisService?.axis('y', this.yAxisId())?.ticks;
+    if (ticks?.length) return ticks.map(tick => tick.coordinate);
+
     // Default: 5 horizontal lines
     const points = [];
     for (let i = 1; i < 5; i++) {
@@ -144,6 +150,9 @@ export class CartesianGridComponent {
     if (explicitPoints.length > 0) {
       return explicitPoints;
     }
+
+    const ticks = this.axisService?.axis('x', this.xAxisId())?.ticks;
+    if (ticks?.length) return ticks.map(tick => tick.coordinate);
 
     // Default: 5 vertical lines
     const points = [];

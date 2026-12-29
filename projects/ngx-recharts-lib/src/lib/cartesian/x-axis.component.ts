@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
 } from '@angular/core';
 import { AxisOrientation, AxisType } from '../core/axis-types';
@@ -37,6 +38,8 @@ import { CartesianAxisComponent } from './cartesian-axis.component';
       [interval]="interval()"
       [minTickGap]="minTickGap()"
       [axisId]="xAxisId()"
+      [axisSize]="height()"
+      [axisPadding]="axisPadding()"
       [domain]="domain()"
       [allowDecimals]="allowDecimals()"
       [allowDataOverflow]="allowDataOverflow()"
@@ -72,14 +75,16 @@ export class XAxisComponent {
   minTickGap = input<number>(5);
 
   // Extended axis inputs
-  xAxisId = input<string>('0');
+  xAxisId = input<string | number>('0');
   domain = input<[number | string, number | string] | undefined>(undefined);
   allowDecimals = input<boolean>(true);
   allowDataOverflow = input<boolean>(false);
   scale = input<string>('auto');
   padding = input<{ left: number; right: number }>({ left: 0, right: 0 });
+  protected axisPadding = computed((): [number, number] => [this.padding().left, this.padding().right]);
   reversed = input<boolean>(false);
   angle = input<number>(0);
   dx = input<number>(0);
   dy = input<number>(0);
+  height = input<number>(30);
 }

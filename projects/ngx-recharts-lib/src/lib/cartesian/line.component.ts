@@ -9,7 +9,7 @@ import {
   output,
 } from '@angular/core';
 import { line as d3Line, curveLinear, curveMonotoneX, curveCardinal, curveBasis, curveStep, curveStepBefore, curveStepAfter, curveBasisClosed, curveBasisOpen, curveLinearClosed, curveBumpX, curveBumpY, curveNatural, curveMonotoneY } from 'd3-shape';
-import { ChartData, getNumericDataValue } from '../core/types';
+import { ChartData, getNullableNumericValue } from '../core/types';
 import { ChartMouseEvent } from '../core/event-types';
 import { ScaleService } from '../services/scale.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
@@ -17,11 +17,13 @@ import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { createChartDimensions } from '../shared/chart-dimensions';
 import { ChartDataService } from '../services/chart-data.service';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ClipPathService } from '../services/clip-path.service';
 
 export interface LinePoint {
   x: number;
-  y: number;
+  /** null when the row has no value */
+  y: number | null;
   value: any;
   payload: ChartData;
 }
@@ -58,6 +60,7 @@ export interface LinePoint {
       <!-- Regular Dots -->
       @if (shouldShowDots()) {
         @for (point of finalPoints(); track $index) {
+          @if (point.y !== null) {
           <svg:circle
             class="recharts-line-dot"
             [attr.cx]="point.x"
@@ -66,13 +69,14 @@ export interface LinePoint {
             [attr.fill]="dotProps().fill || stroke()"
             [attr.stroke]="dotProps().stroke || '#fff'"
             [attr.stroke-width]="dotProps().strokeWidth || 1" />
+          }
         }
       }
 
       <!-- Active Dot (shown when tooltip is active) -->
       @if (shouldShowActiveDot() && activePointIndex() !== -1) {
         @let activePoint = finalPoints()[activePointIndex()];
-        @if (activePoint) {
+        @if (activePoint && activePoint.y !== null) {
           <svg:circle
             class="recharts-line-active-dot"
             [attr.cx]="activePoint.x"
@@ -92,6 +96,7 @@ export class LineComponent implements OnDestroy {
   private tooltipService = inject(CHART_TOOLTIP_SERVICE, { optional: true });
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private chartDataService = inject(ChartDataService, { optional: true });
+  private axisService = inject(CartesianAxisService, { optional: true });
   clipPathService = inject(ClipPathService, { optional: true });
 
   private static nextId = 0;
@@ -103,6 +108,7 @@ export class LineComponent implements OnDestroy {
         id: this.itemId,
         type: 'line',
         dataKey: this.dataKey(),
+        data: this.data().length > 0 ? this.data() : undefined,
         name: this.name()?.toString(),
         stroke: this.stroke(),
         xAxisId: this.xAxisId(),
@@ -248,53 +254,23 @@ export class LineComponent implements OnDestroy {
 
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
-    const yDomain = this.chartDataService?.unifiedYDomain()
-      ?? this.scaleService.getLinearDomain(data, dataKey as string);
-    const yScale = this.scaleService.createLinearScale(yDomain, [plotArea.height, 0]);
+    const xAxis = this.axisService?.axis('x', this.xAxisId());
+    // Outside of a chart the line scales itself
+    const xScale = xAxis ? null : this.scaleService.createLinearScale([0, data.length - 1], [0, plotArea.width]);
+    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey)
+      ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
 
-    // Check if we are in a ComposedChart with bars -- use band-center positioning
-    const hasBars = this.registryService && this.registryService.getItemsByType('bar').length > 0;
-
-    // Create scale once outside the loop
-    const ck = this.registryService?.categoryKey() ?? this.categoryKey();
-    const xScale = hasBars
-      ? null
-      : this.scaleService.createLinearScale([0, data.length - 1], [0, plotArea.width]);
-    const bandScale = hasBars
-      ? this.scaleService.createBandScale(
-          data.map(d => String(d[ck] || '')),
-          [0, plotArea.width]
-        )
-      : null;
-
-    const mappedPoints = data.map((item, index) => {
-      const value = getNumericDataValue(item, dataKey as string);
-
-      let x: number;
-      if (bandScale) {
-        // ComposedChart with bars: position at band center
-        const bandX = bandScale(String(item[ck] || '')) ?? 0;
-        x = bandX + bandScale.bandwidth() / 2;
-      } else {
-        // Standalone LineChart or ComposedChart without bars: linear scale
-        x = xScale!(index);
-      }
-
-      const y = yScale(value);
-
-      return {
+    return data.flatMap((item, index) => {
+      const x = xAxis ? xAxis.position(item, index) : xScale!(index);
+      if (x === null) return [];
+      const value = getNullableNumericValue(item, dataKey);
+      return [{
         x: Number(x.toFixed(1)),
-        y: Number(y.toFixed(1)),
+        y: value === null ? null : Number(yScale(value).toFixed(1)),
         value,
         payload: item,
-      };
+      }];
     });
-
-    const connectNulls = this.connectNulls();
-    if (connectNulls) {
-      return mappedPoints.filter(p => p.value != null && !isNaN(p.value));
-    }
-    return mappedPoints;
   });
 
   // Use provided points or calculated points
@@ -332,12 +308,13 @@ export class LineComponent implements OnDestroy {
     const curveFn = typeof curveType === 'function' ? curveType : this.getCurveFunction();
     const lineGen = d3Line<LinePoint>()
       .x(d => d.x)
-      .y(d => d.y)
+      .y(d => d.y!)
       .curve(curveFn);
-    if (!this.connectNulls()) {
-      lineGen.defined(d => d.value != null && !isNaN(d.value));
+    const hasValue = (d: LinePoint) => d.y !== null;
+    if (this.connectNulls()) {
+      return lineGen(points.filter(hasValue)) || '';
     }
-    return lineGen(points) || '';
+    return lineGen.defined(hasValue)(points) || '';
   });
 
   // Dot configuration
@@ -378,6 +355,9 @@ export class LineComponent implements OnDestroy {
     if (!isActive) {
       return -1;
     }
+
+    const index = this.tooltipService.activeIndex();
+    if (index !== -1) return index;
 
     const points = this.finalPoints();
     const tooltipCoordinate = this.tooltipService.coordinate();

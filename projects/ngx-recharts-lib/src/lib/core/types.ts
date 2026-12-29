@@ -20,6 +20,12 @@ export function getNumericDataValue(item: ChartData, key: string, defaultValue: 
   return typeof value === 'number' && !isNaN(value) ? value : defaultValue;
 }
 
+// Same, but keeps "no value" apart from zero
+export function getNullableNumericValue(item: ChartData, key: string): number | null {
+  const value = getDataValue(item, key);
+  return typeof value === 'number' && isFinite(value) ? value : null;
+}
+
 export interface ChartMargin {
   top: number;
   right: number;

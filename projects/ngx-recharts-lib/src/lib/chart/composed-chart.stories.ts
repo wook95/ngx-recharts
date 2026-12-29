@@ -65,7 +65,7 @@ export const LineBarArea: Story = {
       <ngx-composed-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'composed'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="amt" type="monotone" fill="#8884d8" stroke="#8884d8" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#82ca9d"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#ff7300"></svg:g>
@@ -86,7 +86,7 @@ export const BarWithLine: Story = {
       <ngx-composed-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-cartesian-grid strokeDasharray="5 5" stroke="#e0e0e0"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'composed'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="pv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#413ea0"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#ff7300" [strokeWidth]="2"></svg:g>
       </ngx-composed-chart>
@@ -116,7 +116,7 @@ export const AreaWithLine: Story = {
         </svg:defs>
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'composed'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="amt" type="monotone" fill="url(#colorAmt)" stroke="#8884d8" [fillOpacity]="1"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#ff7300" [strokeWidth]="2"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="pv" stroke="#82ca9d" [strokeWidth]="2"></svg:g>
@@ -137,7 +137,7 @@ export const MultipleBarsWithLine: Story = {
       <ngx-composed-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'composed'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="pv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#8884d8"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#82ca9d"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="amt" stroke="#ff7300" [strokeWidth]="2"></svg:g>
@@ -190,7 +190,7 @@ export const Interactive: Story = {
       >
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'composed'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="amt" type="monotone" fill="#8884d8" stroke="#8884d8" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#82ca9d"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#ff7300"></svg:g>

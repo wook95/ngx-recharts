@@ -65,7 +65,6 @@ import {
                 ngx-y-axis
                 [data]="chartData"
                 [orientation]="'right'"
-                dataKey="uv"
                 [label]="'Values'"
               ></svg:g>
               <svg:g
@@ -119,7 +118,6 @@ import {
               ></svg:g>
               <svg:g
                 ngx-y-axis
-                dataKey="uv"
                 [data]="chartData"
                 [orientation]="'left'"
                 [label]="'Values'"
@@ -206,7 +204,6 @@ import {
                 ngx-y-axis
                 [data]="chartData"
                 [orientation]="'left'"
-                dataKey="uv"
                 [label]="'Values'"
               ></svg:g>
 

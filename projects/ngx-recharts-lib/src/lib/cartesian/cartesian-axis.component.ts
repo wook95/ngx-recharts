@@ -13,7 +13,7 @@ import { ResponsiveContainerService } from '../services/responsive-container.ser
 import { ScaleService } from '../services/scale.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { ChartDataService } from '../services/chart-data.service';
-import { AxisRegistryService } from '../services/axis-registry.service';
+import { AxisId, CartesianAxisService } from '../services/cartesian-axis.service';
 
 export interface ViewBox {
   x: number;
@@ -99,7 +99,10 @@ export class CartesianAxisComponent implements OnDestroy {
   });
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private chartDataService = inject(ChartDataService, { optional: true });
-  private axisRegistryService = inject(AxisRegistryService, { optional: true });
+  private axisService = inject(CartesianAxisService, { optional: true });
+
+  private static nextId = 0;
+  private readonly instanceId = `axis-${CartesianAxisComponent.nextId++}`;
 
   // Recharts CartesianAxis API
   x = input<number>(0);
@@ -131,7 +134,11 @@ export class CartesianAxisComponent implements OnDestroy {
   chartType = input<'line' | 'area' | 'bar' | 'composed'>('bar');
 
   // Extended axis inputs
-  axisId = input<string>('0');
+  axisId = input<AxisId>('0');
+  /** Space the axis takes next to the plot area: width of a y axis, height of an x axis */
+  axisSize = input<number | undefined>(undefined);
+  /** Space inside the plot area kept free at the low and high end of the axis */
+  axisPadding = input<[number, number]>([0, 0]);
   domain = input<[number | string, number | string] | undefined>(undefined);
   allowDecimals = input<boolean>(true);
   allowDataOverflow = input<boolean>(false);
@@ -141,33 +148,41 @@ export class CartesianAxisComponent implements OnDestroy {
   dx = input<number>(0);
   dy = input<number>(0);
 
+  private axisDirection = computed(() => {
+    const orientation = this.orientation();
+    return orientation === 'top' || orientation === 'bottom' ? 'x' as const : 'y' as const;
+  });
+
   constructor() {
-    // Update responsive service with axis dimensions
+    // Effects only hand inputs over. Scales and ticks are computed by the services.
     effect(() => {
-      if (this.responsiveService && !this.hide()) {
-        this.updateAxisOffset();
-      }
+      this.responsiveService?.setAxisSpace(this.instanceId, {
+        side: this.orientation(),
+        size: this.occupiedSize(),
+      });
     });
 
-    // Register axis with AxisRegistryService
     effect(() => {
-      this.axisRegistryService?.registerAxis({
+      this.axisService?.register(this.instanceId, {
+        axis: this.axisDirection(),
         axisId: this.axisId(),
-        type: this.orientation() === 'bottom' || this.orientation() === 'top' ? 'x' : 'y',
+        type: this.type(),
         orientation: this.orientation(),
-        scale: null as any,
-        domain: this.computedDomain?.() ?? [],
-        range: [0, 0],
-        ticks: this.ticks?.() ?? [],
-        dataKey: this.dataKey(),
+        dataKey: this.dataKey() || undefined,
+        data: this.data(),
+        domain: this.domain(),
+        tickCount: this.tickCount(),
+        allowDecimals: this.allowDecimals(),
         allowDataOverflow: this.allowDataOverflow(),
+        reversed: this.reversed(),
+        padding: this.axisPadding(),
       });
     });
   }
 
   ngOnDestroy(): void {
-    const type = this.orientation() === 'bottom' || this.orientation() === 'top' ? 'x' : 'y';
-    this.axisRegistryService?.unregisterAxis(type, this.axisId());
+    this.responsiveService?.removeAxisSpace(this.instanceId);
+    this.axisService?.unregister(this.instanceId);
   }
 
   resolvedData = computed(() => {
@@ -177,24 +192,6 @@ export class CartesianAxisComponent implements OnDestroy {
 
   resolvedChartType = computed(() => {
     return this.chartDataService?.chartType() ?? this.chartType();
-  });
-
-  // Computed domain: use explicit domain input if provided, otherwise auto-compute
-  computedDomain = computed(() => {
-    const domainInput = this.domain();
-    if (domainInput !== undefined) {
-      return domainInput;
-    }
-    // Auto-compute domain based on type
-    const data = this.resolvedData();
-    const dataKey = this.dataKey();
-    if (!data.length) return undefined;
-    if (this.type() === 'category') {
-      return this.scaleService.getCategoryDomain(data, dataKey) as any;
-    } else {
-      return this.chartDataService?.unifiedYDomain()
-        ?? (dataKey ? this.scaleService.getLinearDomain(data, dataKey) : undefined);
-    }
   });
 
   // Computed dimensions
@@ -215,23 +212,29 @@ export class CartesianAxisComponent implements OnDestroy {
     const orientation = this.orientation();
     const x = this.x();
     const y = this.y();
+    const distance = this.responsiveService?.axisDistance(this.instanceId) ?? 0;
 
     if (orientation === 'top') {
-      return `translate(${x}, ${y})`;
+      return `translate(${x}, ${y - distance})`;
     } else if (orientation === 'bottom') {
       const height = this.actualHeight();
-      return `translate(${x}, ${y + height})`;
+      return `translate(${x}, ${y + height + distance})`;
     } else if (orientation === 'left') {
-      return `translate(${x}, ${y})`;
+      return `translate(${x - distance}, ${y})`;
     } else {
       // right
       const width = this.actualWidth();
-      return `translate(${x + width}, ${y})`;
+      return `translate(${x + width + distance}, ${y})`;
     }
   });
 
+  /** Shared axis of the chart. Absent when the component is used outside of a chart. */
+  private resolvedAxis = computed(() => this.axisService?.axis(this.axisDirection(), this.axisId()));
+
   // Ticks computation
-  ticks = computed(() => {
+  ticks = computed((): { value: any; coordinate: number }[] => {
+    if (this.axisService) return this.resolvedAxis()?.ticks ?? [];
+
     const data = this.resolvedData();
     const dataKey = this.dataKey();
     const orientation = this.orientation();
@@ -441,43 +444,11 @@ export class CartesianAxisComponent implements OnDestroy {
     return unitStr ? `${value}${unitStr}` : String(value);
   }
 
-  private updateAxisOffset(): void {
-    const orientation = this.orientation();
-    const hasLabel = !!this.label();
-    const tickSize = this.tickSize();
-    const tickMargin = this.tickMargin();
-    
-    if (orientation === 'top' || orientation === 'bottom') {
-      // X-axis calculations with increased spacing for legend compatibility
-      const textHeight = 14;
-      const labelGapWithTick = hasLabel ? 20 : 0; // Increased gap for better spacing
-      const labelHeight = hasLabel ? 14 : 0;
-      const padding = 8;
-      
-      const axisHeight = tickSize + tickMargin + textHeight + labelGapWithTick + labelHeight + padding;
-      
-      if (orientation === 'top') {
-        this.responsiveService?.setAxisOffset({ top: axisHeight });
-        this.responsiveService?.setAxisInfo({ hasTopXAxisLabel: hasLabel });
-      } else {
-        this.responsiveService?.setAxisOffset({ bottom: axisHeight });
-        this.responsiveService?.setAxisInfo({ hasBottomXAxisLabel: hasLabel });
-      }
-    } else {
-      // Y-axis calculations
-      const textWidth = 40;
-      const labelGapWithTick = hasLabel ? 20 : 0;
-      const labelWidth = hasLabel ? 14 : 0;
-      const padding = 10;
-      
-      const axisWidth = tickSize + tickMargin + textWidth + labelGapWithTick + labelWidth + padding;
-      
-      if (orientation === 'left') {
-        this.responsiveService?.setAxisOffset({ left: axisWidth });
-      } else {
-        // Right Y-axis needs extra left padding to prevent X-axis label clipping
-        this.responsiveService?.setAxisOffset({ right: axisWidth, left: 20 });
-      }
-    }
-  }
+  private occupiedSize = computed(() => {
+    if (this.hide() || this.mirror()) return 0;
+    const isX = this.axisDirection() === 'x';
+    // The label is drawn outside of the ticks and needs its own room
+    const labelSize = this.label() ? 34 : 0;
+    return (this.axisSize() ?? (isX ? 30 : 60)) + labelSize;
+  });
 }

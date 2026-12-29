@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal, Signal } from '@angular/core';
 
 export interface AxisRegistration {
   axisId: string;
@@ -16,7 +16,17 @@ export interface AxisRegistration {
 export class AxisRegistryService {
   private readonly _axes = signal<Map<string, AxisRegistration>>(new Map());
 
-  readonly axes = this._axes.asReadonly();
+  /** Axes resolved elsewhere, see CartesianAxisService */
+  private readonly _source = signal<Signal<ReadonlyMap<string, AxisRegistration>> | null>(null);
+
+  readonly axes = computed<ReadonlyMap<string, AxisRegistration>>(() => {
+    const source = this._source();
+    return source ? new Map([...source(), ...this._axes()]) : this._axes();
+  });
+
+  connect(source: Signal<ReadonlyMap<string, AxisRegistration>>): void {
+    this._source.set(source);
+  }
 
   registerAxis(registration: AxisRegistration): void {
     this._axes.update(map => {
@@ -35,15 +45,15 @@ export class AxisRegistryService {
   }
 
   getXAxis(axisId: string = '0'): AxisRegistration | undefined {
-    return this._axes().get(`x-${axisId}`);
+    return this.axes().get(`x-${axisId}`);
   }
 
   getYAxis(axisId: string = '0'): AxisRegistration | undefined {
-    return this._axes().get(`y-${axisId}`);
+    return this.axes().get(`y-${axisId}`);
   }
 
   getZAxis(axisId: string = '0'): AxisRegistration | undefined {
-    return this._axes().get(`z-${axisId}`);
+    return this.axes().get(`z-${axisId}`);
   }
 
   getXAxisScale(axisId: string = '0'): any {

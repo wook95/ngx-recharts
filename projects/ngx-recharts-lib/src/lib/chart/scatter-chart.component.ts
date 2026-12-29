@@ -19,6 +19,7 @@ import { TooltipService } from '../services/tooltip.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { ChartDataService } from '../services/chart-data.service';
 import { AxisRegistryService } from '../services/axis-registry.service';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ClipPathService } from '../services/clip-path.service';
 import { CartesianLabelContextService } from '../context/label-context.service';
 import { CartesianLabelListContextService } from '../context/label-list-context.service';
@@ -36,6 +37,7 @@ import { CartesianLabelListContextService } from '../context/label-list-context.
     GraphicalItemRegistryService,
     ResponsiveContainerService,
     AxisRegistryService,
+    CartesianAxisService,
     ClipPathService,
     CartesianLabelContextService,
     CartesianLabelListContextService,

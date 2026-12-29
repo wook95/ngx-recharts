@@ -1,0 +1,123 @@
+import { Component, Type } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { AreaComponent } from '../cartesian/area.component';
+import { BarComponent } from '../cartesian/bar.component';
+import { CartesianGridComponent } from '../cartesian/cartesian-grid.component';
+import { LineComponent } from '../cartesian/line.component';
+import { ReferenceLineComponent } from '../cartesian/reference-line.component';
+import { ScatterComponent } from '../cartesian/scatter.component';
+import { XAxisComponent } from '../cartesian/x-axis.component';
+import { YAxisComponent } from '../cartesian/y-axis.component';
+import { AreaChartComponent } from './area-chart.component';
+import { BarChartComponent } from './bar-chart.component';
+import { LineChartComponent } from './line-chart.component';
+import { ComposedChartComponent } from './composed-chart.component';
+import { ScatterChartComponent } from './scatter-chart.component';
+
+// 97 forces the axis to round up to 100, so items that ignore the axis end up in the wrong place.
+const DATA = [{ month: 'Jan', v: 97, w: 25 }, { month: 'Feb', v: 50, w: 75 }, { month: 'Mar', v: 25, w: 50 }];
+const imports = [
+  AreaChartComponent, BarChartComponent, ComposedChartComponent, ScatterChartComponent, AreaComponent, BarComponent,
+  LineChartComponent, LineComponent, ScatterComponent, XAxisComponent, YAxisComponent, CartesianGridComponent, ReferenceLineComponent,
+];
+
+@Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-cartesian-grid></svg:g>
+    <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
+    <svg:g ngx-bar dataKey="v"></svg:g>
+    <svg:g ngx-reference-line [y]="50"></svg:g>
+  </ngx-bar-chart>` })
+class BarHost { data = DATA; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-area-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
+    <svg:g ngx-area dataKey="v" [dot]="true"></svg:g>
+  </ngx-area-chart>` })
+class AreaHost { data = DATA; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-composed-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
+    <svg:g ngx-bar dataKey="v"></svg:g><svg:g ngx-line dataKey="w"></svg:g>
+  </ngx-composed-chart>` })
+class ComposedHost { data = DATA; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-scatter-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-x-axis dataKey="v" type="number"></svg:g><svg:g ngx-y-axis dataKey="w" type="number"></svg:g>
+    <svg:g ngx-scatter [data]="data" [dataKey]="{ x: 'v', y: 'w' }"></svg:g>
+  </ngx-scatter-chart>` })
+class ScatterHost { data = DATA; }
+
+@Component({ standalone: true, imports, template: `
+  <ngx-line-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent">
+    <svg:g ngx-y-axis dataKey="v"></svg:g>
+    <svg:g ngx-line dataKey="v"></svg:g><svg:g ngx-line dataKey="small"></svg:g>
+  </ngx-line-chart>` })
+class IndependentHost { data = DATA.map(row => ({ ...row, small: row.w / 1000 })); }
+
+async function render(host: Type<unknown>) {
+  const fixture = TestBed.createComponent(host);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  const root = fixture.nativeElement as HTMLElement;
+  const all = (selector: string) => Array.from(root.querySelectorAll(selector));
+  const ticks = (axis: string, part: 0 | 1) => new Map(
+    all(`g[${axis}] .recharts-cartesian-axis-tick`).map(tick => [
+      tick.textContent!.trim(),
+      Number(tick.getAttribute('transform')!.match(/-?[\d.]+/g)![part]),
+    ]));
+  return { fixture, all, x: ticks('ngx-x-axis', 0), y: ticks('ngx-y-axis', 1) };
+}
+const num = (el: Element, key: string) => Number(el.getAttribute(key));
+const bars = (all: (s: string) => Element[]) => all('g[ngx-bar] rect');
+
+describe('Cartesian charts place values where their axes say', () => {
+  it('bar chart: bars, grid and reference line', async () => {
+    const { all, x, y } = await render(BarHost);
+    const [, feb, mar] = bars(all);
+    expect(num(feb, 'y')).toBeCloseTo(y.get('50')!, 0);
+    expect(num(mar, 'y')).toBeCloseTo(y.get('25')!, 0);
+    expect(num(feb, 'x') + num(feb, 'width') / 2).toBeCloseTo(x.get('Feb')!, 0);
+    expect(all('.recharts-cartesian-grid-horizontal').map(line => num(line, 'y1'))).toEqual([...y.values()]);
+    expect(num(all('.recharts-reference-line-line')[0], 'y1')).toBeCloseTo(y.get('50')!, 0);
+  });
+
+  it('area chart', async () => {
+    const { all, x, y } = await render(AreaHost);
+    const feb = all('.recharts-area-dot')[1];
+    expect(num(feb, 'cy')).toBeCloseTo(y.get('50')!, 0);
+    expect(num(feb, 'cx')).toBeCloseTo(x.get('Feb')!, 0);
+  });
+
+  it('composed chart: lines sit on the center of the bars', async () => {
+    const { all, x, y } = await render(ComposedHost);
+    const feb = bars(all)[1];
+    const dot = all('.recharts-line-dot')[1];
+    expect(num(feb, 'y')).toBeCloseTo(y.get('50')!, 0);
+    expect(num(dot, 'cy')).toBeCloseTo(y.get('75')!, 0);
+    expect(num(dot, 'cx')).toBeCloseTo(x.get('Feb')!, 0);
+    expect(num(feb, 'x') + num(feb, 'width') / 2).toBeCloseTo(x.get('Feb')!, 0);
+  });
+
+  it('independent y domains: each line uses the full height, the axis follows its own data key', async () => {
+    const { all, y } = await render(IndependentHost);
+    const dots = all('.recharts-line-dot').map(dot => num(dot, 'cy'));
+    expect(dots[1]).toBeCloseTo(y.get('50')!, 0);
+    // 0.075 on a 0 to 0.08 domain
+    expect(dots[4]).toBeLessThan(y.get('75')!);
+  });
+
+  it('scatter chart', async () => {
+    const { fixture, x, y } = await render(ScatterHost);
+    const scatter = fixture.debugElement.query(el => el.name === 'g' && el.attributes['ngx-scatter'] !== undefined)
+      .componentInstance as ScatterComponent;
+    const feb = scatter.scatterPoints()[1];
+    expect(feb.x).toBeCloseTo(x.get('50')!, 0);
+    // Ticks go in steps of 20 here, 75 is three quarters of the way from 60 to 80
+    expect(feb.y).toBeCloseTo(y.get('60')! + (y.get('80')! - y.get('60')!) * 0.75, 0);
+  });
+});

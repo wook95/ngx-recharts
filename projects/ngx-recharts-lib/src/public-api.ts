@@ -13,6 +13,7 @@ export * from './lib/services/chart-layout.service';
 export * from './lib/services/scale.service';
 export * from './lib/services/graphical-item-registry.service';
 export * from './lib/services/axis-registry.service';
+export * from './lib/services/cartesian-axis.service';
 export * from './lib/services/axis-domain.service';
 export * from './lib/services/axis-scale.service';
 export * from './lib/services/chart-data.service';

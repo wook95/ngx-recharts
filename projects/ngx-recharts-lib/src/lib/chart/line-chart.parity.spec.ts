@@ -19,7 +19,7 @@ const CHART = `
         [hide]="a.hide ?? false" [reversed]="a.reversed ?? false" [domain]="a.domain"></svg:g>
     }
     @for (a of c().yAxes; track $index) {
-      <svg:g ngx-y-axis [yAxisId]="$any(a.id ?? 0)" [orientation]="a.orientation ?? 'left'" [domain]="a.domain"
+      <svg:g ngx-y-axis [yAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey ?? ''" [orientation]="a.orientation ?? 'left'" [domain]="a.domain"
         [hide]="a.hide ?? false" [reversed]="a.reversed ?? false" [width]="a.width ?? 60"></svg:g>
     }
     @for (l of c().lines; track $index) {
@@ -179,6 +179,35 @@ function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step:
     `${what} active dots`,
   );
 }
+
+@Component({
+  standalone: true,
+  imports: IMPORTS,
+  template: `
+    <ngx-line-chart [data]="data" [width]="600" [height]="400">
+      <svg:g ngx-y-axis [domain]="[0, 50]" [allowDataOverflow]="true"></svg:g>
+      <svg:g ngx-line dataKey="b"></svg:g>
+    </ngx-line-chart>`,
+})
+class OverflowHost {
+  data = LINE_CHART_CASES['basic'].data;
+}
+
+describe('LineChart clipping', () => {
+  it('clips the line exactly at the plot area', async () => {
+    const fixture = TestBed.createComponent(OverflowHost) as unknown as ComponentFixture<Host>;
+    await settle(fixture);
+    const svg = svgOf(fixture);
+    const line = query(svg, 'g[ngx-line]')[0];
+    const clip = query(svg, 'clipPath rect')[0];
+    const plot = query(svg, 'g > rect')[0];
+
+    expect(line.getAttribute('clip-path')).toBe(`url(#${clip.parentElement!.id})`);
+    // A clip path uses the coordinates of the element it is applied to.
+    expectClose(absolute(line, attr(clip, 'x'), attr(clip, 'y')), absolute(plot, 0, 0), 'clip start');
+    expectClose([attr(clip, 'width'), attr(clip, 'height')], [attr(plot, 'width'), attr(plot, 'height')], 'clip size');
+  });
+});
 
 describe('LineChart parity with recharts 3.3.0', () => {
   let now = 0;

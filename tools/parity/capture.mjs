@@ -43,7 +43,7 @@ const { outputFiles } = await esbuild.build({
         flushSync(() => root.render(
           <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
             {c.xAxes.map((a, i) => <XAxis key={i} xAxisId={a.id ?? 0} dataKey={a.dataKey} type={a.type ?? 'category'} hide={a.hide} reversed={a.reversed} domain={a.domain} />)}
-            {c.yAxes.map((a, i) => <YAxis key={i} yAxisId={a.id ?? 0} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} width={a.width} />)}
+            {c.yAxes.map((a, i) => <YAxis key={i} yAxisId={a.id ?? 0} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} width={a.width} />)}
             <Tooltip isAnimationActive={false} />
             {c.lines.map((l, i) => <Line key={i} dataKey={l.dataKey} yAxisId={l.yAxisId ?? 0} connectNulls={l.connectNulls} hide={l.hide} stroke={colors[i]} isAnimationActive={false} />)}
             <Probe />

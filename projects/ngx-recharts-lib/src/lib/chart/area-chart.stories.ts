@@ -59,7 +59,7 @@ export const Default: Story = {
       <ngx-area-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'area'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="uv" type="monotone" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
       </ngx-area-chart>
     `,
@@ -78,7 +78,7 @@ export const StackedAreas: Story = {
       <ngx-area-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'area'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="uv" type="monotone" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="pv" type="monotone" stroke="#82ca9d" fill="#82ca9d" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="amt" type="monotone" stroke="#ffc658" fill="#ffc658" [fillOpacity]="0.6"></svg:g>
@@ -113,7 +113,7 @@ export const WithGradient: Story = {
         </svg:defs>
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'area'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="uv" type="monotone" stroke="#8884d8" fill="url(#colorUv)" [fillOpacity]="1"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="pv" type="monotone" stroke="#82ca9d" fill="url(#colorPv)" [fillOpacity]="1"></svg:g>
       </ngx-area-chart>
@@ -164,7 +164,7 @@ export const Interactive: Story = {
       >
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'area'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="uv" type="monotone" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
       </ngx-area-chart>
     `,

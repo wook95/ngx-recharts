@@ -59,7 +59,7 @@ export const Default: Story = {
       <ngx-line-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-cartesian-grid [horizontal]="true" [vertical]="false"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'line'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#8884d8"></svg:g>
       </ngx-line-chart>
     `,
@@ -78,7 +78,7 @@ export const MultipleLines: Story = {
       <ngx-line-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-cartesian-grid [horizontal]="true" [vertical]="false"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'line'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv"></svg:g>
+        <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#8884d8"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="pv" stroke="#82ca9d"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="amt" stroke="#ffc658"></svg:g>
@@ -103,7 +103,7 @@ export const WithCustomMargin: Story = {
         [margin]="{ top: 20, right: 30, bottom: 20, left: 30 }">
         <svg:g ngx-cartesian-grid strokeDasharray="3 3"></svg:g>
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'line'" [label]="'Categories'"></svg:g>
-        <svg:g ngx-y-axis [data]="data" dataKey="uv" [label]="'Values'"></svg:g>
+        <svg:g ngx-y-axis [data]="data" [label]="'Values'"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#8884d8" [strokeWidth]="2"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="pv" stroke="#82ca9d" [strokeWidth]="2"></svg:g>
       </ngx-line-chart>

@@ -8,13 +8,15 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { TooltipComponent } from '../component/tooltip.component';
 import { DEFAULT_TOOLTIP_CONFIG, TooltipConfig } from '../core/tooltip-types';
 import { ChartMouseEvent } from '../core/event-types';
-import { ChartData, ChartMargin, getNumericDataValue } from '../core/types';
+import { ChartData, ChartMargin, getNullableNumericValue } from '../core/types';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
-import { TooltipService } from '../services/tooltip.service';
+import { TooltipService, TooltipState } from '../services/tooltip.service';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { SurfaceComponent } from './surface.component';
 import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
@@ -55,9 +57,9 @@ import { TOOLTIP_HIT_TEST_STRATEGY, TooltipHitTestStrategy } from '../services/t
         @if (shouldShowCursor()) {
           <svg:line
             [attr.x1]="cursorX()"
-            [attr.y1]="margin().top"
+            [attr.y1]="plotOffset().top"
             [attr.x2]="cursorX()"
-            [attr.y2]="height() - margin().bottom"
+            [attr.y2]="plotOffset().top + plotHeight()"
             [attr.stroke]="cursorStroke()"
             [attr.stroke-width]="cursorStrokeWidth()"
             [attr.stroke-dasharray]="cursorStrokeDasharray()"
@@ -135,6 +137,7 @@ export class ChartContainerComponent {
   private responsiveService = inject(ResponsiveContainerService, {
     optional: true,
   });
+  private axes = inject(CartesianAxisService, { optional: true });
   private lastMouseMoveTime = 0;
   private currentDataIndex = -1;
 
@@ -263,7 +266,35 @@ export class ChartContainerComponent {
     return this.scaleService.createBandScale(categories, [0, this.plotWidth()]);
   });
 
+  /** Hovered row and pointer height. The tooltip content is derived from it. */
+  private readonly hover = signal<{ index: number; y: number } | null>(null);
+
+  private readonly cartesianTooltip = computed<TooltipState | null>(() => {
+    const hover = this.hover();
+    const row = hover && this.data()[hover.index];
+    if (!hover || !row) return null;
+
+    const xAxis = this.axes?.axis('x', this.registryService?.visibleItems()[0]?.xAxisId);
+    const x = xAxis?.position(row, hover.index);
+    if (x == null) return null;
+
+    const payload = this.generateTooltipPayload(row, hover.index);
+    const offset = this.plotOffset();
+    const labelKey = xAxis?.settings.dataKey;
+    return {
+      index: hover.index,
+      coordinate: { x: x + offset.left, y: this.snapY(hover.y, payload) + offset.top },
+      payload,
+      // Without a data key on the x axis recharts labels rows by their index
+      label: String((labelKey ? row[labelKey] : hover.index) ?? ''),
+    };
+  });
+
   constructor() {
+    if (!this.hitTestStrategy) {
+      this._tooltipService?.connect(this.cartesianTooltip);
+    }
+
     // Push category key to registry for child components
     effect(() => {
       this.registryService?.setCategoryKey(this.categoryKey());
@@ -276,14 +307,12 @@ export class ChartContainerComponent {
     });
   }
 
-  // Chart transform using responsive service offset
+  /** Top left corner of the plot area */
+  plotOffset = computed(() => this.responsiveService?.totalOffset() ?? this.margin());
+
   chartTransform = computed(() => {
-    if (this.responsiveService) {
-      const offset = this.responsiveService.totalOffset();
-      return `translate(${offset.left}, ${offset.top})`;
-    }
-    const m = this.margin();
-    return `translate(${m.left}, ${m.top})`;
+    const offset = this.plotOffset();
+    return `translate(${offset.left}, ${offset.top})`;
   });
 
   onMouseMove(event: MouseEvent) {
@@ -321,6 +350,7 @@ export class ChartContainerComponent {
 
     if (x < 0 || x > plotWidth || y < 0 || y > plotHeight) {
       this.currentDataIndex = -1; // Reset index when leaving plot area
+      this.hover.set(null);
       if (this._tooltipService) {
         this._tooltipService.hideTooltip();
       }
@@ -352,7 +382,7 @@ export class ChartContainerComponent {
         const item = data[result.dataIndex];
         if (item && this.currentDataIndex !== result.dataIndex) {
           this.currentDataIndex = result.dataIndex;
-          const payload = this.generateTooltipPayload(item);
+          const payload = this.generateTooltipPayload(item, result.dataIndex);
           if (this._tooltipService) {
             this._tooltipService.showTooltip(
               result.coordinate,
@@ -369,26 +399,30 @@ export class ChartContainerComponent {
       return;
     }
 
-    // Fallback: built-in Cartesian tooltip logic
-    const chartType = this.chartType();
-
-    if (chartType === 'bar') {
-      this.handleBarTooltip(x, y, data, plotWidth, plotHeight, offsetLeft, offsetTop, event, rect);
-    } else if (chartType === 'composed') {
-      const hasBars = (this.registryService?.getItemsByType('bar').length ?? 0) > 0;
-      if (hasBars) {
-        this.handleBarTooltip(x, y, data, plotWidth, plotHeight, offsetLeft, offsetTop, event, rect);
-      } else {
-        this.handleLineAreaTooltip(x, y, data, plotWidth, plotHeight, offsetLeft, offsetTop, event, rect);
-      }
-    } else {
-      this.handleLineAreaTooltip(x, y, data, plotWidth, plotHeight, offsetLeft, offsetTop, event, rect);
-    }
+    const index = this.nearestRow(x, data);
+    this.hover.set(index === -1 ? null : { index, y });
   }
-  
-  private generateTooltipPayload(item: ChartData): Array<{
+
+  /** Row whose position on the x axis is closest to the pointer */
+  private nearestRow(x: number, data: ChartData[]): number {
+    const xAxis = this.axes?.axis('x', this.registryService?.visibleItems()[0]?.xAxisId);
+    let nearest = -1;
+    let smallest = Infinity;
+    data.forEach((row, index) => {
+      const position = xAxis?.position(row, index);
+      if (position == null) return;
+      const distance = Math.abs(position - x);
+      if (distance < smallest) {
+        smallest = distance;
+        nearest = index;
+      }
+    });
+    return nearest;
+  }
+
+  private generateTooltipPayload(item: ChartData, index: number): Array<{
     dataKey: string;
-    value: number;
+    value: number | null;
     name: string;
     color: string;
     payload: ChartData;
@@ -396,13 +430,16 @@ export class ChartContainerComponent {
     const registeredItems = this.registryService?.visibleItems() ?? [];
     
     if (registeredItems.length > 0) {
-      return registeredItems.map(graphicalItem => ({
-        dataKey: graphicalItem.dataKey,
-        value: getNumericDataValue(item, graphicalItem.dataKey),
-        name: graphicalItem.name || graphicalItem.dataKey,
-        color: graphicalItem.stroke || graphicalItem.fill || '#8884d8',
-        payload: item,
-      }));
+      return registeredItems.map(graphicalItem => {
+        const row = graphicalItem.data ? graphicalItem.data[index] : item;
+        return {
+          dataKey: graphicalItem.dataKey,
+          value: row ? getNullableNumericValue(row, graphicalItem.dataKey) : null,
+          name: graphicalItem.name || graphicalItem.dataKey,
+          color: graphicalItem.stroke || graphicalItem.fill || '#8884d8',
+          payload: row ?? item,
+        };
+      });
     }
     
     // Auto-detect: extract all numeric keys from the data item
@@ -436,6 +473,7 @@ export class ChartContainerComponent {
 
   onMouseLeave(event: MouseEvent) {
     this.currentDataIndex = -1; // Reset data index
+    this.hover.set(null);
     if (this._tooltipService) {
       this._tooltipService.hideTooltip();
     }
@@ -470,97 +508,19 @@ export class ChartContainerComponent {
     });
   }
 
-  private handleLineAreaTooltip(
-    x: number,
-    y: number,
-    data: ChartData[],
-    plotWidth: number,
-    plotHeight: number,
-    offsetLeft: number,
-    offsetTop: number,
-    event: MouseEvent,
-    rect: DOMRect
-  ) {
-    const dataIndex = Math.round((x / plotWidth) * (data.length - 1));
-    const clampedIndex = Math.max(0, Math.min(dataIndex, data.length - 1));
+  /** With snapToDataPoint the tooltip sticks to the value closest to the pointer */
+  private snapY(y: number, payload: { dataKey: string; value: number | null }[]): number {
+    if (!this.tooltipConfig().snapToDataPoint) return y;
 
-    const exactX = (clampedIndex / Math.max(data.length - 1, 1)) * plotWidth;
-    const item = data[clampedIndex];
-    const payload = this.generateTooltipPayload(item);
-
-    const tooltipY = this.calculateSnapY(y, payload, data, plotHeight, offsetTop, event.clientY - rect.top);
-    const tooltipCoord = { x: exactX + offsetLeft, y: tooltipY };
-
-    if (this.currentDataIndex !== clampedIndex) {
-      this.currentDataIndex = clampedIndex;
-      if (this._tooltipService) {
-        this._tooltipService.showTooltip(tooltipCoord, payload, String(item[this.categoryKey()] || ''));
-      }
-    } else {
-      if (this._tooltipService) {
-        this._tooltipService.updatePosition({ x: exactX + offsetLeft, y: tooltipY });
-      }
-    }
+    const items = this.registryService?.visibleItems() ?? [];
+    const positions = payload.flatMap(({ dataKey, value }) => {
+      if (value === null) return [];
+      const item = items.find(i => i.dataKey === dataKey);
+      const position = this.axes?.axis('y', item?.yAxisId)?.scale(value);
+      return position == null ? [] : [position as number];
+    });
+    return positions.length
+      ? positions.reduce((a, b) => (Math.abs(a - y) <= Math.abs(b - y) ? a : b))
+      : y;
   }
-
-  private calculateSnapY(
-    y: number,
-    payload: Array<{ dataKey: string; value: number; name: string; color: string; payload: ChartData }>,
-    data: ChartData[],
-    plotHeight: number,
-    offsetTop: number,
-    rawY: number
-  ): number {
-    if (!this.tooltipConfig().snapToDataPoint || payload.length === 0) {
-      return rawY;
-    }
-
-    const allDataKeys = payload.map(p => p.dataKey);
-    const maxValue = Math.max(
-      ...data.flatMap(d => allDataKeys.map(key => getNumericDataValue(d, key)))
-    );
-
-    const yPositions = payload.map(p => ({
-      y: plotHeight - (p.value / maxValue) * plotHeight,
-      distance: Math.abs(y - (plotHeight - (p.value / maxValue) * plotHeight))
-    }));
-
-    const closest = yPositions.reduce((a, b) => a.distance < b.distance ? a : b);
-    return closest.y + offsetTop;
-  }
-
-  private handleBarTooltip(
-    x: number,
-    y: number,
-    data: ChartData[],
-    plotWidth: number,
-    plotHeight: number,
-    offsetLeft: number,
-    offsetTop: number,
-    event: MouseEvent,
-    rect: DOMRect
-  ) {
-    const barWidth = plotWidth / data.length;
-    const dataIndex = Math.floor(x / barWidth);
-    const clampedIndex = Math.max(0, Math.min(dataIndex, data.length - 1));
-
-    const item = data[clampedIndex];
-    const payload = this.generateTooltipPayload(item);
-
-    const barCenterX = (dataIndex + 0.5) * barWidth;
-    const tooltipY = this.calculateSnapY(y, payload, data, plotHeight, offsetTop, event.clientY - rect.top);
-    const tooltipCoord = { x: barCenterX + offsetLeft, y: tooltipY };
-
-    if (this.currentDataIndex !== clampedIndex) {
-      this.currentDataIndex = clampedIndex;
-      if (this._tooltipService) {
-        this._tooltipService.showTooltip(tooltipCoord, payload, String(item[this.categoryKey()] || ''));
-      }
-    } else {
-      if (this._tooltipService) {
-        this._tooltipService.updatePosition({ x: barCenterX + offsetLeft, y: tooltipY });
-      }
-    }
-  }
-
 }

@@ -166,11 +166,12 @@ export class TooltipComponent {
       payload = payload.filter((item: TooltipPayload) => item.value != null);
     }
 
-    if (this.itemSorter()) {
-      payload = [...payload].sort(this.itemSorter()!);
-    }
-
-    return payload;
+    // recharts sorts by name unless told otherwise
+    const byName: ItemSorter = (a, b) => {
+      const [first, second] = [String(a.name ?? a.dataKey), String(b.name ?? b.dataKey)];
+      return first < second ? -1 : first > second ? 1 : 0;
+    };
+    return [...payload].sort(this.itemSorter() ?? byName);
   });
 
   displayLabel = computed(() => {
