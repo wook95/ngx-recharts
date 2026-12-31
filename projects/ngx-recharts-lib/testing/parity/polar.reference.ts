@@ -14847,7 +14847,21 @@ export const POLAR_REFERENCE = {
       "opacity": 1
      }
     ],
-    "tooltip": null
+    "tooltip": {
+     "box": [
+      0,
+      0,
+      70.046875,
+      48
+     ],
+     "label": "",
+     "items": [
+      [
+       "pv : 98",
+       "rgb(130, 202, 157)"
+      ]
+     ]
+    }
    },
    {
     "parts": [
@@ -14972,7 +14986,21 @@ export const POLAR_REFERENCE = {
       "opacity": 1
      }
     ],
-    "tooltip": null
+    "tooltip": {
+     "box": [
+      0,
+      0,
+      84.28125,
+      48
+     ],
+     "label": "",
+     "items": [
+      [
+       "share : 8",
+       "rgb(136, 132, 216)"
+      ]
+     ]
+    }
    },
    {
     "parts": [
@@ -21223,6 +21251,354 @@ export const POLAR_REFERENCE = {
      26.703125
     ],
     "fill": "rgb(204, 204, 204)"
+   }
+  ],
+  "hover": []
+ },
+ "radarNumberAngles": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "polarGridRing",
+    "length": 0,
+    "box": [
+     200,
+     150,
+     0,
+     0
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridRing",
+    "length": 153.3092803955078,
+    "box": [
+     190.0814208984375,
+     121,
+     35.03330993652344,
+     56.25108337402344
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridRing",
+    "length": 306.61859130859375,
+    "box": [
+     180.16282653808594,
+     92,
+     70.066650390625,
+     112.50216674804688
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridRing",
+    "length": 459.92791748046875,
+    "box": [
+     170.24424743652344,
+     63,
+     105.09996032714844,
+     168.75326538085938
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridRing",
+    "length": 613.2371826171875,
+    "box": [
+     160.32566833496094,
+     34,
+     140.13328552246094,
+     225.00433349609375
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     200,
+     34,
+     0,
+     116
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     200,
+     40.99565505981445,
+     39.67433166503906,
+     109.00434875488281
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     200,
+     92,
+     100.45895385742188,
+     58
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     200,
+     150,
+     100.45895385742188,
+     58
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     160.32566833496094,
+     150,
+     39.67433166503906,
+     109.00433349609375
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     200,
+     34,
+     0,
+     116
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "angleLine",
+    "length": 613.2371826171875,
+    "box": [
+     160.32566833496094,
+     34,
+     140.13328552246094,
+     225.00433349609375
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     200,
+     26,
+     0,
+     8
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     239.67433166503906,
+     33.47811508178711,
+     2.7361602783203125,
+     7.517539978027344
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     300.4589538574219,
+     88,
+     6.928192138671875,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     300.4589538574219,
+     208,
+     6.928192138671875,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     157.58950805664062,
+     259.00433349609375,
+     2.7361602783203125,
+     7.517547607421875
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     200,
+     26,
+     0,
+     8
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radar",
+    "length": 567.3528442382812,
+    "box": [
+     164.2930908203125,
+     34,
+     116.07406616210938,
+     214.10391235351562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "rgb(136, 132, 216)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   }
+  ],
+  "labels": [
+   {
+    "text": "0",
+    "box": [
+     195.546875,
+     12,
+     8.90625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "10",
+    "box": [
+     242.41049194335938,
+     19.47811508178711,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "30",
+    "box": [
+     307.38714599609375,
+     79.68000030517578,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "60",
+    "box": [
+     307.38714599609375,
+     203.67999267578125,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "100",
+    "box": [
+     130.88638305664062,
+     263.8818664550781,
+     26.703125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "180",
+    "box": [
+     186.6484375,
+     12,
+     26.703125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
    }
   ],
   "hover": []
@@ -31632,49 +32008,6 @@ export const POLAR_REFERENCE = {
     }
    }
   ]
- },
- "piePaddingZero": {
-  "plot": {
-   "x": 5,
-   "y": 5,
-   "width": 390,
-   "height": 290
-  },
-  "xAxes": [],
-  "yAxes": [],
-  "parts": [
-   {
-    "kind": "pieSector",
-    "length": 497.732177734375,
-    "box": [
-     123.51588439941406,
-     33.999996185302734,
-     192.48411560058594,
-     116
-    ],
-    "fill": "rgb(128, 128, 128)",
-    "stroke": "rgb(255, 255, 255)",
-    "strokeWidth": "1px",
-    "strokeDasharray": "none",
-    "opacity": 1
-   },
-   {
-    "kind": "pieSector",
-    "length": 674.895263671875,
-    "box": [
-     83.99998474121094,
-     77.39287567138672,
-     232.00001525878906,
-     188.60708618164062
-    ],
-    "fill": "rgb(128, 128, 128)",
-    "stroke": "rgb(255, 255, 255)",
-    "strokeWidth": "1px",
-    "strokeDasharray": "none",
-    "opacity": 1
-   }
-  ],
-  "hover": []
  },
  "pie": {
   "plot": {

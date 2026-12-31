@@ -13,7 +13,8 @@ import { LabelListEntry } from '../context/label-list-context.service';
 import { OwnLabelsComponent } from '../component/own-label.component';
 import { PolarAxisService } from '../services/polar-axis.service';
 import { getBarSlot } from '../util/bar-slots';
-import { mathSign } from '../util/polar-utils';
+import { TooltipService } from '../services/tooltip.service';
+import { mathSign, polarToCartesian } from '../util/polar-utils';
 import { ChartMouseEvent } from '../core/event-types';
 import { SectorComponent } from '../shape/sector.component';
 import { ChartDataService } from '../services/chart-data.service';
@@ -75,6 +76,7 @@ export interface RadialBarEntry {
   `,
 })
 export class RadialBarComponent implements OnDestroy, LabelListHost {
+  private readonly tooltipService = inject(TooltipService, { optional: true });
   private readonly axes = inject(PolarAxisService, { optional: true });
   private readonly polarService = inject(PolarCoordinateService, { optional: true });
   private readonly registryService = inject(GraphicalItemRegistryService, { optional: true });
@@ -105,6 +107,7 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
 
   ngOnDestroy(): void {
     this.registryService?.unregister(this.itemId);
+    if (this.tooltipService?.hoveredPoint()?.itemId === this.itemId) this.tooltipService.hoveredPoint.set(null);
   }
 
   cells = contentChildren(CellComponent);
@@ -158,7 +161,22 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
     });
   }
 
+  /** Tells the chart about the bar under the pointer, for tooltips with shared=false */
+  private hover(index: number): void {
+    const bar = () => this.bars()[index];
+    this.tooltipService?.hoveredPoint.set({
+      itemId: this.itemId,
+      index,
+      center: () => {
+        const it = bar();
+        return !it || this.hide() ? null : polarToCartesian(this.centerX(), this.centerY(), (it.innerRadius + it.outerRadius) / 2, (it.startAngle + it.endAngle) / 2);
+      },
+      payload: () => (bar() ? [{ name: this.name() || this.dataKey(), value: bar().value, dataKey: this.dataKey(), color: this.fill(), payload: bar().payload }] : []),
+    });
+  }
+
   handleRadialBarMouseEnter(event: MouseEvent, barData: RadialBarEntry, index: number) {
+    this.hover(index);
     this.radialBarMouseEnter.emit({
       nativeEvent: event,
       dataKey: this.dataKey(),
@@ -219,6 +237,7 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
   }
 
   handleRadialBarMouseLeave(event: MouseEvent, barData: RadialBarEntry, index: number) {
+    this.tooltipService?.hoveredPoint.set(null);
     this.radialBarMouseLeave.emit({
       nativeEvent: event,
       dataKey: this.dataKey(),

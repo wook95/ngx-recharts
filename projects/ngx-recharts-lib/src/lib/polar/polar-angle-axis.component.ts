@@ -19,7 +19,7 @@ export interface PolarTickLook {
   imports: [TextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (!(radius() <= 0)) {
+    @if (!(radius() <= 0) && items().length) {
       <svg:g class="recharts-polar-angle-axis angleAxis">
         @if (axisLine()) {
           @if (axisLineType() === 'circle') {

@@ -111,6 +111,18 @@ export class PolarAxisService {
     return nearest;
   }
 
+  /** Place of the tooltip: at the pointer, but on the angle of the category, or on the distance of a radial bar */
+  tooltipPlace(index: number, x: number, y: number): { x: number; y: number } | null {
+    const row = this.chartData.data()[index];
+    const place = row && this.axis(this.categoryAxis())?.position(row, index);
+    if (place === undefined) return null;
+    const [cx, cy] = [this.view.cx(), this.view.cy()];
+    const [dx, dy] = [x - cx, cy - y];
+    return this.categoryAxis() === 'radius'
+      ? polarToCartesian(cx, cy, place, (Math.atan2(dy, dx) * 180) / Math.PI)
+      : polarToCartesian(cx, cy, Math.hypot(dx, dy), place);
+  }
+
   nameOf(row: ChartData, index: number): string {
     const dataKey = this.axis(this.categoryAxis())?.settings.dataKey;
     return String(dataKey ? row[dataKey] ?? '' : index);
@@ -146,10 +158,13 @@ export class PolarAxisService {
     const rows = this.chartData.data();
     if (!rows.length) return undefined;
     const { dataKey } = settings;
-    const names = rows.map((row, index) => (dataKey ? String(row[dataKey] ?? '') : index));
+    const all = rows.map((row, index) => (dataKey ? String(row[dataKey] ?? '') : index));
+    // Equal names share a place around the center, along a radius every row has its own
+    const isShared = settings.axis === 'angle';
+    const names = isShared ? Array.from(new Set(all)) : all;
     // One band per row, so repeated names keep their own place. Any other name is a point scale in recharts too.
     const hasBands = settings.scale === 'auto' || settings.scale === 'band';
-    const step = (range[1] - range[0]) / (hasBands ? rows.length : Math.max(rows.length - 1, 1));
+    const step = (range[1] - range[0]) / (hasBands ? names.length : Math.max(names.length - 1, 1));
     // recharts starts one band early where the angles grow
     const first = !hasBands ? 0 : settings.axis === 'radius' ? 0.5 : step > 0 ? -1 : 0;
     const at = (index: number) => range[0] + step * (index + first);
@@ -163,10 +178,11 @@ export class PolarAxisService {
       scale,
       domain: [0, rows.length - 1],
       bandwidth: hasBands ? Math.abs(step) : 0,
-      ticks: settings.ticks
+      // recharts shows no angles by name behind radial bars
+      ticks: isShared && this.categoryAxis() === 'radius' ? [] : settings.ticks
         ? settings.ticks.flatMap(value => { const coordinate = scale(value); return coordinate === undefined ? [] : [{ value, coordinate }]; })
         : names.map((value, index) => ({ value, coordinate: at(index) })),
-      position: (_, index) => at(index),
+      position: (_, index) => (isShared ? scale(all[index]) : at(index)),
     };
   }
 
@@ -175,16 +191,19 @@ export class PolarAxisService {
     const dataDomain = values.length ? [Math.min(...values), Math.max(...values)] as NumberDomain : undefined;
     const ownTicks = settings.ticks?.map(Number).filter(tick => !isNaN(tick)) ?? [];
     const definition = settings.domain ?? (ownTicks.length ? [Math.min(...ownTicks), Math.max(...ownTicks)] as NumberDomain : DEFAULT_NUMBER_DOMAIN);
-    const domain = resolveNumberDomain(definition, dataDomain, settings.allowDataOverflow);
+    const domain = resolveNumberDomain(definition, dataDomain, settings.allowDataOverflow && settings.axis === 'radius');
     if (!domain) return undefined;
 
     const hasAuto = Array.isArray(definition) && definition.includes('auto');
     // Without a number of ticks recharts takes the domain as it is
     const nice = settings.scale !== 'auto' || !settings.tickCount ? []
       : (hasAuto ? getNiceTickValues : getTickValuesFixedDomain)(domain, settings.tickCount, false);
-    const extent: NumberDomain = nice.length ? [Math.min(domain[0], nice[0]), Math.max(domain[1], nice[nice.length - 1])] : domain;
+    // Nice ticks only make the radius longer, around the center they can lie beyond the end
+    const extent: NumberDomain = nice.length && settings.axis === 'radius' ? [Math.min(domain[0], nice[0]), Math.max(domain[1], nice[nice.length - 1])] : domain;
     const scale = this.scales.createNumberScale(settings.scale, extent, range);
-    const shown: any[] = settings.ticks ?? (nice.length ? nice : scale.ticks?.(settings.tickCount) ?? scale.domain());
+    // An axis of numbers in the place of the categories has its ticks on the rows
+    const own = settings.axis === this.categoryAxis() && settings.dataKey ? Array.from(new Set(values)) : undefined;
+    const shown: any[] = settings.ticks ?? own ?? (nice.length ? nice : scale.ticks?.(settings.tickCount) ?? scale.domain());
     return {
       settings,
       range,

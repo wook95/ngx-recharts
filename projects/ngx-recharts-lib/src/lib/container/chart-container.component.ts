@@ -177,6 +177,8 @@ export class ChartContainerComponent {
   width = input<number>(400);
   height = input<number>(400);
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
+  /** shared=false only works for radial bars among the polar charts */
+  private readonly isSharedTooltip = computed(() => this.chartType() !== 'radialBar' || this.tooltipConfig().shared !== false);
   /** Charts whose tooltip belongs to the shape under the pointer instead of a row */
   private readonly hasShapeTooltip = computed(() => ['pie', 'funnel', 'treemap', 'sankey', 'sunburst'].includes(this.chartType()));
   chartType = input<'line' | 'bar' | 'area' | 'composed' | 'pie' | 'radar' | 'radialBar' | string>('line');
@@ -244,7 +246,7 @@ export class ChartContainerComponent {
     const [width, height] = [this.plotWidth(), this.plotHeight()];
     if (this.hasShapeTooltip()) return null;
     if (this.polarAxes) {
-      const path = this.polarAxes.cursorPath(this.hover()?.index ?? -1);
+      const path = this.isSharedTooltip() ? this.polarAxes.cursorPath(this.polarIndex()) : null;
       return path ? { path, isSector: this.polarAxes.categoryAxis() === 'radius' } : null;
     }
     if (this.chartType() === 'scatter') return { path: `M${x},0v${height}M0,${y}h${width}` };
@@ -348,17 +350,21 @@ export class ChartContainerComponent {
     };
   });
 
+  /** Hovered row of a polar chart, the last one when the data got shorter */
+  private readonly polarIndex = computed(() => Math.min(this.hover()?.index ?? -1, this.rows().length - 1));
+
   /** Radars and radial bars show the row whose category is closest to the pointer */
   private readonly polarTooltip = computed<TooltipState | null>(() => {
     const hover = this.hover();
-    const row = hover && this.rows()[hover.index];
-    if (!hover || !row || !this.polarAxes) return null;
-    const { x, y } = hover.point ?? { x: 0, y: 0 };
+    const index = this.polarIndex();
+    const row = this.rows()[index];
+    const place = hover?.point && this.polarAxes?.tooltipPlace(index, hover.point.x, hover.point.y);
+    if (!row || !place) return null;
     return {
-      indexIn: () => hover.index,
-      coordinate: { x: x + this.plotOffset().left, y: y + this.plotOffset().top },
-      payload: this.generateTooltipPayload(row, () => hover.index, hover.index),
-      label: this.polarAxes.nameOf(row, hover.index),
+      indexIn: () => index,
+      coordinate: { x: place.x + this.plotOffset().left, y: place.y + this.plotOffset().top },
+      payload: this.generateTooltipPayload(row, () => index, index),
+      label: this.polarAxes!.nameOf(row, index),
     };
   });
 
@@ -378,7 +384,7 @@ export class ChartContainerComponent {
   });
 
   private readonly cartesianTooltip = computed<TooltipState | null>(() => {
-    if (this.polarAxes) return this.polarTooltip();
+    if (this.polarAxes) return this.isSharedTooltip() ? this.polarTooltip() : this.shapeTooltip();
     if (this.hasShapeTooltip()) return this.shapeTooltip();
     if (this.chartType() === 'scatter') return this.pointTooltip();
     if (this.chartType() === 'bar' && this.tooltipConfig().shared === false) return this.barTooltip();

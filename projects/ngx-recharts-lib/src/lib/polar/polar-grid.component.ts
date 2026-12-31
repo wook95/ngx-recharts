@@ -9,7 +9,7 @@ import { polarToCartesian } from '../util/polar-utils';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (outer() > 0) {
+    @if (outer() > 0 && hasAxes()) {
       <svg:g class="recharts-polar-grid">
         <svg:g class="recharts-polar-grid-concentric">
           @for (ring of rings(); track $index) {
@@ -59,6 +59,10 @@ export class PolarGridComponent {
   protected readonly centerX = computed(() => this.view?.cx() ?? this.cx());
   protected readonly centerY = computed(() => this.view?.cy() ?? this.cy());
   protected readonly outer = computed(() => this.view?.outerRadius() ?? this.outerRadius());
+
+  /** Without data there is nothing to place the lines on, unless they are given */
+  protected readonly hasAxes = computed(() =>
+    !!(this.polarAngles() ?? this.axes?.axis('angle', this.angleAxisId())) && !!(this.polarRadius() ?? this.axes?.axis('radius', this.radiusAxisId())));
 
   private readonly angles = computed(() =>
     this.polarAngles() ?? this.axes?.axis('angle', this.angleAxisId())?.ticks.map(({ coordinate }) => coordinate) ?? []);

@@ -135,7 +135,7 @@ export class RadarComponent implements OnDestroy, LabelListHost {
   /** Values on the corners, an object gives the inputs of a label */
   label = input<boolean | Record<string, any>>(false);
   fill = input<string>('#8884d8');
-  fillOpacity = input<number>(0.6);
+  fillOpacity = input<number>(1);
   stroke = input<string>('#8884d8');
   strokeWidth = input<number>(1);
   hide = input<boolean>(false);
