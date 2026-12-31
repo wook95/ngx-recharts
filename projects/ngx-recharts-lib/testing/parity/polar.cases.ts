@@ -8,10 +8,10 @@ export interface PolarPart {
 }
 
 export interface PolarParityCase {
-  chart: 'pie' | 'radar' | 'radial-bar' | 'funnel' | 'treemap';
+  chart: 'pie' | 'radar' | 'radial-bar' | 'funnel' | 'treemap' | 'sankey';
   width: number;
   height: number;
-  data?: Record<string, any>[];
+  data?: any;
   /** Inputs of the chart */
   inputs?: Record<string, any>;
   parts: PolarPart[];
@@ -173,7 +173,31 @@ const TREEMAP_CASES: Record<string, PolarParityCase> = {
   treemapTooltipFill: { ...treemap({ fill: 'green' }, TOOLTIP), hover: [[0.2, 0.5], [0.95, 0.95]] },
 };
 
+const flows = {
+  nodes: ['Visit', 'Direct-Favourite', 'Page-Click', 'Detail-Favourite', 'Lost'].map(name => ({ name })),
+  links: [[0, 1, 3728.3], [0, 2, 354170], [2, 3, 62429], [2, 4, 291741]].map(([source, target, value]) => ({ source, target, value })),
+};
+const crossing = {
+  nodes: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(name => ({ name, title: `${name}${name}` })),
+  links: [[0, 3, 10], [0, 4, 20], [1, 3, 5], [1, 5, 25], [2, 4, 15], [2, 5, 5], [3, 6, 12], [4, 6, 8], [4, 7, 22], [5, 7, 30], [0, 7, 6]].map(([source, target, value]) => ({ source, target, value })),
+};
+const sankey = (inputs: Record<string, any> = {}, ...parts: PolarPart[]): PolarParityCase => ({ chart: 'sankey', width: 500, height: 300, data: flows, inputs, parts, hover: [] });
+
+const SANKEY_CASES: Record<string, PolarParityCase> = {
+  sankey: sankey(),
+  sankeyCrossing: { ...sankey(), data: crossing },
+  sankeyUnsorted: { ...sankey({ sort: false }), data: crossing },
+  sankeyFewRounds: { ...sankey({ iterations: 2 }), data: crossing },
+  sankeySizes: { ...sankey({ nodeWidth: 24, nodePadding: 30, linkCurvature: 0.2 }), data: crossing },
+  sankeyMargin: { ...sankey({ margin: { top: 20, right: 60, bottom: 40, left: 10 } }), data: crossing },
+  sankeyLook: sankey({ link: { stroke: '#77c878' }, node: { fill: 'gold', stroke: 'red', strokeWidth: 2 } }),
+  sankeyOneLink: { ...sankey(), data: { nodes: [{ name: 'A' }, { name: 'B' }], links: [{ source: 0, target: 1, value: 5 }] } },
+  sankeyTooltip: { ...sankey({}, TOOLTIP), hover: [[0.015, 0.5], [0.25, 0.4], [0.985, 0.5], [0.5, 0.985]] },
+  sankeyTooltipNameKey: { ...sankey({ nameKey: 'title' }, TOOLTIP), data: crossing, hover: [[0.015, 0.3], [0.17, 0.8]] },
+};
+
 export const POLAR_CASES: Record<string, PolarParityCase> = {
+  ...SANKEY_CASES,
   ...TREEMAP_CASES,
   ...FUNNEL_CASES,
   ...RADIAL_BAR_CASES,
