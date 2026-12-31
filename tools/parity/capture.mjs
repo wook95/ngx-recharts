@@ -149,7 +149,12 @@ const { outputFiles } = await esbuild.build({
           const box = text.getBoundingClientRect();
           return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };
         });
-        return { parts: parts(), ...(labels.length ? { labels } : {}), ...(legend.length ? { legend } : {}), tooltip: visible ? { label: wrapper!.querySelector('.recharts-tooltip-label')?.textContent ?? '', items: Array.from(wrapper!.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(i => [i.textContent, getComputedStyle(i).color]) } : null };
+        // The place of the tooltip is only compared where the charts have no axes
+        const tooltipBox = () => {
+          const [box, origin] = [wrapper!.getBoundingClientRect(), document.querySelector('.recharts-wrapper > .recharts-surface')!.getBoundingClientRect()];
+          return { box: [box.left - origin.left, box.top - origin.top, box.width, box.height] };
+        };
+        return { parts: parts(), ...(labels.length ? { labels } : {}), ...(legend.length ? { legend } : {}), tooltip: visible ? { ...((window as any).kind === 'polar' ? tooltipBox() : {}), label: wrapper!.querySelector('.recharts-tooltip-label')?.textContent ?? '', items: Array.from(wrapper!.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(i => [i.textContent, getComputedStyle(i).color]) } : null };
       };
       (window as any).hoverOf = (name: string) => (PARTS_CASES[name] ?? POLAR_CASES[name]).hover;
       (window as any).dragsOf = (name: string) => (PARTS_CASES[name]?.drags ?? []);
@@ -199,7 +204,7 @@ const { outputFiles } = await esbuild.build({
             {c.scatters.map((s: any, i: number) => <Scatter key={i} {...s} fill={colors[i]} isAnimationActive={false} />)}
             <Probe />
           </ScatterChart>);
-      (window as any).show = (kind: string, name: string) =>
+      (window as any).show = (kind: string, name: string) => ((window as any).kind = kind) &&
         kind === 'parts' ? showParts(PARTS_CASES[name])
         : kind === 'polar' ? showPolar(POLAR_CASES[name])
         : kind === 'axis' ? showAxes(AXIS_CASES[name])

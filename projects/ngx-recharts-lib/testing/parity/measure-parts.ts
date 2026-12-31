@@ -112,6 +112,11 @@ export async function expectHovers(fixture: ComponentFixture<unknown>, places: [
       label: wrapper.querySelector('.recharts-tooltip-label')?.textContent?.trim() ?? '',
       items: Array.from(wrapper.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(item => [item.textContent!.replace(/\s+/g, ' ').trim(), getComputedStyle(item).color]),
     } : null;
-    expect(shown).withContext(`${what} tooltip`).toEqual(hover[step].tooltip);
+    const { box: tooltipBox, ...tooltip } = hover[step].tooltip ?? {};
+    expect(shown).withContext(`${what} tooltip`).toEqual(hover[step].tooltip && tooltip);
+    if (tooltipBox && shown) {
+      const [tip, origin] = [wrapper!.getBoundingClientRect(), svgOf(fixture).getBoundingClientRect()];
+      expectClose([tip.left - origin.left, tip.top - origin.top, tip.width, tip.height], tooltipBox, `${what} tooltip box`);
+    }
   }
 }

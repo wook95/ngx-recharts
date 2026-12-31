@@ -1841,6 +1841,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      272.5,
+      160,
+      85.140625,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -2056,6 +2062,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      171.8927459716797,
+      240.98202514648438,
+      77.15625,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -2901,6 +2913,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      272.5,
+      160,
+      85.140625,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -4980,6 +4998,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      20,
+      152.3804931640625,
+      132.015625,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -5123,6 +5147,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      140,
+      151.4590301513672,
+      210.25,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -5266,6 +5296,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      361.015625,
+      125.04532623291016,
+      118.984375,
+      47.99999237060547
+     ],
      "label": "",
      "items": [
       [
@@ -5982,6 +6018,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      20,
+      62.093021392822266,
+      63.8125,
+      47.999996185302734
+     ],
      "label": "",
      "items": [
       [
@@ -6272,6 +6314,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      140,
+      229.36045837402344,
+      87.828125,
+      48.00001525878906
+     ],
      "label": "",
      "items": [
       [
@@ -9502,6 +9550,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      97,
+      120,
+      110.078125,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -9889,6 +9943,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      185.921875,
+      205.5,
+      118.078125,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -10276,6 +10336,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      213.5,
+      203.5,
+      105.625,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -10575,6 +10641,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      143.5,
+      95.5,
+      71.84375,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -10724,6 +10796,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      259.6875,
+      221,
+      63.8125,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -12754,6 +12832,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      205,
+      50,
+      99.421875,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -12827,6 +12911,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      205,
+      190,
+      97.609375,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -12900,6 +12990,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      205,
+      192,
+      103.859375,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -13112,6 +13208,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      205,
+      120,
+      105.609375,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -13259,6 +13361,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      205,
+      192,
+      99.421875,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -13332,6 +13440,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      205,
+      120,
+      97.609375,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -13340,6 +13454,1650 @@ export const POLAR_REFERENCE = {
       ]
      ]
     }
+   }
+  ]
+ },
+ "radialBarTickCount": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "angleLine",
+    "length": 907.7954711914062,
+    "box": [
+     98.57579040527344,
+     41.22075271606445,
+     217.42420959472656,
+     223.4415740966797
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     316,
+     150,
+     8,
+     0
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     240.28741455078125,
+     33.71873474121094,
+     2.7784423828125,
+     7.502017974853516
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     105.91399383544922,
+     69.22981262207031,
+     6.070060729980469,
+     5.210975646972656
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     91.58101654052734,
+     206.29502868652344,
+     6.994773864746094,
+     3.882415771484375
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     217.5656280517578,
+     264.6623229980469,
+     1.2114105224609375,
+     7.907745361328125
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     313.62548828125,
+     173.3506317138672,
+     7.836212158203125,
+     1.610382080078125
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     261.3598327636719,
+     44.76811218261719,
+     4.231689453125,
+     6.789154052734375
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 226.9810791015625,
+    "box": [
+     174.09996032714844,
+     124.10023498535156,
+     51.80003356933594,
+     51.79991149902344
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 503.438720703125,
+    "box": [
+     145.09996032714844,
+     95.0999984741211,
+     109.80003356933594,
+     109.80004119873047
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 486.27862548828125,
+    "box": [
+     116.53046417236328,
+     66.10018920898438,
+     167.36953735351562,
+     83.89981079101562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 374.83447265625,
+    "box": [
+     194.28170776367188,
+     37.10002136230469,
+     118.6182861328125,
+     112.89997863769531
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   }
+  ],
+  "labels": [
+   {
+    "text": "0",
+    "box": [
+     324,
+     141.67999267578125,
+     8.90625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "6",
+    "box": [
+     243.06585693359375,
+     19.718734741210938,
+     8.90625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "12",
+    "box": [
+     88.11711883544922,
+     60.909812927246094,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "18",
+    "box": [
+     73.78414154052734,
+     201.85743713378906,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "24",
+    "box": [
+     218.77703857421875,
+     269.9300537109375,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "30",
+    "box": [
+     321.4617004394531,
+     166.64100646972656,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "36",
+    "box": [
+     265.5915222167969,
+     30.768112182617188,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   }
+  ],
+  "hover": []
+ },
+ "radialBarOverflow": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "angleLine",
+    "length": 723.9899291992188,
+    "box": [
+     84.59516143798828,
+     34.14888381958008,
+     231.40484619140625,
+     230.51344299316406
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     316,
+     150,
+     8,
+     0
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     306.59912109375,
+     101.0998764038086,
+     7.351654052734375,
+     3.15484619140625
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     279.920166015625,
+     60.125694274902344,
+     5.51171875,
+     5.79833984375
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     240.28741455078125,
+     33.71873474121094,
+     2.7784423828125,
+     7.502017974853516
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     193.71949768066406,
+     26.15915298461914,
+     0.4051971435546875,
+     7.9897308349609375
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     145.39112854003906,
+     38.672237396240234,
+     3.5231475830078125,
+     7.182437896728516
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     105.91399383544922,
+     69.22981262207031,
+     6.070060729980469,
+     5.210975646972656
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     81.68672943115234,
+     112.87897491455078,
+     7.63311767578125,
+     2.3949050903320312
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     76.6362075805664,
+     161.7355194091797,
+     7.958953857421875,
+     0.809356689453125
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     91.58101654052734,
+     206.29502868652344,
+     6.994773864746094,
+     3.882415771484375
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     124.09886169433594,
+     241.72998046875,
+     4.8968505859375,
+     6.3262176513671875
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     168.91908264160156,
+     262.29693603515625,
+     2.005218505859375,
+     7.74462890625
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     217.5656280517578,
+     264.6623229980469,
+     1.2114105224609375,
+     7.907745361328125
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     261.3598327636719,
+     248.44273376464844,
+     4.231689453125,
+     6.789154052734375
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     295.20855712890625,
+     216.26712036132812,
+     6.56610107421875,
+     4.5701446533203125
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     313.62548828125,
+     173.3506317138672,
+     7.836212158203125,
+     1.610382080078125
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 226.9810791015625,
+    "box": [
+     174.09996032714844,
+     124.10023498535156,
+     51.80003356933594,
+     51.79991149902344
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 503.438720703125,
+    "box": [
+     145.09996032714844,
+     95.0999984741211,
+     109.80003356933594,
+     109.80004119873047
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 486.27862548828125,
+    "box": [
+     116.53046417236328,
+     66.10018920898438,
+     167.36953735351562,
+     83.89981079101562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 374.83447265625,
+    "box": [
+     194.28170776367188,
+     37.10002136230469,
+     118.6182861328125,
+     112.89997863769531
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   }
+  ],
+  "labels": [
+   {
+    "text": "0",
+    "box": [
+     324,
+     141.67999267578125,
+     8.90625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "2",
+    "box": [
+     313.9507751464844,
+     92.77987670898438,
+     8.90625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "4",
+    "box": [
+     285.431884765625,
+     46.125694274902344,
+     8.90625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "6",
+    "box": [
+     243.06585693359375,
+     19.718734741210938,
+     8.90625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "8",
+    "box": [
+     184.81324768066406,
+     12.15915298461914,
+     8.90625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "10",
+    "box": [
+     127.59425354003906,
+     24.672237396240234,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "12",
+    "box": [
+     88.11711883544922,
+     60.909812927246094,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "14",
+    "box": [
+     63.889854431152344,
+     104.55897521972656,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "16",
+    "box": [
+     58.839332580566406,
+     154.22486877441406,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "18",
+    "box": [
+     73.78414154052734,
+     201.85743713378906,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "20",
+    "box": [
+     106.30198669433594,
+     245.41619873046875,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "22",
+    "box": [
+     151.12220764160156,
+     267.40155029296875,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "24",
+    "box": [
+     218.77703857421875,
+     269.9300537109375,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "26",
+    "box": [
+     265.5915222167969,
+     252.59188842773438,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "28",
+    "box": [
+     301.774658203125,
+     212.5172576904297,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "30",
+    "box": [
+     321.4617004394531,
+     166.64100646972656,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   }
+  ],
+  "hover": []
+ },
+ "radialBarAngleKey": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "angleLine",
+    "length": 716.7937622070312,
+    "box": [
+     84.23833465576172,
+     38.79452896118164,
+     231.76165771484375,
+     224.297119140625
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     316,
+     150,
+     8,
+     0
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     292.9639892578125,
+     75.83429718017578,
+     6.411285400390625,
+     4.784881591796875
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     233.0052032470703,
+     31.125186920166016,
+     2.276214599609375,
+     7.669342041015625
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     157.1747283935547,
+     33.62991714477539,
+     2.7629241943359375,
+     7.507747650146484
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     96.07707214355469,
+     82.35367584228516,
+     6.704704284667969,
+     4.3642730712890625
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     76.25476837158203,
+     157.43214416503906,
+     7.9835662841796875,
+     0.5125579833984375
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     105.58070373535156,
+     225.19448852539062,
+     6.0915679931640625,
+     5.1858367919921875
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     172.40740966796875,
+     263.0916442871094,
+     1.7801666259765625,
+     7.799407958984375
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     246.95486450195312,
+     256.0718688964844,
+     3.2382659912109375,
+     7.3153076171875
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     301.0729675292969,
+     206.92323303222656,
+     6.970550537109375,
+     3.925750732421875
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 103.2417984008789,
+    "box": [
+     189.51611328125,
+     124.09998321533203,
+     36.383880615234375,
+     25.90001678466797
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 190.69345092773438,
+    "box": [
+     194.72833251953125,
+     95.0999984741211,
+     60.171661376953125,
+     54.900001525878906
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 185.25697326660156,
+    "box": [
+     234.84190368652344,
+     81.18754577636719,
+     49.05809020996094,
+     68.81245422363281
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 150.01885986328125,
+    "box": [
+     278.33154296875,
+     94.59799194335938,
+     34.568450927734375,
+     55.402008056640625
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   }
+  ],
+  "labels": [
+   {
+    "text": "0",
+    "box": [
+     324,
+     141.67999267578125,
+     8.90625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "10",
+    "box": [
+     299.3752746582031,
+     67.51429748535156,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "20",
+    "box": [
+     235.2814178466797,
+     17.125186920166016,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "30",
+    "box": [
+     139.3778533935547,
+     19.62991714477539,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "40",
+    "box": [
+     78.28019714355469,
+     74.03367614746094,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "50",
+    "box": [
+     58.45789337158203,
+     149.62469482421875,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "60",
+    "box": [
+     87.78382873535156,
+     222.06031799316406,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "70",
+    "box": [
+     154.61053466796875,
+     268.25103759765625,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "80",
+    "box": [
+     250.19313049316406,
+     260.7471618652344,
+     17.796859741210938,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "90",
+    "box": [
+     308.04351806640625,
+     202.5289764404297,
+     17.796875,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   }
+  ],
+  "hover": []
+ },
+ "radialBarCategoryAngles": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "radialBar",
+    "length": 0,
+    "box": [
+     225.89999389648438,
+     150,
+     0,
+     0
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 0,
+    "box": [
+     254.89999389648438,
+     150,
+     0,
+     0
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 0,
+    "box": [
+     283.8999938964844,
+     150,
+     0,
+     0
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 0,
+    "box": [
+     312.8999938964844,
+     150,
+     0,
+     0
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   }
+  ],
+  "hover": []
+ },
+ "radialBarTooltipItem": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "radialBar",
+    "length": 47.41593551635742,
+    "box": [
+     195.18307495117188,
+     138.09999084472656,
+     16.7169189453125,
+     11.900009155273438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 139.35586547851562,
+    "box": [
+     196.07266235351562,
+     109.0999984741211,
+     44.82734680175781,
+     40.900001525878906
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 143.79290771484375,
+    "box": [
+     234.84190368652344,
+     92.66996002197266,
+     35.05809020996094,
+     57.330039978027344
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 114.83808135986328,
+    "box": [
+     278.33154296875,
+     101.46803283691406,
+     20.568450927734375,
+     48.53196716308594
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 80.78843688964844,
+    "box": [
+     200.50961303710938,
+     125.11279296875,
+     24.390380859375,
+     24.88720703125
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 303.07568359375,
+    "box": [
+     147.86280822753906,
+     96.09999084472656,
+     106.03718566894531,
+     53.90000915527344
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 148.69070434570312,
+    "box": [
+     249.6830291748047,
+     88.63095092773438,
+     33.21696472167969,
+     61.369049072265625
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radialBar",
+    "length": 1367.8143310546875,
+    "box": [
+     88.10000610351562,
+     38.10097122192383,
+     223.79998779296875,
+     223.79978942871094
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   }
+  ],
+  "hover": [
+   {
+    "parts": [
+     {
+      "kind": "radialBar",
+      "length": 47.41593551635742,
+      "box": [
+       195.18307495117188,
+       138.09999084472656,
+       16.7169189453125,
+       11.900009155273438
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 139.35586547851562,
+      "box": [
+       196.07266235351562,
+       109.0999984741211,
+       44.82734680175781,
+       40.900001525878906
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 143.79290771484375,
+      "box": [
+       234.84190368652344,
+       92.66996002197266,
+       35.05809020996094,
+       57.330039978027344
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 114.83808135986328,
+      "box": [
+       278.33154296875,
+       101.46803283691406,
+       20.568450927734375,
+       48.53196716308594
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 80.78843688964844,
+      "box": [
+       200.50961303710938,
+       125.11279296875,
+       24.390380859375,
+       24.88720703125
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 303.07568359375,
+      "box": [
+       147.86280822753906,
+       96.09999084472656,
+       106.03718566894531,
+       53.90000915527344
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 148.69070434570312,
+      "box": [
+       249.6830291748047,
+       88.63095092773438,
+       33.21696472167969,
+       61.369049072265625
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 1367.8143310546875,
+      "box": [
+       88.10000610351562,
+       38.10097122192383,
+       223.79998779296875,
+       223.79978942871094
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     }
+    ],
+    "tooltip": null
+   },
+   {
+    "parts": [
+     {
+      "kind": "radialBar",
+      "length": 47.41593551635742,
+      "box": [
+       195.18307495117188,
+       138.09999084472656,
+       16.7169189453125,
+       11.900009155273438
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 139.35586547851562,
+      "box": [
+       196.07266235351562,
+       109.0999984741211,
+       44.82734680175781,
+       40.900001525878906
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 143.79290771484375,
+      "box": [
+       234.84190368652344,
+       92.66996002197266,
+       35.05809020996094,
+       57.330039978027344
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 114.83808135986328,
+      "box": [
+       278.33154296875,
+       101.46803283691406,
+       20.568450927734375,
+       48.53196716308594
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 80.78843688964844,
+      "box": [
+       200.50961303710938,
+       125.11279296875,
+       24.390380859375,
+       24.88720703125
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 303.07568359375,
+      "box": [
+       147.86280822753906,
+       96.09999084472656,
+       106.03718566894531,
+       53.90000915527344
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 148.69070434570312,
+      "box": [
+       249.6830291748047,
+       88.63095092773438,
+       33.21696472167969,
+       61.369049072265625
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 1367.8143310546875,
+      "box": [
+       88.10000610351562,
+       38.10097122192383,
+       223.79998779296875,
+       223.79978942871094
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     }
+    ],
+    "tooltip": null
+   },
+   {
+    "parts": [
+     {
+      "kind": "radialBar",
+      "length": 47.41593551635742,
+      "box": [
+       195.18307495117188,
+       138.09999084472656,
+       16.7169189453125,
+       11.900009155273438
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 139.35586547851562,
+      "box": [
+       196.07266235351562,
+       109.0999984741211,
+       44.82734680175781,
+       40.900001525878906
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 143.79290771484375,
+      "box": [
+       234.84190368652344,
+       92.66996002197266,
+       35.05809020996094,
+       57.330039978027344
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 114.83808135986328,
+      "box": [
+       278.33154296875,
+       101.46803283691406,
+       20.568450927734375,
+       48.53196716308594
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 80.78843688964844,
+      "box": [
+       200.50961303710938,
+       125.11279296875,
+       24.390380859375,
+       24.88720703125
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 303.07568359375,
+      "box": [
+       147.86280822753906,
+       96.09999084472656,
+       106.03718566894531,
+       53.90000915527344
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 148.69070434570312,
+      "box": [
+       249.6830291748047,
+       88.63095092773438,
+       33.21696472167969,
+       61.369049072265625
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "radialBar",
+      "length": 1367.8143310546875,
+      "box": [
+       88.10000610351562,
+       38.10097122192383,
+       223.79998779296875,
+       223.79978942871094
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     }
+    ],
+    "tooltip": null
    }
   ]
  },
@@ -18167,6 +19925,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      221.38079833984375,
+      151.01515197753906,
+      93.171875,
+      92
+     ],
      "label": "0",
      "items": [
       [
@@ -18318,6 +20082,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      282.5,
+      160,
+      93.171875,
+      92
+     ],
      "label": "2",
      "items": [
       [
@@ -18469,6 +20239,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      210,
+      58.5,
+      84.28125,
+      92
+     ],
      "label": "3",
      "items": [
       [
@@ -18871,6 +20647,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      250.6005401611328,
+      144.38441467285156,
+      70.04685974121094,
+      66
+     ],
      "label": "25-29",
      "items": [
       [
@@ -18881,6 +20663,755 @@ export const POLAR_REFERENCE = {
     }
    }
   ]
+ },
+ "radarOpaque": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "angleLine",
+    "length": 696,
+    "box": [
+     99.54105377197266,
+     34,
+     200.91790771484375,
+     232
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     200,
+     26,
+     0,
+     8
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     300.4589538574219,
+     88,
+     6.928192138671875,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     300.4589538574219,
+     208,
+     6.928192138671875,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     200,
+     266,
+     0,
+     8
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     92.61284637451172,
+     208,
+     6.9282073974609375,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     92.61284637451172,
+     88,
+     6.9282073974609375,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radar",
+    "length": 551.2252807617188,
+    "box": [
+     128.84158325195312,
+     34,
+     153.19989013671875,
+     211.6999969482422
+    ],
+    "fill": "rgb(255, 215, 0)",
+    "stroke": "rgb(255, 0, 0)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   }
+  ],
+  "labels": [
+   {
+    "text": "Math",
+    "box": [
+     182.2109375,
+     12,
+     35.578125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "Chinese",
+    "box": [
+     307.38714599609375,
+     79.68000030517578,
+     58.703125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "English",
+    "box": [
+     307.38714599609375,
+     203.67999267578125,
+     52.484375,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "Geography",
+    "box": [
+     160.4140625,
+     271.3599853515625,
+     79.171875,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "Physics",
+    "box": [
+     37.48783874511719,
+     203.67999267578125,
+     55.125,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "History",
+    "box": [
+     42.83158874511719,
+     79.68000030517578,
+     49.78125,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   }
+  ],
+  "hover": []
+ },
+ "radarSameNames": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "polarGridRing",
+    "length": 0,
+    "box": [
+     200,
+     150,
+     0,
+     0
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridRing",
+    "length": 170.45773315429688,
+    "box": [
+     172.4193572998047,
+     121,
+     55.161285400390625,
+     52.46148681640625
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridRing",
+    "length": 340.91546630859375,
+    "box": [
+     144.83871459960938,
+     92,
+     110.32257080078125,
+     104.92298889160156
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridRing",
+    "length": 511.3731384277344,
+    "box": [
+     117.2580795288086,
+     63,
+     165.48382568359375,
+     157.3844757080078
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridRing",
+    "length": 681.8309326171875,
+    "box": [
+     89.67744445800781,
+     34,
+     220.64512634277344,
+     209.84597778320312
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     200,
+     34,
+     0,
+     116
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     200,
+     114.1540298461914,
+     110.32257080078125,
+     35.845970153808594
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     200,
+     150,
+     68.18307495117188,
+     93.84597778320312
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     131.81690979003906,
+     150,
+     68.18309020996094,
+     93.84597778320312
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "polarGridLine",
+    "box": [
+     89.67744445800781,
+     114.1540298461914,
+     110.32255554199219,
+     35.845970153808594
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "angleLine",
+    "length": 681.8309326171875,
+    "box": [
+     89.67744445800781,
+     34,
+     220.64512634277344,
+     209.84597778320312
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     200,
+     26,
+     0,
+     8
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     310.32257080078125,
+     111.68189239501953,
+     7.608428955078125,
+     2.472137451171875
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     268.1830749511719,
+     243.84597778320312,
+     4.702301025390625,
+     6.4721221923828125
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     127.11463165283203,
+     243.84597778320312,
+     4.702278137207031,
+     6.4721221923828125
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     82.0689926147461,
+     111.68189239501953,
+     7.608451843261719,
+     2.472137451171875
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "radiusLine",
+    "box": [
+     200,
+     150,
+     116,
+     0
+    ],
+    "fill": "none",
+    "stroke": "rgb(204, 204, 204)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "radar",
+    "length": 769.58837890625,
+    "box": [
+     140.241943359375,
+     34,
+     149.85479736328125,
+     183.25628662109375
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "rgb(136, 132, 216)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   }
+  ],
+  "labels": [
+   {
+    "text": "Math",
+    "box": [
+     182.2109375,
+     12,
+     35.578125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "Chinese",
+    "box": [
+     317.9309997558594,
+     103.36189270019531,
+     58.703125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "English",
+    "box": [
+     272.8853759765625,
+     247.6781005859375,
+     52.484375,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "Physics",
+    "box": [
+     71.98963928222656,
+     247.6781005859375,
+     55.125,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "History",
+    "box": [
+     32.28773498535156,
+     103.36189270019531,
+     49.78125,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "0",
+    "box": [
+     197,
+     150,
+     17,
+     8.90625
+    ],
+    "fill": "rgb(204, 204, 204)"
+   },
+   {
+    "text": "30",
+    "box": [
+     226,
+     150,
+     17,
+     17.796875
+    ],
+    "fill": "rgb(204, 204, 204)"
+   },
+   {
+    "text": "60",
+    "box": [
+     255,
+     150,
+     17,
+     17.796875
+    ],
+    "fill": "rgb(204, 204, 204)"
+   },
+   {
+    "text": "90",
+    "box": [
+     284,
+     150,
+     17,
+     17.796875
+    ],
+    "fill": "rgb(204, 204, 204)"
+   },
+   {
+    "text": "120",
+    "box": [
+     313,
+     150,
+     17,
+     26.703125
+    ],
+    "fill": "rgb(204, 204, 204)"
+   }
+  ],
+  "hover": []
+ },
+ "radarAllNull": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "angleLine",
+    "length": 696,
+    "box": [
+     99.54105377197266,
+     34,
+     200.91790771484375,
+     232
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     200,
+     26,
+     0,
+     8
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     300.4589538574219,
+     88,
+     6.928192138671875,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     300.4589538574219,
+     208,
+     6.928192138671875,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     200,
+     266,
+     0,
+     8
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     92.61284637451172,
+     208,
+     6.9282073974609375,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "angleTick",
+    "box": [
+     92.61284637451172,
+     88,
+     6.9282073974609375,
+     4
+    ],
+    "fill": "none",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   }
+  ],
+  "labels": [
+   {
+    "text": "Math",
+    "box": [
+     182.2109375,
+     12,
+     35.578125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "Chinese",
+    "box": [
+     307.38714599609375,
+     79.68000030517578,
+     58.703125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "English",
+    "box": [
+     307.38714599609375,
+     203.67999267578125,
+     52.484375,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "Geography",
+    "box": [
+     160.4140625,
+     271.3599853515625,
+     79.171875,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "Physics",
+    "box": [
+     37.48783874511719,
+     203.67999267578125,
+     55.125,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "History",
+    "box": [
+     42.83158874511719,
+     79.68000030517578,
+     49.78125,
+     17.3671875
+    ],
+    "fill": "rgb(128, 128, 128)"
+   }
+  ],
+  "hover": []
+ },
+ "radarNoData": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [],
+  "hover": []
  },
  "radar": {
   "plot": {
@@ -27743,6 +30274,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      210,
+      87,
+      95.828125,
+      92
+     ],
      "label": "Math",
      "items": [
       [
@@ -28152,6 +30689,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      266.15826416015625,
+      127.57701110839844,
+      86.921875,
+      92
+     ],
      "label": "Chinese",
      "items": [
       [
@@ -28561,6 +31104,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      210,
+      129.88406372070312,
+      101.171875,
+      92
+     ],
      "label": "Geography",
      "items": [
       [
@@ -29005,6 +31554,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      210,
+      87,
+      70.953125,
+      66
+     ],
      "label": "0",
      "items": [
       [
@@ -29061,6 +31616,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      266.15826416015625,
+      127.57701110839844,
+      62.046875,
+      66
+     ],
      "label": "1",
      "items": [
       [
@@ -29071,6 +31632,49 @@ export const POLAR_REFERENCE = {
     }
    }
   ]
+ },
+ "piePaddingZero": {
+  "plot": {
+   "x": 5,
+   "y": 5,
+   "width": 390,
+   "height": 290
+  },
+  "xAxes": [],
+  "yAxes": [],
+  "parts": [
+   {
+    "kind": "pieSector",
+    "length": 497.732177734375,
+    "box": [
+     123.51588439941406,
+     33.999996185302734,
+     192.48411560058594,
+     116
+    ],
+    "fill": "rgb(128, 128, 128)",
+    "stroke": "rgb(255, 255, 255)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "pieSector",
+    "length": 674.895263671875,
+    "box": [
+     83.99998474121094,
+     77.39287567138672,
+     232.00001525878906,
+     188.60708618164062
+    ],
+    "fill": "rgb(128, 128, 128)",
+    "stroke": "rgb(255, 255, 255)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   }
+  ],
+  "hover": []
  },
  "pie": {
   "plot": {
@@ -31754,6 +34358,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      227.92298889160156,
+      104.8387222290039,
+      71.84373474121094,
+      47.99999237060547
+     ],
      "label": "",
      "items": [
       [
@@ -31827,6 +34437,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      154.83871459960938,
+      177.92298889160156,
+      72.71875,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -32159,6 +34775,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      217.7254180908203,
+      136.2235870361328,
+      71.84373474121094,
+      48
+     ],
      "label": "",
      "items": [
       [
@@ -32292,6 +34914,12 @@ export const POLAR_REFERENCE = {
      }
     ],
     "tooltip": {
+     "box": [
+      140.04563903808594,
+      157.4728240966797,
+      64.703125,
+      48
+     ],
      "label": "",
      "items": [
       [

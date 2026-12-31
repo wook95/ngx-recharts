@@ -32,6 +32,10 @@ const radii = (inputs: Record<string, any> = {}): PolarPart => ({ is: 'PolarRadi
 const radars = (...parts: PolarPart[]): PolarParityCase => ({ chart: 'radar', width: 400, height: 300, data: subjects, parts, hover: [] });
 
 const RADAR_CASES: Record<string, PolarParityCase> = {
+  radarOpaque: radars(angles(), { is: 'Radar', dataKey: 'a', fill: 'gold', stroke: 'red' }),
+  radarSameNames: { ...radars(grid(), angles(), radii(), radar()), data: subjects.map((row, i) => (i === 3 ? { ...row, s: 'Math' } : row)) },
+  radarAllNull: { ...radars(grid(), angles(), radii(), radar()), data: subjects.map(({ s }) => ({ s, a: null })) },
+  radarNoData: { ...radars(grid(), angles(), radii(), radar()), data: [] },
   radar: radars(radar()),
   radarAll: radars(grid(), angles(), radii(), radar()),
   radarTwo: radars(grid(), angles(), radii({ angle: 30, domain: [0, 150] }), radar(), radar({ dataKey: 'b', stroke: '#82ca9d', fill: '#82ca9d' })),
@@ -75,6 +79,11 @@ const bar = (inputs: Record<string, any> = {}): PolarPart => ({ is: 'RadialBar',
 const bars = (...parts: PolarPart[]): PolarParityCase => ({ chart: 'radial-bar', width: 400, height: 300, data: plainAges, parts, hover: [] });
 
 const RADIAL_BAR_CASES: Record<string, PolarParityCase> = {
+  radialBarTickCount: bars(angles({ dataKey: undefined, type: 'number', tickCount: 7 }), bar()),
+  radialBarOverflow: bars(angles({ dataKey: undefined, type: 'number', domain: [0, 20], allowDataOverflow: true }), bar()),
+  radialBarAngleKey: bars(angles({ dataKey: 'pv', type: 'number' }), bar()),
+  radialBarCategoryAngles: bars(angles({ dataKey: 'name' }), bar()),
+  radialBarTooltipItem: { ...bars(bar({ name: 'share' }), bar({ dataKey: 'pv', fill: '#82ca9d' }), { is: 'Tooltip', shared: false }), hover: [[0.5, 0.15], [0.5, 0.2], [0.02, 0.02]] },
   radialBar: bars(bar()),
   radialBarRing: { ...bars(bar()), inputs: { innerRadius: '20%', outerRadius: '90%', cx: '40%', cy: 160 } },
   radialBarDataFill: { ...bars(bar()), data: ages },
@@ -225,6 +234,7 @@ export const POLAR_CASES: Record<string, PolarParityCase> = {
   ...FUNNEL_CASES,
   ...RADIAL_BAR_CASES,
   ...RADAR_CASES,
+  piePaddingZero: pies(pie({ paddingAngle: 5, data: [{ name: 'A', v: 3 }, { name: 'B', v: 0 }, { name: 'C', v: 5 }] })),
   pie: pies(pie()),
   pieChartData: { ...pies({ is: 'Pie', dataKey: 'v' }), data },
   pieRing: pies(pie({ innerRadius: 40, outerRadius: 80 })),
