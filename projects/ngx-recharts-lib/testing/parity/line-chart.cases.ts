@@ -3,6 +3,7 @@
  * and the Angular parity spec. Both sides must render exactly these cases.
  */
 export interface ParityAxis {
+  padding?: { left?: number; right?: number; top?: number; bottom?: number };
   id?: string | number;
   dataKey?: string;
   type?: 'number' | 'category';

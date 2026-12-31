@@ -51,7 +51,7 @@ const { outputFiles } = await esbuild.build({
         <Tooltip isAnimationActive={false} axisId={items.some(l => (l[id] ?? 0) === 0) ? 0 : items[0]?.[id]} />;
       const axes = (c: any) => [
         ...c.xAxes.map((a: any, i: number) => <XAxis key={'x' + i} label={a.label} orientation={a.orientation as any} xAxisId={a.id ?? 0} dataKey={a.dataKey} type={a.type ?? 'category'} hide={a.hide} reversed={a.reversed} padding={a.padding} domain={a.domain} name={a.name} unit={a.unit} />),
-        ...c.yAxes.map((a: any, i: number) => <YAxis key={'y' + i} label={a.label} yAxisId={a.id ?? 0} type={a.type ?? 'number'} name={a.name} unit={a.unit} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} allowDataOverflow={a.allowDataOverflow} width={a.width} />),
+        ...c.yAxes.map((a: any, i: number) => <YAxis key={'y' + i} padding={a.padding} label={a.label} yAxisId={a.id ?? 0} type={a.type ?? 'number'} name={a.name} unit={a.unit} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} allowDataOverflow={a.allowDataOverflow} width={a.width} />),
       ];
       const showLine = (c: any) => render(
           <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>

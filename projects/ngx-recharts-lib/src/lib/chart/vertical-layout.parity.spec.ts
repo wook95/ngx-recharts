@@ -26,7 +26,7 @@ const ITEMS = `
       <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'" [orientation]="$any(a.orientation ?? 'bottom')" [reversed]="a.reversed ?? false"></svg:g>
     }
     @for (a of c().yAxes; track $index) {
-      <svg:g ngx-y-axis [yAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey ?? ''" [type]="a.type ?? 'number'" [orientation]="a.orientation ?? 'left'" [domain]="a.domain"
+      <svg:g ngx-y-axis [padding]="$any(a.padding ?? { top: 0, bottom: 0 })" [yAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey ?? ''" [type]="a.type ?? 'number'" [orientation]="a.orientation ?? 'left'" [domain]="a.domain"
         [reversed]="a.reversed ?? false" [allowDataOverflow]="a.allowDataOverflow ?? false"></svg:g>
     }
     @for (i of c().items; track $index) {
@@ -51,16 +51,16 @@ const ITEMS = `
 const CHART = `
   @switch (c().chart) {
     @case ('bar') {
-      <ngx-bar-chart layout="vertical" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'" [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">${ITEMS}</ngx-bar-chart>
+      <ngx-bar-chart [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'" [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">${ITEMS}</ngx-bar-chart>
     }
     @case ('line') {
-      <ngx-line-chart layout="vertical" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin">${ITEMS}</ngx-line-chart>
+      <ngx-line-chart [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin">${ITEMS}</ngx-line-chart>
     }
     @case ('area') {
-      <ngx-area-chart layout="vertical" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'">${ITEMS}</ngx-area-chart>
+      <ngx-area-chart [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'">${ITEMS}</ngx-area-chart>
     }
     @case ('composed') {
-      <ngx-composed-chart layout="vertical" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'" [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">${ITEMS}</ngx-composed-chart>
+      <ngx-composed-chart [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'" [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">${ITEMS}</ngx-composed-chart>
     }
   }`;
 
@@ -69,6 +69,7 @@ const IMPORTS = [AreaChartComponent, BarChartComponent, LineChartComponent, Comp
 @Component({ standalone: true, imports: IMPORTS, template: CHART })
 class FixedHost {
   name = signal('bar');
+  layout = signal<'horizontal' | 'vertical'>('vertical');
   c = computed<VerticalParityCase>(() => VERTICAL_LAYOUT_CASES[this.name()]);
 }
 
@@ -159,6 +160,17 @@ describe('Vertical layout parity with recharts 3.3.0', () => {
           fixture.componentInstance.name.set(to);
           await settle(fixture);
           expectMatchesReference(fixture, to);
+        });
+      }
+
+      for (const name of ['barStacked', 'line', 'areaStacked', 'composed']) {
+        it(`${name}: turns when the layout changes`, async () => {
+          const fixture = await render(host, name);
+          fixture.componentInstance.layout.set('horizontal');
+          await settle(fixture);
+          fixture.componentInstance.layout.set('vertical');
+          await settle(fixture);
+          expectMatchesReference(fixture, name);
         });
       }
 
