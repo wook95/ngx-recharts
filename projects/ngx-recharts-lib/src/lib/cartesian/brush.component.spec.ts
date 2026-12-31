@@ -52,4 +52,33 @@ describe('BrushComponent', () => {
     traveller.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     expect(texts()).toEqual(['W0', 'W10']);
   });
+
+  it('follows the mouse when its indexes are bound back to it', () => {
+    const fixture = TestBed.createComponent(BrushComponent);
+    fixture.componentRef.setInput('data', Array.from({ length: 11 }, (_, i) => ({ name: `W${i}` })));
+    fixture.componentRef.setInput('width', 105);
+    fixture.componentRef.setInput('startIndex', 0);
+    fixture.componentRef.setInput('endIndex', 10);
+    const changes: string[] = [];
+    fixture.componentInstance.onChange.subscribe(({ startIndex, endIndex }) => {
+      changes.push(`${startIndex}-${endIndex}`);
+      fixture.componentRef.setInput('startIndex', startIndex);
+      fixture.componentRef.setInput('endIndex', endIndex);
+    });
+    fixture.detectChanges();
+    const right = (fixture.nativeElement as Element).querySelectorAll('.recharts-brush-traveller')[1];
+    right.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 100 }));
+    for (let x = 96; x >= 76; x -= 4) {
+      document.dispatchEvent(new MouseEvent('mousemove', { clientX: x }));
+      fixture.detectChanges();
+    }
+    document.dispatchEvent(new MouseEvent('mouseup'));
+    // 24 of the 100 pixels are 2.4 of the 10 steps
+    expect(changes).toEqual(['0-9', '0-8', '0-7']);
+    expect(Number(right.querySelector('rect')!.getAttribute('x'))).toBeCloseTo(76);
+
+    fixture.componentRef.setInput('endIndex', 5);
+    fixture.detectChanges();
+    expect(Number(right.querySelector('rect')!.getAttribute('x'))).toBeCloseTo(50);
+  });
 });

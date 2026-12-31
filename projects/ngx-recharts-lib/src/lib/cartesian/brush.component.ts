@@ -117,10 +117,14 @@ export class BrushComponent implements OnDestroy {
   });
 
   /** Chosen rows and the distances of the travellers from the left end. The travellers can pass each other. */
-  private readonly state = linkedSignal<{ given: BrushChangeEvent; way: number; last: number }, BrushState>({
-    source: () => ({ given: this.given(), way: this.way(), last: this.rows().length - 1 }),
-    computation: ({ given, way, last }, previous) => {
-      const range = previous && previous.source.given === given ? previous.value.range : given;
+  private readonly state = linkedSignal<{ given: BrushChangeEvent; way: number; rows: any[] }, BrushState>({
+    source: () => ({ given: this.given(), way: this.way(), rows: this.rows() }),
+    computation: ({ given, way, rows }, previous) => {
+      // The own range that comes back through the inputs must not pull the travellers onto their rows during a drag
+      const isKept = previous?.source.rows === rows && (previous.source.given === given || isSameRange(previous.value.range, given));
+      if (isKept && previous.source.way === way) return previous.value;
+      const range = isKept ? previous.value.range : given;
+      const last = rows.length - 1;
       // A single row stands in the middle
       const at = (index: number) => (last > 0 ? (index / last) * way : way / 2);
       return { range, positions: { start: at(range.startIndex), end: at(range.endIndex) } };
@@ -220,10 +224,12 @@ export class BrushComponent implements OnDestroy {
   private moveTo(positions: Record<Traveller, number>): void {
     const before = this.range();
     const after = this.rangeOf(positions);
-    const isSame = before.startIndex === after.startIndex && before.endIndex === after.endIndex;
+    const isSame = isSameRange(before, after);
     this.state.set({ positions, range: isSame ? before : after });
     if (!isSame) this.onChange.emit(after);
   }
 }
 
 const pageX = (event: MouseEvent | TouchEvent) => ('changedTouches' in event ? event.changedTouches[0].pageX : event.pageX);
+
+const isSameRange = (a: BrushChangeEvent, b: BrushChangeEvent) => a.startIndex === b.startIndex && a.endIndex === b.endIndex;
