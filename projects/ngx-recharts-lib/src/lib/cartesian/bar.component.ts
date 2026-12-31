@@ -148,7 +148,7 @@ export class BarComponent implements OnDestroy {
   data = input<ChartData[]>([]);
   fill = input<string>('#8884d8');
   stroke = input<string>('none');
-  strokeWidth = input<number>(0);
+  strokeWidth = input<number | undefined>(undefined);
   hide = input<boolean>(false);
   name = input<string | number | undefined>(undefined);
   xAxisId = input<string | number>(0);
