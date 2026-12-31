@@ -35,11 +35,12 @@ const { outputFiles } = await esbuild.build({
       import { COMPOSED_CHART_CASES } from './composed-chart.cases';
       import { SCATTER_CHART_CASES } from './scatter-chart.cases';
       import { AXIS_CASES, AXIS_CSS } from './axis.cases';
+      import { PARTS_CASES } from './parts.cases';
       import { VERTICAL_LAYOUT_CASES } from './vertical-layout.cases';
       const Probe = () => { (window as any).plot = usePlotArea(); return null; };
       const colors = ['#111111', '#222222', '#333333', '#444444'];
       let root: any;
-      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES), area: Object.keys(AREA_CHART_CASES), composed: Object.keys(COMPOSED_CHART_CASES), scatter: Object.keys(SCATTER_CHART_CASES), vertical: Object.keys(VERTICAL_LAYOUT_CASES), axis: Object.keys(AXIS_CASES) };
+      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES), area: Object.keys(AREA_CHART_CASES), composed: Object.keys(COMPOSED_CHART_CASES), scatter: Object.keys(SCATTER_CHART_CASES), vertical: Object.keys(VERTICAL_LAYOUT_CASES), axis: Object.keys(AXIS_CASES), parts: Object.keys(PARTS_CASES) };
       (window as any).fractions = HOVER_FRACTIONS;
       const render = (chart: any) => {
         root?.unmount();
@@ -68,6 +69,36 @@ const { outputFiles } = await esbuild.build({
             <Probe />
           </Chart>);
       };
+      const showParts = (c: any) => {
+        const Chart: any = { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart, scatter: ScatterChart }[c.chart as string];
+        const kinds: any = { Bar, Line, Area, Scatter, Tooltip };
+        render(
+          <Chart width={c.width} height={c.height} data={c.data} layout={c.layout}>
+            <XAxis {...c.xAxis} />
+            <YAxis {...c.yAxis} />
+            {c.parts.map(({ is, ...inputs }: any, i: number) => { const Part = kinds[is]; return <Part key={i} isAnimationActive={false} {...inputs} />; })}
+            <Probe />
+          </Chart>);
+      };
+      // Everything visible of the parts in drawing order: what it is, its box, colors and strokes
+      const partKinds = { cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
+      const parts = () => {
+        const svg = document.querySelector('.recharts-surface')!;
+        const origin = svg.getBoundingClientRect();
+        return Array.from(svg.querySelectorAll<SVGGraphicsElement>('path, circle, rect, line')).flatMap(e => {
+          const kind = Object.entries(partKinds).find(([, selector]) => e.matches(selector))?.[0];
+          if (!kind) return [];
+          const { left, top, width, height } = e.getBoundingClientRect();
+          const { fill, stroke, strokeWidth, strokeDasharray, opacity, fillOpacity } = getComputedStyle(e);
+          return [{ kind, box: [left - origin.left, top - origin.top, width, height], fill, stroke, strokeWidth: stroke === 'none' ? '' : strokeWidth, strokeDasharray: stroke === 'none' ? '' : strokeDasharray, opacity: Number(opacity) * (fill === 'none' ? 1 : Number(fillOpacity)) }];
+        });
+      };
+      (window as any).measureParts = () => {
+        const wrapper = document.querySelector<HTMLElement>('.recharts-tooltip-wrapper');
+        const visible = !!wrapper && getComputedStyle(wrapper).visibility === 'visible';
+        return { parts: parts(), tooltip: visible ? { label: wrapper!.querySelector('.recharts-tooltip-label')?.textContent ?? '', items: Array.from(wrapper!.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(i => [i.textContent, getComputedStyle(i).color]) } : null };
+      };
+      (window as any).hoverOf = (name: string) => PARTS_CASES[name].hover;
       const showLine = (c: any) => render(
           <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
             {axes(c)}
@@ -115,7 +146,8 @@ const { outputFiles } = await esbuild.build({
             <Probe />
           </ScatterChart>);
       (window as any).show = (kind: string, name: string) =>
-        kind === 'axis' ? showAxes(AXIS_CASES[name])
+        kind === 'parts' ? showParts(PARTS_CASES[name])
+        : kind === 'axis' ? showAxes(AXIS_CASES[name])
         : kind === 'vertical' ? showComposed(VERTICAL_LAYOUT_CASES[name], { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart }[VERTICAL_LAYOUT_CASES[name].chart], 'vertical')
         : kind === 'scatter' ? showScatter(SCATTER_CHART_CASES[name]) : kind === 'composed' ? showComposed(COMPOSED_CHART_CASES[name]) : kind === 'bar' ? showBar(BAR_CHART_CASES[name]) : kind === 'area' ? showArea(AREA_CHART_CASES[name]) : showLine(LINE_CHART_CASES[name]);
       const toValue = (text: string) => (text === '' || isNaN(Number(text)) ? text : Number(text));
@@ -171,7 +203,7 @@ const { outputFiles } = await esbuild.build({
 const cdp = process.env.CDP_URL;
 const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'chrome' });
 const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
-const reference = { line: {}, bar: {}, area: {}, composed: {}, scatter: {}, vertical: {}, axis: {} };
+const reference = { line: {}, bar: {}, area: {}, composed: {}, scatter: {}, vertical: {}, axis: {}, parts: {} };
 try {
   const open = async () => {
     const page = await context.newPage();
@@ -185,6 +217,16 @@ try {
     await page.mouse.move(890, 690);
     await page.evaluate(([k, n]) => window.show(k, n), [kind, name]);
     await page.waitForTimeout(80);
+    if (kind === 'parts') {
+      const [{ plot, xAxes, yAxes }, still, places] = await page.evaluate(n => [window.measure(), window.measureParts(), window.hoverOf(n)], name);
+      const hover = [];
+      for (const [fx, fy] of places) {
+        await page.mouse.move(plot.x + plot.width * fx, plot.y + plot.height * fy);
+        await page.waitForTimeout(80);
+        hover.push(await page.evaluate(() => window.measureParts()));
+      }
+      return { plot, xAxes, yAxes, parts: still.parts, hover };
+    }
     const { bars, lines, dots, areas, curves, areaDots, symbols, scatterLines, grid, texts, ...still } = await page.evaluate(() => window.measure());
     if (kind === 'axis') return { ...still, texts, grid, bars, lines };
     const hover = [];
@@ -220,8 +262,8 @@ try {
 }
 for (const [kind, cases] of Object.entries(reference)) {
   fs.writeFileSync(
-    path.join(parityDir, `${{ vertical: 'vertical-layout', axis: 'axis' }[kind] ?? `${kind}-chart`}.reference.ts`),
-    `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${{ vertical: 'VERTICAL_LAYOUT', axis: 'AXIS' }[kind] ?? `${kind.toUpperCase()}_CHART`}_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
+    path.join(parityDir, `${{ vertical: 'vertical-layout', axis: 'axis', parts: 'parts' }[kind] ?? `${kind}-chart`}.reference.ts`),
+    `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${{ vertical: 'VERTICAL_LAYOUT', axis: 'AXIS', parts: 'PARTS' }[kind] ?? `${kind.toUpperCase()}_CHART`}_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
   );
   console.log(`captured ${Object.keys(cases).length} ${kind} cases`);
 }
