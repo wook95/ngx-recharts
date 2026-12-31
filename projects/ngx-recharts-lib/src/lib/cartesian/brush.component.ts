@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, OnDestroy, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, OnDestroy, output, signal, untracked } from '@angular/core';
 import { TextComponent } from '../component/text.component';
 import { ChartDataService } from '../services/chart-data.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
@@ -10,6 +10,13 @@ export interface BrushChangeEvent {
 }
 
 type Traveller = 'start' | 'end';
+
+interface BrushSource {
+  startIndex?: number;
+  endIndex?: number;
+  way: number;
+  rows: any[];
+}
 
 interface BrushState {
   range: BrushChangeEvent;
@@ -109,25 +116,34 @@ export class BrushComponent implements OnDestroy {
   /** Way the travellers can go */
   private readonly way = computed(() => Math.max(this.box().width - this.travellerWidth(), 0));
 
-  /** Rows chosen from outside. New rows or indexes start over, a new width does not. */
-  private readonly given = computed(() => {
-    const last = this.rows().length - 1;
-    const inside = (index: number) => Math.min(Math.max(index, 0), Math.max(last, 0));
-    return { startIndex: inside(this.startIndex() ?? 0), endIndex: inside(this.endIndex() ?? last) };
-  });
-
   /** Chosen rows and the distances of the travellers from the left end. The travellers can pass each other. */
-  private readonly state = linkedSignal<{ given: BrushChangeEvent; way: number; rows: any[] }, BrushState>({
-    source: () => ({ given: this.given(), way: this.way(), rows: this.rows() }),
-    computation: ({ given, way, rows }, previous) => {
-      // The own range that comes back through the inputs must not pull the travellers onto their rows during a drag
-      const isKept = previous?.source.rows === rows && (previous.source.given === given || isSameRange(previous.value.range, given));
-      if (isKept && previous.source.way === way) return previous.value;
-      const range = isKept ? previous.value.range : given;
-      const last = rows.length - 1;
+  private readonly state = linkedSignal<BrushSource, BrushState>({
+    source: () => ({ startIndex: this.startIndex(), endIndex: this.endIndex(), way: this.way(), rows: this.rows() }),
+    computation: ({ startIndex, endIndex, way, rows }, previous) => {
+      const last = Math.max(rows.length - 1, 0);
+      const inside = (index: number) => Math.min(Math.max(index, 0), last);
       // A single row stands in the middle
       const at = (index: number) => (last > 0 ? (index / last) * way : way / 2);
-      return { range, positions: { start: at(range.startIndex), end: at(range.endIndex) } };
+      const place = (range: BrushChangeEvent) => ({ range, positions: { start: at(range.startIndex), end: at(range.endIndex) } });
+      if (previous?.source.rows !== rows) return place({ startIndex: inside(startIndex ?? 0), endIndex: inside(endIndex ?? last) });
+
+      // An index that did not change leaves its side alone
+      const { range, positions } = previous.value;
+      const next = {
+        startIndex: startIndex === undefined || startIndex === previous.source.startIndex ? range.startIndex : inside(startIndex),
+        endIndex: endIndex === undefined || endIndex === previous.source.endIndex ? range.endIndex : inside(endIndex),
+      };
+      if (previous.source.way !== way) return place(next);
+      if (isSameRange(range, next)) return previous.value;
+      // The mouse holds the travellers during a drag, whatever comes back through the inputs
+      if (untracked(this.grabbed)) return { range: next, positions };
+      return {
+        range: next,
+        positions: {
+          start: next.startIndex === range.startIndex ? positions.start : at(next.startIndex),
+          end: next.endIndex === range.endIndex ? positions.end : at(next.endIndex),
+        },
+      };
     },
   });
   protected readonly positions = computed(() => this.state().positions);
@@ -222,10 +238,9 @@ export class BrushComponent implements OnDestroy {
   }
 
   private moveTo(positions: Record<Traveller, number>): void {
-    const before = this.range();
     const after = this.rangeOf(positions);
-    const isSame = isSameRange(before, after);
-    this.state.set({ positions, range: isSame ? before : after });
+    const isSame = isSameRange(this.rangeOf(this.positions()), after);
+    this.state.set({ positions, range: isSame ? this.range() : after });
     if (!isSame) this.onChange.emit(after);
   }
 }

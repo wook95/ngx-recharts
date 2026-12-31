@@ -81,4 +81,46 @@ describe('BrushComponent', () => {
     fixture.detectChanges();
     expect(Number(right.querySelector('rect')!.getAttribute('x'))).toBeCloseTo(50);
   });
+
+  /** Eleven rows on 100 pixels, the listener is the parent that hands indexes back */
+  const createBound = (given: Record<string, number>, answer: (range: { startIndex: number; endIndex: number }) => Record<string, number>) => {
+    const fixture = TestBed.createComponent(BrushComponent);
+    fixture.componentRef.setInput('data', Array.from({ length: 11 }, (_, i) => ({ name: `W${i}` })));
+    fixture.componentRef.setInput('width', 105);
+    const bind = (inputs: Record<string, number>) => Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
+    const changes: string[] = [];
+    bind(given);
+    fixture.componentInstance.onChange.subscribe(range => {
+      changes.push(`${range.startIndex}-${range.endIndex}`);
+      bind(answer(range));
+    });
+    fixture.detectChanges();
+    const drag = (side: 0 | 1, from: number, to: number) => {
+      const traveller = (fixture.nativeElement as Element).querySelectorAll('.recharts-brush-traveller')[side];
+      traveller.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: from }));
+      const step = Math.sign(to - from) * 5;
+      for (let x = from + step; x !== to + step; x += step) {
+        document.dispatchEvent(new MouseEvent('mousemove', { clientX: x }));
+        fixture.detectChanges();
+      }
+      document.dispatchEvent(new MouseEvent('mouseup'));
+      fixture.detectChanges();
+    };
+    return { changes, drag };
+  };
+
+  it('keeps the side that is not bound', () => {
+    const { changes, drag } = createBound({ startIndex: 0 }, ({ startIndex }) => ({ startIndex }));
+    drag(1, 100, 70);
+    drag(0, 0, 30);
+    expect(changes).toEqual(['0-9', '0-8', '0-7', '1-7', '2-7', '3-7']);
+  });
+
+  it('does not lose the mouse when the parent limits the range', () => {
+    const { changes, drag } = createBound({ startIndex: 0, endIndex: 10 },
+      ({ startIndex, endIndex }) => ({ startIndex: Math.min(startIndex, endIndex - 2), endIndex }));
+    drag(0, 0, 100);
+    drag(0, 100, 50);
+    expect(changes.slice(-7)).toEqual(['9-10', '10-10', '9-10', '8-10', '7-10', '6-10', '5-10']);
+  });
 });
