@@ -1,6 +1,6 @@
 /** Cases of the polar charts. Drawn with recharts 3.3.0 by tools/parity/capture.mjs and with this library in polar.parity.spec.ts. */
 export interface PolarPart {
-  is: 'Pie' | 'Radar' | 'PolarAngleAxis' | 'PolarRadiusAxis' | 'PolarGrid' | 'Tooltip' | 'Legend';
+  is: 'Pie' | 'Radar' | 'RadialBar' | 'PolarAngleAxis' | 'PolarRadiusAxis' | 'PolarGrid' | 'Tooltip' | 'Legend';
   /** Colors of the Cell children */
   cells?: string[];
   labelLists?: Record<string, any>[];
@@ -8,7 +8,7 @@ export interface PolarPart {
 }
 
 export interface PolarParityCase {
-  chart: 'pie' | 'radar';
+  chart: 'pie' | 'radar' | 'radial-bar';
   width: number;
   height: number;
   data?: Record<string, any>[];
@@ -69,7 +69,52 @@ const RADAR_CASES: Record<string, PolarParityCase> = {
   radarTooltipNoAxis: { ...radars(radar({ activeDot: { r: 8, fill: 'red' } }), TOOLTIP), hover: [[0.5, 0.25], [0.65, 0.4]] },
 };
 
+const ages = [{ name: '18-24', uv: 31, pv: 24, fill: '#8884d8' }, { name: '25-29', uv: 26, pv: 45, fill: '#83a6ed' }, { name: '30-34', uv: 15, pv: 13, fill: '#8dd1e1' }, { name: '35-39', uv: 8, pv: 98, fill: '#82ca9d' }];
+const plainAges = ages.map(({ name, uv, pv }) => ({ name, uv, pv }));
+const bar = (inputs: Record<string, any> = {}): PolarPart => ({ is: 'RadialBar', dataKey: 'uv', fill: '#8884d8', ...inputs });
+const bars = (...parts: PolarPart[]): PolarParityCase => ({ chart: 'radial-bar', width: 400, height: 300, data: plainAges, parts, hover: [] });
+
+const RADIAL_BAR_CASES: Record<string, PolarParityCase> = {
+  radialBar: bars(bar()),
+  radialBarRing: { ...bars(bar()), inputs: { innerRadius: '20%', outerRadius: '90%', cx: '40%', cy: 160 } },
+  radialBarDataFill: { ...bars(bar()), data: ages },
+  radialBarCells: bars(bar({ cells: ['red', 'green', 'blue', 'gold'] })),
+  radialBarHalf: { ...bars(bar({ background: true })), inputs: { startAngle: 180, endAngle: 0 } },
+  radialBarClockwise: { ...bars(bar()), inputs: { startAngle: 90, endAngle: -270 } },
+  radialBarBackground: bars(bar({ background: true })),
+  radialBarBackgroundStyled: bars(bar({ background: { fill: 'gold', stroke: 'red' } })),
+  radialBarSize: { ...bars(bar()), inputs: { barSize: 10 } },
+  radialBarOwnSize: bars(bar({ barSize: 12 }), bar({ dataKey: 'pv', fill: '#82ca9d' })),
+  radialBarGaps: { ...bars(bar(), bar({ dataKey: 'pv', fill: '#82ca9d' })), inputs: { barGap: 2, barCategoryGap: '20%' } },
+  radialBarMaxSize: bars(bar({ maxBarSize: 8 })),
+  radialBarTwo: bars(bar(), bar({ dataKey: 'pv', fill: '#82ca9d' })),
+  radialBarStacked: bars(bar({ stackId: 'a' }), bar({ dataKey: 'pv', fill: '#82ca9d', stackId: 'a' })),
+  radialBarHidden: bars(bar(), bar({ dataKey: 'pv', fill: '#82ca9d', hide: true })),
+  radialBarCorner: bars(bar({ cornerRadius: 6 })),
+  radialBarCornerPercent: bars(bar({ cornerRadius: '50%' })),
+  radialBarCornerForced: { ...bars(bar({ cornerRadius: 10, forceCornerRadius: true })), data: [{ name: 'A', uv: 1 }, { name: 'B', uv: 100 }] },
+  radialBarCornerExternal: bars(bar({ cornerRadius: 6, cornerIsExternal: true })),
+  radialBarMinPoint: { ...bars(bar({ minPointSize: 15 })), data: [{ name: 'A', uv: 1 }, { name: 'B', uv: 0 }, { name: 'C', uv: 100 }] },
+  radialBarNegative: { ...bars(bar()), data: [{ name: 'A', uv: -10 }, { name: 'B', uv: 20 }] },
+  radialBarNull: { ...bars(bar({ background: true })), data: [{ name: 'A', uv: null }, { name: 'B', uv: 20 }] },
+  radialBarStroke: bars(bar({ stroke: 'black' })),
+  radialBarMargin: { ...bars(bar()), inputs: { margin: { top: 40, right: 10, bottom: 0, left: 60 } } },
+  radialBarAxes: bars(grid(), angles({ dataKey: undefined, type: 'number' }), radii({ type: 'category', dataKey: 'name' }), bar()),
+  radialBarDomain: bars(angles({ dataKey: undefined, type: 'number', domain: [0, 100], tick: false }), bar({ background: true })),
+  radialBarCircle: bars(grid({ gridType: 'circle' }), bar()),
+  radialBarLabel: bars(bar({ label: true })),
+  radialBarLabelStart: bars(bar({ label: { position: 'insideStart', fill: '#fff' } })),
+  radialBarLabelInsideEnd: { ...bars(bar({ label: { position: 'insideEnd', fill: 'red' } })), inputs: { startAngle: 90, endAngle: -270 } },
+  radialBarLabelEnd: bars(bar({ label: { position: 'end', offset: 10 } })),
+  radialBarLabelList: bars(bar({ labelLists: [{ dataKey: 'name', position: 'outside' }] })),
+  radialBarLegend: { ...bars(bar(), { is: 'Legend' }), data: ages },
+  radialBarLegendTwo: bars(bar({ name: 'first' }), bar({ dataKey: 'pv', fill: '#82ca9d' }), { is: 'Legend' }),
+  radialBarTooltip: { ...bars(bar({ name: 'share' }), bar({ dataKey: 'pv', fill: '#82ca9d' }), TOOLTIP), hover: [[0.55, 0.45], [0.7, 0.5], [0.5, 0.15], [0.02, 0.02]] },
+  radialBarTooltipAxis: { ...bars(radii({ type: 'category', dataKey: 'name' }), bar(), TOOLTIP), hover: [[0.6, 0.45]], inputs: { startAngle: 180, endAngle: 0 } },
+};
+
 export const POLAR_CASES: Record<string, PolarParityCase> = {
+  ...RADIAL_BAR_CASES,
   ...RADAR_CASES,
   pie: pies(pie()),
   pieChartData: { ...pies({ is: 'Pie', dataKey: 'v' }), data },

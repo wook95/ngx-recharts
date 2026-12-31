@@ -14,8 +14,10 @@ import { PolarAngleAxisComponent } from '../polar/polar-angle-axis.component';
 import { PolarGridComponent } from '../polar/polar-grid.component';
 import { PolarRadiusAxisComponent } from '../polar/polar-radius-axis.component';
 import { RadarComponent } from '../polar/radar.component';
+import { RadialBarComponent } from '../polar/radial-bar.component';
 import { PieChartComponent } from './pie-chart.component';
 import { RadarChartComponent } from './radar-chart.component';
+import { RadialBarChartComponent } from './radial-bar-chart.component';
 
 const REFERENCE: Record<string, any> = POLAR_REFERENCE;
 
@@ -34,7 +36,7 @@ function hostOf(c: PolarParityCase): Type<unknown> {
 
   @Component({
     standalone: true,
-    imports: [PieChartComponent, PieComponent, RadarChartComponent, RadarComponent, PolarAngleAxisComponent, PolarRadiusAxisComponent, PolarGridComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
+    imports: [PieChartComponent, PieComponent, RadarChartComponent, RadarComponent, RadialBarChartComponent, RadialBarComponent, PolarAngleAxisComponent, PolarRadiusAxisComponent, PolarGridComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
     template: `<ngx-${c.chart}-chart [width]="c.width" [height]="c.height" ${c.data ? '[data]="c.data"' : ''} ${bind('$any(c.inputs)', c.inputs)}>${parts.join('\n')}</ngx-${c.chart}-chart>`,
   })
   class Host { c = c; }
