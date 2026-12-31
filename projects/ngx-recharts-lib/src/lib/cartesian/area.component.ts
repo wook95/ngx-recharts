@@ -237,7 +237,10 @@ export class AreaComponent implements OnDestroy {
       const [from, to] = stacked?.[index] ?? (isRange ? own : null) ?? [base, own?.[1]];
       const missing = along === null || to === undefined || (own === null && !(stacked && this.connectNulls()));
       const place = Number((along ?? 0).toFixed(1));
-      const [start, end] = [Number(valueScale(from).toFixed(1)), missing ? null : Number(valueScale(to).toFixed(1))];
+      const start = Number(valueScale(from).toFixed(1));
+      const reached = missing ? NaN : Number(valueScale(to).toFixed(1));
+      // Some scales have no place for a value, like zero on a log scale
+      const end = Number.isFinite(start) && Number.isFinite(reached) ? reached : null;
       return {
         ...(vertical ? { x: end, y: place, x0: start, y0: place } : { x: place, y: end, x0: place, y0: start }),
         value: isRange ? item[dataKey] : own?.[1] ?? null,

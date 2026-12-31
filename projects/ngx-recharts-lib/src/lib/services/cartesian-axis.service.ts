@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { createTextMeasure, getAngledWidth, getVisibleTicks, VisibleTick } from '../util/visible-ticks';
+import { createTextMeasure, getAngledWidth, getVisibleTicks, TickTextStyle, VisibleTick } from '../util/visible-ticks';
 import { ScaleLinear } from 'd3-scale';
 import { stack as d3Stack } from 'd3-shape';
 import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
@@ -219,12 +219,15 @@ export class CartesianAxisService {
     return this.axes().get(keyOf(axis, id));
   }
 
-  /** Ticks whose texts have room, measured in the font of an element. The axis and the grid lines share them. */
-  visibleTicks(type: 'x' | 'y', id: AxisId | undefined, element: Element): VisibleTick[] {
+  /**
+   * Ticks whose texts have room. The axis and the grid lines share the rules,
+   * but as in recharts only the axis knows the style of its texts.
+   */
+  visibleTicks(type: 'x' | 'y', id: AxisId | undefined, style?: TickTextStyle): VisibleTick[] {
     const axis = this.axis(type, id);
     if (!axis?.settings.tick) return [];
     const { interval, minTickGap, tickFormatter, unit, angle } = axis.settings;
-    const measure = createTextMeasure(element);
+    const measure = createTextMeasure(style);
     // Texts may use the whole width of the chart, not only the plot area
     const { left, right, top, bottom } = this.layout.totalOffset();
     const [start, end] = type === 'x' ? [-left, this.layout.plotWidth() + right] : [-top, this.layout.plotHeight() + bottom];
@@ -415,7 +418,12 @@ export class CartesianAxisService {
 
     let coordinateAt: (index: number) => number;
     let bandwidth: number | undefined;
-    if (bands) {
+    const own = typeof settings.scale === 'function' ? settings.scale.copy() : undefined;
+    if (own?.bandwidth) {
+      const placed = own.domain(rows.map((_, index) => index)).range(range);
+      bandwidth = placed.bandwidth() as number;
+      coordinateAt = index => placed(index) + bandwidth! / 2;
+    } else if (bands) {
       // One band per row, so repeated names keep their own place
       const step = (range[1] - range[0]) / rows.length;
       bandwidth = Math.abs(step);
@@ -482,11 +490,12 @@ export class CartesianAxisService {
 
     const range = this.range(settings);
     const scale = this.scales.createNumberScale(settings.scale, scaleDomain, range);
-    const shown: (string | number)[] = settings.ticks ?? (isLinear ? values
+    const shown: any[] = settings.ticks ?? (isLinear && tickCount ? values
       // Other scales show the values of the rows along the categories
       : settings.axis === this.categoryAxis() && settings.dataKey
         ? this.rowsOf(settings).flatMap(row => getNullableNumericValue(row, settings.dataKey!) ?? [])
-        : scale.ticks?.(tickCount).map(Number) ?? scale.domain());
+        // Dates on a time scale
+        : scale.ticks?.(tickCount) ?? scale.domain());
     return {
       axisId: String(settings.axisId),
       type: settings.axis,

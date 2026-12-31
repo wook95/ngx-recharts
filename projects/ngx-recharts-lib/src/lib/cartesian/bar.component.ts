@@ -313,6 +313,8 @@ export class BarComponent implements OnDestroy {
       // Ranges float, plain bars grow from zero, or from the end of the axis that is closest to it
       const [from, to] = values?.[index]?.map(clamp) ?? range ?? [base, own?.[1] ?? base];
       const [valueStart, valueEnd] = [valueScale(from), valueScale(to)];
+      // Some scales have no place for a value, like zero on a log scale
+      if (!Number.isFinite(valueStart) || !Number.isFinite(valueEnd)) return [];
       const along = { at: start + slot.offset + Math.min(0, slot.size), size: Math.abs(slot.size) };
       const across = { at: Math.min(valueStart, valueEnd), size: Math.abs(valueStart - valueEnd) };
       const [horizontal, upright] = vertical ? [across, along] : [along, across];

@@ -271,7 +271,9 @@ export class LineComponent implements OnDestroy {
       const value = getNullableNumericValue(item, dataKey);
       // Without a place on the category axis the row interrupts the line, like one without a value
       const place = Number((along ?? 0).toFixed(1));
-      const measure = along === null || value === null ? null : Number(valueScale(value).toFixed(1));
+      const end = value === null ? NaN : Number(valueScale(value).toFixed(1));
+      // Some scales have no place for a value, like zero on a log scale
+      const measure = along === null || !Number.isFinite(end) ? null : end;
       return {
         x: vertical ? measure : place,
         y: vertical ? place : measure,

@@ -80,36 +80,40 @@ function chooseTicks(ticks: Tick[], { interval, minTickGap, start, end, sizeOf }
   return ticks.filter((_, index) => shown.has(index));
 }
 
-let context: CanvasRenderingContext2D | null | undefined;
-const lineHeights = new Map<string, number>();
-
-/** Browsers round it in their own way, so ask for the height of a real line */
-function lineHeight(font: string): number {
-  let height = lineHeights.get(font);
-  if (height === undefined) {
-    const span = document.createElement('span');
-    span.style.cssText = 'position:absolute;top:-20000px;white-space:pre';
-    span.style.font = font;
-    span.textContent = '0';
-    document.body.append(span);
-    height = span.getBoundingClientRect().height;
-    span.remove();
-    lineHeights.set(font, height);
-  }
-  return height;
+/** The part of the text style that recharts takes over from the ticks. The rest comes from the page. */
+export interface TickTextStyle {
+  fontSize: string;
+  letterSpacing: string;
 }
 
-/** Size of a text in the font of an element, undefined where there is no browser to measure it */
-export function createTextMeasure(element: Element): ((text: string) => { width: number; height: number }) | undefined {
+const MAX_REMEMBERED_SIZES = 2000;
+const sizes = new Map<string, { width: number; height: number }>();
+let ruler: HTMLSpanElement | undefined;
+
+/** Size of a text on the page, undefined where there is no browser to measure it */
+export function createTextMeasure(style?: TickTextStyle): ((text: string) => { width: number; height: number }) | undefined {
   if (typeof document === 'undefined') return undefined;
-  context ??= document.createElement('canvas').getContext('2d');
-  if (!context) return undefined;
-  const target = context;
-  const style = getComputedStyle(element.isConnected ? element : document.body);
-  const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const { font, lineHeight, letterSpacing } = getComputedStyle(document.body);
+  const page = [font, lineHeight, letterSpacing, style?.fontSize, style?.letterSpacing].join('|');
   return text => {
-    target.font = font;
-    return { width: target.measureText(text).width, height: lineHeight(font) };
+    const key = `${page}|${text}`;
+    let size = sizes.get(key);
+    if (!size) {
+      if (!ruler) {
+        ruler = document.createElement('span');
+        ruler.setAttribute('aria-hidden', 'true');
+        ruler.style.cssText = 'position:absolute;top:-20000px;left:0;padding:0;margin:0;border:none;white-space:pre';
+      }
+      if (!ruler.isConnected) document.body.append(ruler);
+      ruler.style.fontSize = style?.fontSize ?? '';
+      ruler.style.letterSpacing = style?.letterSpacing ?? '';
+      ruler.textContent = text;
+      const { width, height } = ruler.getBoundingClientRect();
+      size = { width, height };
+      if (sizes.size >= MAX_REMEMBERED_SIZES) sizes.clear();
+      sizes.set(key, size);
+    }
+    return size;
   };
 }
 

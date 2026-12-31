@@ -1,5 +1,7 @@
 import {
   ElementRef,
+  signal,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -8,6 +10,7 @@ import {
   input,
   OnDestroy,
 } from '@angular/core';
+import { TickTextStyle } from '../util/visible-ticks';
 import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
 import { ChartData } from '../core/types';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
@@ -155,7 +158,22 @@ export class CartesianAxisComponent implements OnDestroy {
     return orientation === 'top' || orientation === 'bottom' ? 'x' as const : 'y' as const;
   });
 
+  /** Read from the first drawn text, so page styles count when the axis makes room for its texts */
+  private readonly textMeasureStyle = signal<TickTextStyle | undefined>(undefined, {
+    equal: (a, b) => a?.fontSize === b?.fontSize && a?.letterSpacing === b?.letterSpacing,
+  });
+
   constructor() {
+    afterRenderEffect({
+      earlyRead: () => {
+        this.filteredTicks();
+        const text = this.element.querySelector('.recharts-cartesian-axis-tick-value');
+        if (!text) return;
+        const { fontSize, letterSpacing } = getComputedStyle(text);
+        this.textMeasureStyle.set({ fontSize, letterSpacing });
+      },
+    });
+
     // Effects only hand inputs over. Scales and ticks are computed by the services.
     effect(() => {
       this.responsiveService?.setAxisSpace(this.instanceId, {
@@ -303,7 +321,7 @@ export class CartesianAxisComponent implements OnDestroy {
 
   // Filtered ticks based on interval
   filteredTicks = computed((): { value: any; coordinate: number; textCoordinate?: number }[] => {
-    if (this.axisService) return this.axisService.visibleTicks(this.axisDirection(), this.axisId(), this.element);
+    if (this.axisService) return this.axisService.visibleTicks(this.axisDirection(), this.axisId(), this.textMeasureStyle());
 
     const allTicks = this.ticks();
     const interval = this.interval();

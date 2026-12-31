@@ -3,7 +3,7 @@ import {
   Component,
   computed,
   inject,
-  input, ElementRef } from '@angular/core';
+  input } from '@angular/core';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 
@@ -61,7 +61,6 @@ export class CartesianGridComponent {
     optional: true,
   });
 
-  private readonly element: Element = inject(ElementRef).nativeElement;
   private axisService = inject(CartesianAxisService, { optional: true });
 
   // Recharts API inputs
@@ -114,7 +113,7 @@ export class CartesianGridComponent {
   });
 
   private linesOf(axis: 'x' | 'y', id: string | number, size: number): number[] {
-    const lines = this.axisService!.visibleTicks(axis, id, this.element).map(tick => tick.coordinate);
+    const lines = this.axisService!.visibleTicks(axis, id).map(tick => tick.coordinate);
     return this.syncWithTicks() ? lines : [...lines, ...[0, size].filter(edge => !lines.includes(edge))];
   }
 

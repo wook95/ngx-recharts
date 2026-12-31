@@ -73,8 +73,10 @@ function expectMatchesReference(svg: SVGSVGElement, name: string) {
       .sort((a, b) => a - b));
   expectClose(grid, reference.grid, `${name} grid`);
 
-  const lines = query(svg, '.recharts-line-curve').map(path => pathPoints(path.getAttribute('d')!, (x, y) => absolute(path, x, y)));
-  expectClose(lines, reference.lines.map((d: string | null) => pathPoints(d ?? '')), `${name} lines`);
+  // A line without any point may leave an empty path, which nobody sees
+  const lines = query(svg, '.recharts-line-curve').filter(path => path.getAttribute('d'))
+    .map(path => pathPoints(path.getAttribute('d')!, (x, y) => absolute(path, x, y)));
+  expectClose(lines, reference.lines.filter(Boolean).map((d: string) => pathPoints(d)), `${name} lines`);
   const bars = query(svg, 'g[ngx-bar]')
     .map(group => query(group, '.recharts-bar-rectangle').map(rect =>
       [...absolute(rect, attr(rect, 'x'), attr(rect, 'y')), attr(rect, 'width'), attr(rect, 'height')]))
