@@ -151,4 +151,22 @@ describe('Tooltip options and keys', () => {
     sector('mouseleave', 2);
     expect(text('pie')).toBe('Wed:30');
   });
+
+  it('follows a finger over the rows of a chart and the sectors of a pie', () => {
+    const { fixture, svg, text } = setup();
+    document.body.append(fixture.nativeElement);
+    const touch = (kind: 'line' | 'pie', x: number, y: number) => {
+      svg(kind).scrollIntoView();
+      const { left, top } = svg(kind).getBoundingClientRect();
+      const [clientX, clientY] = [left + x, top + y];
+      svg(kind).dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [new Touch({ identifier: 0, target: svg(kind), clientX, clientY })] }));
+      fixture.detectChanges();
+    };
+    touch('line', 400, 100);
+    expect(text()).toBe('Weda:30');
+    touch('line', 210, 100);
+    expect(text()).toBe('Tuea:20');
+    touch('pie', 205, 150);
+    expect(text('pie')).toBe('Wed:30');
+  });
 });

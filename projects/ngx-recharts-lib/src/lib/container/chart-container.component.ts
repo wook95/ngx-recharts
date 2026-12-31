@@ -48,6 +48,7 @@ interface HoveredPlace { index: number; at: number; point?: { x: number; y: numb
     <div
       class="recharts-wrapper"
       (mousemove)="onMouseMove($event)"
+      (touchmove)="onTouchMove($event)"
       (mouseenter)="onMouseEnter($event)"
       (mouseleave)="onMouseLeave($event)"
       (click)="onClick($event)"
@@ -539,36 +540,28 @@ export class ChartContainerComponent {
   });
 
   onMouseMove(event: MouseEvent) {
+    const coordinate = this.inPlot(event);
+    this.containerMouseMove.emit({ nativeEvent: event, payload: null, index: -1, coordinate });
+    this.movePointer(coordinate);
+  }
+
+  /** A finger moves the tooltip like the mouse. The browser only reports the shape a touch began on, so look which one it is over. */
+  protected onTouchMove({ touches: [touch] }: TouchEvent): void {
+    if (this.chartType() !== 'scatter' && !this.hasShapeTooltip() && this.tooltipConfig().shared !== false) return this.movePointer(this.inPlot(touch));
+    const { clientX, clientY } = touch;
+    document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent('mouseenter', { clientX, clientY }));
+  }
+
+  private inPlot({ clientX, clientY }: { clientX: number; clientY: number }): { x: number; y: number } {
     const rect = this.elementRef.nativeElement.getBoundingClientRect();
-    // Calculate mouse position relative to plot area
-    let offsetLeft = this.margin().left;
-    let offsetTop = this.margin().top;
+    const { left, top } = this.plotOffset();
+    return { x: clientX - rect.left - left, y: clientY - rect.top - top };
+  }
 
-    if (this.responsiveService) {
-      const offset = this.responsiveService.totalOffset();
-      offsetLeft = offset.left;
-      offsetTop = offset.top;
-    }
-
-    const x = event.clientX - rect.left - offsetLeft;
-    const y = event.clientY - rect.top - offsetTop;
-
-    this.containerMouseMove.emit({
-      nativeEvent: event,
-      payload: null,
-      index: -1,
-      coordinate: { x, y },
-    });
-
-    // Check if mouse is within plot area (grid area)
-    const plotWidth = this.plotWidth();
-    const plotHeight = this.plotHeight();
-
-    if (x < 0 || x > plotWidth || y < 0 || y > plotHeight) {
+  private movePointer({ x, y }: { x: number; y: number }): void {
+    if (x < 0 || x > this.plotWidth() || y < 0 || y > this.plotHeight()) {
       this.pointer.set(null);
-      if (this._tooltipService) {
-        this._tooltipService.hideTooltip();
-      }
+      this._tooltipService?.hideTooltip();
       return;
     }
 
@@ -580,12 +573,8 @@ export class ChartContainerComponent {
       return;
     }
 
-    // Find closest data point
     const data = this.categoryRows();
-    if (data.length === 0) {
-      return;
-    }
-
+    if (!data.length) return;
     const [along, at] = this.vertical() ? [y, x] : [x, y];
     const index = this.nearestRow(along, data);
     this.point(index === -1 ? null : { index, at });
@@ -689,25 +678,7 @@ export class ChartContainerComponent {
     if (this.pointer()) this.clicked.set(this.pointer());
     const point = this._tooltipService?.hoveredPoint?.();
     if (point) this.clickedPoint.set(point);
-    const rect = this.elementRef.nativeElement.getBoundingClientRect();
-    let offsetLeft = this.margin().left;
-    let offsetTop = this.margin().top;
-
-    if (this.responsiveService) {
-      const offset = this.responsiveService.totalOffset();
-      offsetLeft = offset.left;
-      offsetTop = offset.top;
-    }
-
-    const x = event.clientX - rect.left - offsetLeft;
-    const y = event.clientY - rect.top - offsetTop;
-
-    this.containerClick.emit({
-      nativeEvent: event,
-      payload: null,
-      index: -1,
-      coordinate: { x, y },
-    });
+    this.containerClick.emit({ nativeEvent: event, payload: null, index: -1, coordinate: this.inPlot(event) });
   }
 
   /** With snapToDataPoint the tooltip sticks to the value closest to the pointer */
