@@ -155,7 +155,7 @@ const files = [
 ];
 const numbers = [{ name: 'A', value: 400 }, { name: 'B', value: 300 }, { name: 'C', value: 200 }, { name: 'D', value: 100 }, { name: 'E', value: 50 }];
 const treemap = (inputs: Record<string, any> = {}, ...parts: PolarPart[]): PolarParityCase =>
-  ({ chart: 'treemap', width: 400, height: 300, data: numbers, inputs: { isAnimationActive: false, ...inputs }, parts, hover: [] });
+  ({ chart: 'treemap', width: 400, height: 300, data: numbers, inputs, parts, hover: [] });
 
 const TREEMAP_CASES: Record<string, PolarParityCase> = {
   treemap: treemap(),

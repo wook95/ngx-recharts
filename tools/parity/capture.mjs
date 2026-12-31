@@ -104,7 +104,7 @@ const { outputFiles } = await esbuild.build({
         const Chart: any = { pie: PieChart, radar: RadarChart, 'radial-bar': RadialBarChart, funnel: FunnelChart, treemap: Treemap }[c.chart as string];
         const kinds: any = { Pie, Radar, RadialBar, Funnel, PolarAngleAxis, PolarRadiusAxis, PolarGrid, Tooltip, Legend };
         render(
-          <Chart width={c.width} height={c.height} data={c.data} {...c.inputs}>
+          <Chart width={c.width} height={c.height} data={c.data} {...(c.chart === 'treemap' ? { isAnimationActive: false } : {})} {...c.inputs}>
             {c.parts.map(({ is, cells, labelLists, ...inputs }: any, i: number) => {
               const Part = kinds[is];
               const props = is === 'Legend' || is.startsWith('Polar') ? inputs : { isAnimationActive: false, ...inputs };
