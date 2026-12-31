@@ -21,6 +21,7 @@ import { PieChartComponent } from './pie-chart.component';
 import { RadarChartComponent } from './radar-chart.component';
 import { RadialBarChartComponent } from './radial-bar-chart.component';
 import { SankeyComponent } from './sankey.component';
+import { SunburstChartComponent } from './sunburst-chart.component';
 import { TreemapComponent } from './treemap.component';
 
 /** Charts that are their own item have no -chart in their names */
@@ -43,7 +44,7 @@ function hostOf(c: PolarParityCase): Type<unknown> {
 
   @Component({
     standalone: true,
-    imports: [PieChartComponent, PieComponent, RadarChartComponent, RadarComponent, RadialBarChartComponent, RadialBarComponent, FunnelChartComponent, FunnelComponent, TreemapComponent, SankeyComponent, PolarAngleAxisComponent, PolarRadiusAxisComponent, PolarGridComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
+    imports: [PieChartComponent, PieComponent, RadarChartComponent, RadarComponent, RadialBarChartComponent, RadialBarComponent, FunnelChartComponent, FunnelComponent, TreemapComponent, SankeyComponent, SunburstChartComponent, PolarAngleAxisComponent, PolarRadiusAxisComponent, PolarGridComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
     template: `<${tagOf(c.chart)} [width]="c.width" [height]="c.height" ${c.data ? '[data]="c.data"' : ''} ${bind('$any(c.inputs)', c.inputs)}>${parts.join('\n')}</${tagOf(c.chart)}>`,
   })
   class Host { c = c; }

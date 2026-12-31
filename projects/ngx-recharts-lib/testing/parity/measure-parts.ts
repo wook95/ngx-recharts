@@ -2,6 +2,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import { expectClose, query, settle, svgOf } from './measure';
 
 const KINDS = {
+  sunburst: '.recharts-sunburst .recharts-sector',
   sankeyLink: '.recharts-sankey-link', sankeyNode: '.recharts-sankey-node',
   treemapNode: '[class*="recharts-treemap-depth"] .recharts-rectangle', treemapArrow: '[class*="recharts-treemap-depth"] .recharts-polygon',
   funnel: '.recharts-funnel-trapezoid path',
@@ -19,7 +20,7 @@ const KINDS = {
   symbol: 'g[ngx-symbols] path',
 };
 /** Shapes whose box says too little about them */
-const LENGTHS = new Set(['sankeyLink', 'funnel', 'radialBar', 'radialBackground', 'pieSector', 'radar', 'polarGridRing', 'angleLine']);
+const LENGTHS = new Set(['sunburst', 'sankeyLink', 'funnel', 'radialBar', 'radialBackground', 'pieSector', 'radar', 'polarGridRing', 'angleLine']);
 
 function measureParts(fixture: ComponentFixture<unknown>) {
   const svg = svgOf(fixture);
@@ -55,7 +56,7 @@ export function expectParts(fixture: ComponentFixture<unknown>, all: any[], what
 export function expectLabels(fixture: ComponentFixture<unknown>, reference: any[] = [], what: string) {
   const svg = svgOf(fixture);
   const origin = svg.getBoundingClientRect();
-  const labels = query(svg, 'text.recharts-label, text.recharts-pie-label-text, [class*="recharts-treemap-depth"] text, text.recharts-radial-bar-label, .recharts-polar-angle-axis-tick text, .recharts-polar-radius-axis-tick text, .recharts-brush-texts text').map(text => {
+  const labels = query(svg, 'text.recharts-label, text.recharts-pie-label-text, .recharts-sunburst text, [class*="recharts-treemap-depth"] text, text.recharts-radial-bar-label, .recharts-polar-angle-axis-tick text, .recharts-polar-radius-axis-tick text, .recharts-brush-texts text').map(text => {
     const box = text.getBoundingClientRect();
     return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };
   });

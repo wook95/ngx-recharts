@@ -8,7 +8,7 @@ export interface PolarPart {
 }
 
 export interface PolarParityCase {
-  chart: 'pie' | 'radar' | 'radial-bar' | 'funnel' | 'treemap' | 'sankey';
+  chart: 'pie' | 'radar' | 'radial-bar' | 'funnel' | 'treemap' | 'sankey' | 'sunburst';
   width: number;
   height: number;
   data?: any;
@@ -196,7 +196,30 @@ const SANKEY_CASES: Record<string, PolarParityCase> = {
   sankeyTooltipCrossing: { ...sankey({}, TOOLTIP), data: crossing, hover: [[0.015, 0.3], [0.17, 0.8]] },
 };
 
+const meals = {
+  name: 'Food', value: 100, children: [
+    { name: 'Fruit', value: 50, fill: '#8fbc8f', children: [{ name: 'Apple', value: 30 }, { name: 'Pear', value: 20, fill: 'gold', children: [{ name: 'Green', value: 12 }] }] },
+    { name: 'Meat', value: 30, children: [{ name: 'Beef', value: 18 }, { name: 'Pork', value: 7 }] },
+    { name: 'Bread', value: 20, fill: 'brown' },
+  ],
+};
+const sunburst = (inputs: Record<string, any> = {}, ...parts: PolarPart[]): PolarParityCase => ({ chart: 'sunburst', width: 400, height: 300, data: meals, inputs, parts, hover: [] });
+
+const SUNBURST_CASES: Record<string, PolarParityCase> = {
+  sunburst: sunburst(),
+  sunburstFlat: { ...sunburst(), data: { name: 'All', value: 10, children: [{ name: 'A', value: 6 }, { name: 'B', value: 4, fill: 'red' }] } },
+  sunburstSized: sunburst({ innerRadius: 20, outerRadius: 100, cx: 150, cy: 120 }),
+  sunburstPadding: sunburst({ padding: 6, ringPadding: 10, stroke: 'black', fill: 'teal' }),
+  sunburstHalf: sunburst({ startAngle: 0, endAngle: 180 }),
+  sunburstTurned: sunburst({ startAngle: 90, endAngle: 360 }),
+  sunburstText: sunburst({ textOptions: { fill: 'red', fontSize: 20 } }),
+  sunburstDataKey: { ...sunburst({ dataKey: 'amount' }), data: { name: 'All', amount: 10, children: [{ name: 'A', amount: 6 }, { name: 'B', amount: 4 }] } },
+  sunburstTooltip: { ...sunburst({}, TOOLTIP), hover: [[0.67, 0.4], [0.5, 0.8], [0.6, 0.12], [0.5, 0.5]] },
+  sunburstTooltipFill: { ...sunburst({ fill: 'teal' }, TOOLTIP), hover: [[0.67, 0.4]] },
+};
+
 export const POLAR_CASES: Record<string, PolarParityCase> = {
+  ...SUNBURST_CASES,
   ...SANKEY_CASES,
   ...TREEMAP_CASES,
   ...FUNNEL_CASES,
