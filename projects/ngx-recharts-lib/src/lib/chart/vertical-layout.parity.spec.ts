@@ -50,16 +50,16 @@ const ITEMS = `
 const CHART = `
   @switch (c().chart) {
     @case ('bar') {
-      <ngx-bar-chart [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'" [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">${ITEMS}</ngx-bar-chart>
+      <ngx-bar-chart [tooltip]="{}" [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'" [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">${ITEMS}</ngx-bar-chart>
     }
     @case ('line') {
-      <ngx-line-chart [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin">${ITEMS}</ngx-line-chart>
+      <ngx-line-chart [tooltip]="{}" [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin">${ITEMS}</ngx-line-chart>
     }
     @case ('area') {
-      <ngx-area-chart [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'">${ITEMS}</ngx-area-chart>
+      <ngx-area-chart [tooltip]="{}" [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'">${ITEMS}</ngx-area-chart>
     }
     @case ('composed') {
-      <ngx-composed-chart [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'" [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">${ITEMS}</ngx-composed-chart>
+      <ngx-composed-chart [tooltip]="{}" [layout]="layout()" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'" [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">${ITEMS}</ngx-composed-chart>
     }
   }`;
 

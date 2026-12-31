@@ -18,7 +18,7 @@ import { TooltipComponent } from '../component/tooltip.component';
 import { ComposedChartComponent } from './composed-chart.component';
 
 const CHART = `
-  <ngx-composed-chart [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'"
+  <ngx-composed-chart [tooltip]="{}" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'"
     [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">
     @for (a of c().xAxes; track $index) {
       <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'" [reversed]="a.reversed ?? false"></svg:g>

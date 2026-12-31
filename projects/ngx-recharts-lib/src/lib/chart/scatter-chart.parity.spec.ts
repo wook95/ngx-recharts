@@ -16,7 +16,7 @@ import { TooltipComponent } from '../component/tooltip.component';
 import { ScatterChartComponent } from './scatter-chart.component';
 
 const CHART = `
-  <ngx-scatter-chart [data]="c().data ?? []" [width]="c().width" [height]="c().height" [margin]="c().margin" [tooltip]="tooltip()">
+  <ngx-scatter-chart [tooltip]="{}" [data]="c().data ?? []" [width]="c().width" [height]="c().height" [margin]="c().margin" [tooltip]="tooltip()">
     @for (a of c().xAxes; track $index) {
       <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'" [domain]="a.domain"
         [reversed]="a.reversed ?? false" [unit]="a.unit" [name]="a.name"></svg:g>

@@ -23,7 +23,7 @@ const imports = [
 ];
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-cartesian-grid></svg:g>
     <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
     <svg:g ngx-bar dataKey="v"></svg:g>
@@ -32,27 +32,27 @@ const imports = [
 class BarHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-area-chart [data]="data" [width]="600" [height]="400">
+  <ngx-area-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
     <svg:g ngx-area dataKey="v" [dot]="true"></svg:g>
   </ngx-area-chart>` })
 class AreaHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-composed-chart [data]="data" [width]="600" [height]="400">
+  <ngx-composed-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
     <svg:g ngx-bar dataKey="v"></svg:g><svg:g ngx-line dataKey="w"></svg:g>
   </ngx-composed-chart>` })
 class ComposedHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="at" type="number"></svg:g><svg:g ngx-bar dataKey="v"></svg:g>
   </ngx-bar-chart>` })
 class NumberXBarHost { data = [{ at: 1, v: 5 }, { at: null, v: 6 }, { at: 2, v: 7 }, { at: 4, v: 8 }]; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="month"></svg:g>
     <svg:g ngx-bar dataKey="v" [stackId]="1"></svg:g><svg:g ngx-bar dataKey="w" stackId="1" [data]="own"></svg:g>
   </ngx-bar-chart>` })
@@ -62,60 +62,60 @@ class RepeatedNamesHost {
 }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-scatter-chart [data]="data" [width]="600" [height]="400">
+  <ngx-scatter-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="v" type="number"></svg:g><svg:g ngx-y-axis dataKey="w" type="number"></svg:g>
     <svg:g ngx-scatter [data]="data" [dataKey]="{ x: 'v', y: 'w' }"></svg:g>
   </ngx-scatter-chart>` })
 class ScatterHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-line-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent">
+  <ngx-line-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400" yDomainMode="independent">
     <svg:g ngx-y-axis dataKey="v"></svg:g>
     <svg:g ngx-line dataKey="v"></svg:g><svg:g ngx-line dataKey="small"></svg:g>
   </ngx-line-chart>` })
 class IndependentHost { data = DATA.map(row => ({ ...row, small: row.w / 1000 })); }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="month" [padding]="{ left: 60, right: 60 }" [reversed]="true"></svg:g>
     <svg:g ngx-bar dataKey="v"></svg:g>
   </ngx-bar-chart>` })
 class ReversedBarHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-composed-chart [data]="data" [width]="600" [height]="400">
+  <ngx-composed-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-y-axis type="category" dataKey="month"></svg:g>
     <svg:g ngx-line dataKey="v"></svg:g><svg:g ngx-bar dataKey="v"></svg:g>
   </ngx-composed-chart>` })
 class CategoryYHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-line-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent">
+  <ngx-line-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400" yDomainMode="independent">
     <svg:g ngx-line dataKey="v" [data]="own"></svg:g>
   </ngx-line-chart>` })
 class IndependentOwnDataHost { data = DATA; own = DATA.map(row => ({ ...row, v: row.v * 100 })); }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-area-chart [data]="data" [width]="600" [height]="400">
+  <ngx-area-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-area dataKey="v" [data]="own" [dot]="true"></svg:g>
   </ngx-area-chart>` })
 class LongAreaHost { data = DATA; own = [...DATA, { month: 'Apr', v: 10, w: 1 }, { month: 'May', v: 20, w: 1 }]; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-composed-chart [data]="data" [width]="600" [height]="400">
+  <ngx-composed-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="month"></svg:g>
     <svg:g ngx-bar dataKey="v"></svg:g><svg:g ngx-line dataKey="v" [data]="own"></svg:g>
   </ngx-composed-chart>` })
 class ShortAxisHost { data = DATA; own = DATA.slice(1); }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-line-chart [data]="data" [width]="600" [height]="400">
+  <ngx-line-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-line dataKey="v" [dot]="false"></svg:g>
   </ngx-line-chart>` })
 class SinglePointHost { data = DATA.slice(0, 1); }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400" yDomainMode="independent">
     <svg:g ngx-y-axis dataKey="v"></svg:g>
     <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
     <svg:g ngx-bar dataKey="big"></svg:g>
@@ -123,7 +123,7 @@ class SinglePointHost { data = DATA.slice(0, 1); }
 class IndependentStackHost { data = DATA.map(row => ({ ...row, big: row.v * 1000 })); }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-composed-chart [data]="data" [width]="600" [height]="400">
+  <ngx-composed-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
     <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
     <svg:g ngx-line dataKey="v"></svg:g>
@@ -131,21 +131,21 @@ class IndependentStackHost { data = DATA.map(row => ({ ...row, big: row.v * 1000
 class ComposedStackHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="month"></svg:g><svg:g ngx-y-axis></svg:g>
     <svg:g ngx-bar dataKey="v"></svg:g><svg:g ngx-bar dataKey="w" [data]="own"></svg:g>
   </ngx-bar-chart>` })
 class OwnDataBarsHost { data = DATA; own = [{ month: 'Apr', w: 200 }, ...[...DATA].reverse()]; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent" stackOffset="expand">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400" yDomainMode="independent" stackOffset="expand">
     <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
     <svg:g ngx-bar dataKey="big"></svg:g>
   </ngx-bar-chart>` })
 class IndependentExpandHost { data = DATA.map(row => ({ ...row, big: row.v * 1000 })); }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400">
     <svg:g ngx-bar dataKey="v"></svg:g><svg:g ngx-bar dataKey="w" [data]="own"></svg:g>
   </ngx-bar-chart>` })
 class OwnDataNoAxisHost {
@@ -154,25 +154,25 @@ class OwnDataNoAxisHost {
 }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="[]" [width]="600" [height]="400"><svg:g ngx-bar dataKey="v" [data]="own"></svg:g></ngx-bar-chart>` })
+  <ngx-bar-chart [tooltip]="{}" [data]="[]" [width]="600" [height]="400"><svg:g ngx-bar dataKey="v" [data]="own"></svg:g></ngx-bar-chart>` })
 class OwnDataWithoutNamesHost { own = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent" stackOffset="expand">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400" yDomainMode="independent" stackOffset="expand">
     <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
     <svg:g ngx-bar dataKey="v"></svg:g>
   </ngx-bar-chart>` })
 class IndependentSameKeyHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-bar-chart [data]="data" [width]="600" [height]="400" stackOffset="expand">
+  <ngx-bar-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400" stackOffset="expand">
     <svg:g ngx-y-axis type="category" dataKey="month"></svg:g>
     <svg:g ngx-bar dataKey="v" stackId="s"></svg:g><svg:g ngx-bar dataKey="w" stackId="s"></svg:g>
   </ngx-bar-chart>` })
 class CategoryYExpandHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
-  <ngx-area-chart [data]="data" [width]="600" [height]="400" yDomainMode="independent" stackOffset="silhouette">
+  <ngx-area-chart [tooltip]="{}" [data]="data" [width]="600" [height]="400" yDomainMode="independent" stackOffset="silhouette">
     <svg:g ngx-area dataKey="v" stackId="s"></svg:g><svg:g ngx-area dataKey="w" stackId="s"></svg:g>
   </ngx-area-chart>` })
 class IndependentSilhouetteHost { data = DATA; }
@@ -347,7 +347,7 @@ describe('Cartesian charts place values where their axes say', () => {
   it('expand fills the plot next to a category y axis', async () => {
     const { all } = await render(CategoryYExpandHost);
     const [v, w] = [bars(all)[0], bars(all)[3]];
-    expect(num(v, 'height') + num(w, 'height')).toBeCloseTo(num(all('g > rect')[0], 'height'), -0.5);
+    expect(num(v, 'height') + num(w, 'height')).toBeCloseTo(num(all('clipPath rect')[0], 'height'), -0.5);
   });
 
   it('independent y domains: stacked areas touch each other', async () => {

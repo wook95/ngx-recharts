@@ -15,7 +15,7 @@ import { TooltipComponent } from '../component/tooltip.component';
 import { AreaChartComponent } from './area-chart.component';
 
 const CHART = `
-  <ngx-area-chart [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'">
+  <ngx-area-chart [tooltip]="{}" [data]="$any(c().data)" [width]="c().width" [height]="c().height" [margin]="c().margin" [stackOffset]="c().stackOffset ?? 'none'">
     @for (a of c().xAxes; track $index) {
       <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'" [reversed]="a.reversed ?? false"></svg:g>
     }

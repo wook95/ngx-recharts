@@ -79,7 +79,8 @@ export class FunnelChartComponent {
   width = input<number>(730);
   height = input<number>(250);
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
-  tooltip = input<TooltipConfig>({});
+  /** Shows a tooltip with these settings, a ngx-tooltip in the chart wins over it */
+  tooltip = input<TooltipConfig | undefined>(undefined);
 
   actualWidth = computed(() => this.container?.width() || this.width());
   actualHeight = computed(() => this.container?.height() || this.height());

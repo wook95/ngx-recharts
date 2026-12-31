@@ -51,20 +51,7 @@ const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>
       (click)="onClick($event)"
     >
       <ngx-recharts-surface [width]="chartWidth()" [height]="chartHeight()">
-        <!-- Chart background -->
-        <svg:rect
-          [attr.width]="chartWidth()"
-          [attr.height]="chartHeight()"
-          fill="#fff"
-        />
         <svg:g [attr.transform]="chartTransform()">
-          <!-- Plot area background -->
-          <svg:rect
-            [attr.width]="plotWidth()"
-            [attr.height]="plotHeight()"
-            fill="white"
-            stroke="#ccc"
-          />
           <!-- Moves to the place of the tooltip among the items, which decides what it covers -->
           <svg:g #cursorLayer pointer-events="none">
             @if (shouldShowCursor() && cursorShape(); as shape) {
@@ -87,7 +74,7 @@ const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>
 
       <!-- Tooltip with service binding -->
       <div class="tooltip-container">
-        @if (_tooltipService) {
+        @if (_tooltipService && hasTooltip()) {
           <ngx-tooltip data-chart-tooltip
             [active]="_tooltipService.active()"
             [payload]="_tooltipService.payload()"
@@ -185,7 +172,9 @@ export class ChartContainerComponent {
   categoryKey = input<string>('name');
 
   // Tooltip configuration (recharts API)
-  tooltip = input<TooltipConfig>({});
+  /** Shows a tooltip without a ngx-tooltip in the chart */
+  tooltip = input<TooltipConfig | undefined>(undefined);
+  protected readonly hasTooltip = computed(() => !!this.tooltipComponent() || !!this.tooltip());
 
   // Merged tooltip configuration with defaults
   // ContentChild Bridge: when user places <ngx-tooltip separator=":"> as a child,
@@ -227,7 +216,7 @@ export class ChartContainerComponent {
   // Cursor computed signals
   shouldShowCursor = computed(() => {
     const tooltipCfg = this.tooltipConfig();
-    if (!tooltipCfg || tooltipCfg.cursor === false) return false;
+    if (!this.hasTooltip() || tooltipCfg.cursor === false) return false;
     return !!(this._tooltipService && this._tooltipService.active());
   });
 

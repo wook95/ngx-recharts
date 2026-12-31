@@ -193,4 +193,26 @@ describe('Parts that recharts coordinates cannot show', () => {
     expect(faint.map(shape => shape.closest('ngx-recharts-wrapper')!.parentElement!.localName + ' ' + (shape.querySelector('[opacity]')?.getAttribute('opacity') ?? shape.style.opacity))).toEqual(
       ['ngx-bar-chart 0.4', 'ngx-scatter-chart 0.4', 'ngx-pie-chart 0.4', 'ngx-funnel-chart 0.4', 'ngx-radial-bar-chart 0.4']);
   });
+
+  it('shows a tooltip and cursor only in charts that ask for them', () => {
+    @Component({
+      standalone: true, imports: [LineChartComponent, LineComponent, TooltipComponent],
+      template: `<ngx-line-chart [data]="data"><svg:g ngx-line dataKey="a"></svg:g></ngx-line-chart>
+        <ngx-line-chart [data]="data" [tooltip]="{ separator: '=' }"><svg:g ngx-line dataKey="a"></svg:g></ngx-line-chart>
+        <ngx-line-chart [data]="data"><svg:g ngx-line dataKey="a"></svg:g><ngx-tooltip></ngx-tooltip></ngx-line-chart>`,
+    })
+    class Host { data = [{ a: 10 }, { a: 5 }]; }
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const charts = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('ngx-line-chart'));
+    for (const chart of charts) {
+      const svg = chart.querySelector('svg')!, box = svg.getBoundingClientRect();
+      svg.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: box.left + 100, clientY: box.top + 100 }));
+    }
+    fixture.detectChanges();
+    const count = (selector: string) => charts.map(chart => chart.querySelectorAll(selector).length);
+    expect(count('.recharts-tooltip-item')).toEqual([0, 1, 1]);
+    expect(count('.recharts-tooltip-cursor')).toEqual([0, 1, 1]);
+    expect(count('.recharts-line-active-dot')).toEqual([1, 1, 1]);
+  });
 });

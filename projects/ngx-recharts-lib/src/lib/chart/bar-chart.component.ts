@@ -127,7 +127,8 @@ export class BarChartComponent {
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
   
   // Tooltip configuration
-  tooltip = input<TooltipConfig>({});
+  /** Shows a tooltip with these settings, a ngx-tooltip in the chart wins over it */
+  tooltip = input<TooltipConfig | undefined>(undefined);
   
   // Use responsive dimensions if available, otherwise fall back to props
   actualWidth = computed(() => {

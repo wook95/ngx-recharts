@@ -75,7 +75,8 @@ export class RadarChartComponent {
   width = input<number>(400);
   height = input<number>(400);
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
-  tooltip = input<TooltipConfig>({});
+  /** Shows a tooltip with these settings, a ngx-tooltip in the chart wins over it */
+  tooltip = input<TooltipConfig | undefined>(undefined);
   cx = input<number | string>('50%');
   cy = input<number | string>('50%');
   innerRadius = input<number | string>(0);

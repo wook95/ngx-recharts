@@ -1,3 +1,4 @@
+import { ChartContainerComponent } from '../container/chart-container.component';
 import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -13,7 +14,7 @@ import { TooltipComponent } from '../component/tooltip.component';
 import { LineChartComponent } from './line-chart.component';
 
 const CHART = `
-  <ngx-line-chart [data]="c().data" [width]="c().width" [height]="c().height" [margin]="c().margin">
+  <ngx-line-chart [tooltip]="{}" [data]="c().data" [width]="c().width" [height]="c().height" [margin]="c().margin">
     @for (a of c().xAxes; track $index) {
       <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [label]="a.label" [orientation]="a.orientation ?? 'bottom'" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'"
         [hide]="a.hide ?? false" [reversed]="a.reversed ?? false" [domain]="a.domain"></svg:g>
@@ -107,12 +108,13 @@ describe('LineChart clipping', () => {
     const svg = svgOf(fixture);
     const line = query(svg, 'g[ngx-line]')[0];
     const clip = query(svg, 'clipPath rect')[0];
-    const plot = query(svg, 'g > rect')[0];
+    const plot = query(svg, 'svg > g')[0];
+    const { plotWidth, plotHeight } = fixture.debugElement.query(By.directive(ChartContainerComponent)).componentInstance;
 
     expect(line.getAttribute('clip-path')).toBe(`url(#${clip.parentElement!.id})`);
     // A clip path uses the coordinates of the element it is applied to.
     expectClose(absolute(line, attr(clip, 'x'), attr(clip, 'y')), absolute(plot, 0, 0), 'clip start');
-    expectClose([attr(clip, 'width'), attr(clip, 'height')], [attr(plot, 'width'), attr(plot, 'height')], 'clip size');
+    expectClose([attr(clip, 'width'), attr(clip, 'height')], [plotWidth(), plotHeight()], 'clip size');
   });
 });
 

@@ -88,8 +88,8 @@ export function measureSymbols(svg: SVGSVGElement) {
 }
 
 export function expectPlotAndAxes(svg: SVGSVGElement, reference: any, name: string) {
-  const plot = query(svg, 'g > rect')[0];
-  const plotStart = absolute(plot, 0, 0);
+  const plot = query(svg, 'clipPath rect')[0];
+  const plotStart = absolute(query(svg, 'svg > g')[0], 0, 0);
   expectClose(
     [...plotStart, attr(plot, 'width'), attr(plot, 'height')],
     [reference.plot.x, reference.plot.y, reference.plot.width, reference.plot.height],
@@ -158,8 +158,7 @@ export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipCompone
 export function hoverCenter(svg: SVGSVGElement, { visible, cursor, box }: any): number {
   if (cursor) return cursorCenter(cursor);
   if (!visible) return NaN;
-  const plot = query(svg, 'g > rect')[0];
-  const right = absolute(plot, attr(plot, 'width'), 0)[0];
+  const right = absolute(query(svg, 'svg > g')[0], attr(query(svg, 'clipPath rect')[0], 'width'), 0)[0];
   // The box moves to the left side when it does not fit on the right one
   const flipped = box.x + box.width + 10;
   return flipped + 10 + box.width > right ? flipped : box.x - 10;

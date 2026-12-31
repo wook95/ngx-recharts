@@ -1,4 +1,6 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TooltipComponent } from '../component/tooltip.component';
 import { SankeyComponent } from './sankey.component';
 
 describe('SankeyComponent', () => {
@@ -11,7 +13,13 @@ describe('SankeyComponent', () => {
   };
 
   it('names nodes and links in the tooltip by nameKey', () => {
-    const fixture = create();
+    @Component({
+      standalone: true, imports: [SankeyComponent, TooltipComponent],
+      template: `<ngx-sankey nameKey="title" [data]="data"><ngx-tooltip></ngx-tooltip></ngx-sankey>`,
+    })
+    class Host { data = { nodes: [{ title: 'From' }, { title: 'To' }], links: [{ source: 0, target: 1, value: 5 }] }; }
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
     const tipOver = (selector: string) => {
       (fixture.nativeElement as Element).querySelector(selector)!.dispatchEvent(new MouseEvent('mouseenter'));
       fixture.detectChanges();

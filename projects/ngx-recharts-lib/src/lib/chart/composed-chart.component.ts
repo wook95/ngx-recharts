@@ -117,7 +117,8 @@ export class ComposedChartComponent {
   /** 'vertical' runs the categories down the y axis and the values along the x axis */
   layoutType = input<CartesianLayout>('horizontal', { alias: 'layout' });
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
-  tooltip = input<TooltipConfig>({});
+  /** Shows a tooltip with these settings, a ngx-tooltip in the chart wins over it */
+  tooltip = input<TooltipConfig | undefined>(undefined);
 
   actualWidth = computed(() => {
     const responsiveWidth = this.container?.width() ?? 0;
