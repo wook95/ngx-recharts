@@ -17,7 +17,7 @@ import { ResponsiveContainerService } from '../services/responsive-container.ser
 import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
 import { TooltipService } from '../services/tooltip.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
-import { ChartDataService, YDomainMode, StackOffsetType } from '../services/chart-data.service';
+import { CartesianLayout, ChartDataService, YDomainMode, StackOffsetType } from '../services/chart-data.service';
 import { CartesianLabelContextService } from '../context/label-context.service';
 import { CartesianLabelListContextService } from '../context/label-list-context.service';
 import { AxisRegistryService } from '../services/axis-registry.service';
@@ -94,6 +94,7 @@ export class ComposedChartComponent {
     effect(() => {
       this.chartDataService.setData(this.data());
       this.chartDataService.setMargin(this.margin());
+      this.chartDataService.setLayout(this.layoutType());
       this.chartDataService.setYDomainMode(this.yDomainMode());
     });
 
@@ -113,6 +114,8 @@ export class ComposedChartComponent {
   stackOffset = input<StackOffsetType>('none');
   width = input<number>(600);
   height = input<number>(400);
+  /** 'vertical' runs the categories down the y axis and the values along the x axis */
+  layoutType = input<CartesianLayout>('horizontal', { alias: 'layout' });
   margin = input<ChartMargin>({ top: 10, right: 5, bottom: 5, left: 5 });
   tooltip = input<TooltipConfig>({});
 

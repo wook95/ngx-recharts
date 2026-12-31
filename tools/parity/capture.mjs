@@ -34,10 +34,11 @@ const { outputFiles } = await esbuild.build({
       import { BAR_CHART_CASES } from './bar-chart.cases';
       import { COMPOSED_CHART_CASES } from './composed-chart.cases';
       import { SCATTER_CHART_CASES } from './scatter-chart.cases';
+      import { VERTICAL_LAYOUT_CASES } from './vertical-layout.cases';
       const Probe = () => { (window as any).plot = usePlotArea(); return null; };
       const colors = ['#111111', '#222222', '#333333', '#444444'];
       let root: any;
-      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES), area: Object.keys(AREA_CHART_CASES), composed: Object.keys(COMPOSED_CHART_CASES), scatter: Object.keys(SCATTER_CHART_CASES) };
+      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES), area: Object.keys(AREA_CHART_CASES), composed: Object.keys(COMPOSED_CHART_CASES), scatter: Object.keys(SCATTER_CHART_CASES), vertical: Object.keys(VERTICAL_LAYOUT_CASES) };
       (window as any).fractions = HOVER_FRACTIONS;
       const render = (chart: any) => {
         root?.unmount();
@@ -82,14 +83,14 @@ const { outputFiles } = await esbuild.build({
           : kind === 'area' ? <Area key={i} {...props} stroke={colors[i]} />
           : <Line key={i} {...props} stroke={colors[i]} />;
       };
-      const showComposed = (c: any) => render(
-          <ComposedChart width={c.width} height={c.height} margin={c.margin} data={c.data} stackOffset={c.stackOffset}
+      const showComposed = (c: any, Chart: any = ComposedChart, layout?: string) => render(
+          <Chart layout={layout} width={c.width} height={c.height} margin={c.margin} data={c.data} stackOffset={c.stackOffset}
             barSize={c.barSize} barGap={c.barGap} barCategoryGap={c.barCategoryGap}>
             {axes(c)}
             {tooltip(c.items)}
             {c.items.map(composedItem)}
             <Probe />
-          </ComposedChart>);
+          </Chart>);
       const showScatter = (c: any) => render(
           <ScatterChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
             {axes(c)}
@@ -99,7 +100,8 @@ const { outputFiles } = await esbuild.build({
             <Probe />
           </ScatterChart>);
       (window as any).show = (kind: string, name: string) =>
-        kind === 'scatter' ? showScatter(SCATTER_CHART_CASES[name]) : kind === 'composed' ? showComposed(COMPOSED_CHART_CASES[name]) : kind === 'bar' ? showBar(BAR_CHART_CASES[name]) : kind === 'area' ? showArea(AREA_CHART_CASES[name]) : showLine(LINE_CHART_CASES[name]);
+        kind === 'vertical' ? showComposed(VERTICAL_LAYOUT_CASES[name], { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart }[VERTICAL_LAYOUT_CASES[name].chart], 'vertical')
+        : kind === 'scatter' ? showScatter(SCATTER_CHART_CASES[name]) : kind === 'composed' ? showComposed(COMPOSED_CHART_CASES[name]) : kind === 'bar' ? showBar(BAR_CHART_CASES[name]) : kind === 'area' ? showArea(AREA_CHART_CASES[name]) : showLine(LINE_CHART_CASES[name]);
       const toValue = (text: string) => (text === '' || isNaN(Number(text)) ? text : Number(text));
       const num = (e: Element, k: string) => Number(e.getAttribute(k));
       const all = (s: string, p: ParentNode = document) => Array.from(p.querySelectorAll(s));
@@ -150,7 +152,7 @@ const { outputFiles } = await esbuild.build({
 const cdp = process.env.CDP_URL;
 const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'chrome' });
 const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
-const reference = { line: {}, bar: {}, area: {}, composed: {}, scatter: {} };
+const reference = { line: {}, bar: {}, area: {}, composed: {}, scatter: {}, vertical: {} };
 try {
   const open = async () => {
     const page = await context.newPage();
@@ -166,14 +168,15 @@ try {
     await page.waitForTimeout(80);
     const { bars, lines, dots, areas, curves, areaDots, symbols, scatterLines, ...still } = await page.evaluate(() => window.measure());
     const hover = [];
-    // Scatter charts react to their points, all others to the place on the x axis
-    const targets = kind === 'scatter' ? symbols.flat() : fractions.map(f => [still.plot.x + still.plot.width * f, still.plot.y + 50]);
+    // Scatter charts react to their points, all others to the place on their category axis
+    const targets = kind === 'scatter' ? symbols.flat()
+      : kind === 'vertical' ? fractions.map(f => [still.plot.x + 50, still.plot.y + still.plot.height * f]) : fractions.map(f => [still.plot.x + still.plot.width * f, still.plot.y + 50]);
     for (const [x, y] of targets) {
       await page.mouse.move(x, y);
       await page.waitForTimeout(60);
       hover.push(await page.evaluate(() => window.measureHover()));
     }
-    return { ...still, ...{ bar: { bars }, area: { areas, curves, dots: areaDots }, line: { lines, dots }, composed: { bars, areas, curves, lines, symbols }, scatter: { symbols, lines: scatterLines } }[kind], hover };
+    return { ...still, ...{ bar: { bars }, area: { areas, curves, dots: areaDots }, line: { lines, dots }, composed: { bars, areas, curves, lines, symbols }, scatter: { symbols, lines: scatterLines }, vertical: { bars, areas, curves, lines, symbols } }[kind], hover };
   };
 
   // Fixed order of cases, measured by several pages at the same time
@@ -194,8 +197,8 @@ try {
 }
 for (const [kind, cases] of Object.entries(reference)) {
   fs.writeFileSync(
-    path.join(parityDir, `${kind}-chart.reference.ts`),
-    `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${kind.toUpperCase()}_CHART_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
+    path.join(parityDir, `${kind === 'vertical' ? 'vertical-layout' : `${kind}-chart`}.reference.ts`),
+    `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${kind === 'vertical' ? 'VERTICAL_LAYOUT' : `${kind.toUpperCase()}_CHART`}_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
   );
   console.log(`captured ${Object.keys(cases).length} ${kind} cases`);
 }

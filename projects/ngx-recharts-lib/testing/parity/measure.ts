@@ -118,7 +118,19 @@ export function moveTo(fixture: ComponentFixture<unknown>, reference: any, fract
   }));
 }
 
-export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipComponent, reference: any, what: string) {
+/** Same for charts with layout="vertical", whose categories run down the y axis */
+export function moveDown(fixture: ComponentFixture<unknown>, reference: any, fraction: number) {
+  const { plot } = reference;
+  const svg = svgOf(fixture);
+  const box = svg.getBoundingClientRect();
+  svg.dispatchEvent(new MouseEvent('mousemove', {
+    bubbles: true,
+    clientX: box.left + plot.x + 50,
+    clientY: box.top + plot.y + plot.height * fraction,
+  }));
+}
+
+export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipComponent, reference: any, what: string, pointer = hoverCenter(svg, reference)) {
   expect(tooltip.shouldShow()).withContext(`${what} visible`).toBe(reference.visible);
   expect(tooltip.displayLabel()).withContext(`${what} label`).toBe(reference.label);
   expect(tooltip.filteredPayload().map(p => [p.name ?? '', Array.isArray(p.value) ? p.value.join(' ~ ') : String(p.value)]))
@@ -133,7 +145,6 @@ export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipCompone
     // Fonts differ, so compare the edges that face the pointer.
     const chart = svg.getBoundingClientRect();
     const rect = box.getBoundingClientRect();
-    const pointer = hoverCenter(svg, reference);
     const facing = (left: number, right: number) => (left > pointer ? left : right);
     expectClose(
       [facing(rect.left - chart.left, rect.right - chart.left), rect.top - chart.top],
@@ -144,13 +155,20 @@ export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipCompone
 }
 
 /** x of the hovered place. recharts has no visible cursor where bars have no room, its box is 10px away from the place then. */
-export function hoverCenter(svg: SVGSVGElement, { cursor, box }: any): number {
+export function hoverCenter(svg: SVGSVGElement, { visible, cursor, box }: any): number {
+  if (!visible) return NaN;
   if (cursor) return cursorCenter(cursor);
   const plot = query(svg, 'g > rect')[0];
   const right = absolute(plot, attr(plot, 'width'), 0)[0];
   // The box moves to the left side when it does not fit on the right one
   const flipped = box.x + box.width + 10;
   return flipped + 10 + box.width > right ? flipped : box.x - 10;
+}
+
+/** y of the cursor of recharts with layout="vertical", again a line or a box */
+export function hoveredRow(d: string): number {
+  const box = /^M [\d.-]+,([\d.-]+) h [\d.-]+ v ([\d.-]+)/.exec(d);
+  return box ? Number(box[1]) + Number(box[2]) / 2 : segments(d)[0][0][1];
 }
 
 /** x of the cursor of recharts, which is a line or, in bar charts, a box around the category */

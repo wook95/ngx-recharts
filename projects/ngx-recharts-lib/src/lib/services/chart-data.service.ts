@@ -4,6 +4,8 @@ import { GraphicalItemRegistryService } from './graphical-item-registry.service'
 
 export type ChartType = 'line' | 'bar' | 'area' | 'composed' | 'pie' | 'radar' | 'radialBar' | 'scatter' | 'funnel';
 export type YDomainMode = 'unified' | 'independent';
+/** Direction the categories run in: along the x axis, or down the y axis with 'vertical' */
+export type CartesianLayout = 'horizontal' | 'vertical';
 export type StackOffsetType = 'expand' | 'none' | 'wiggle' | 'silhouette' | 'sign';
 
 /**
@@ -54,6 +56,7 @@ export class ChartDataService {
   private readonly _barSize = signal<number | undefined>(undefined);
   private readonly _barGap = signal<number>(4);
   private readonly _barCategoryGap = signal<string | number>('10%');
+  private readonly _layout = signal<CartesianLayout>('horizontal');
   private readonly _stackOffset = signal<StackOffsetType>('none');
 
   /** Chart data array distributed from parent chart component */
@@ -78,6 +81,7 @@ export class ChartDataService {
   readonly barCategoryGap = this._barCategoryGap.asReadonly();
 
   /** Stack offset type for stacked bar/area charts */
+  readonly layout = this._layout.asReadonly();
   readonly stackOffset = this._stackOffset.asReadonly();
 
   /**
@@ -138,6 +142,10 @@ export class ChartDataService {
 
   setBarCategoryGap(value: string | number): void {
     this._barCategoryGap.set(value);
+  }
+
+  setLayout(value: CartesianLayout): void {
+    this._layout.set(value);
   }
 
   setStackOffset(value: StackOffsetType): void {
