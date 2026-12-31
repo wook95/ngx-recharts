@@ -228,9 +228,25 @@ const SUNBURST_CASES: Record<string, PolarParityCase> = {
   sunburstTooltipFill: { ...sunburst({ fill: 'teal' }, TOOLTIP), hover: [[0.67, 0.4]] },
 };
 
+const titled = [{ name: 'A', title: 'first', v: 10 }, { name: 'B', title: 'second', v: 6 }];
+/** More nodes in a column than fit with their padding */
+const crowded = {
+  nodes: Array.from({ length: 24 }, (_, i) => ({ name: `N${i}` })),
+  links: Array.from({ length: 36 }, (_, i) => ({ source: i % 12, target: 12 + ((i * 5) % 12), value: 1 + (i % 5) })),
+};
 const looks = [{ fill: 'red' }, { stroke: 'blue', strokeWidth: 3 }, { fill: 'gold', opacity: 0.5 }];
 
 export const POLAR_CASES: Record<string, PolarParityCase> = {
+  radialBarTooltipItemStacked: { ...bars(bar({ stackId: 'a' }), bar({ dataKey: 'pv', fill: '#82ca9d', stackId: 'a' }), { is: 'Tooltip', shared: false }), hover: [[0.5, 0.131], [0.4, 0.2]] },
+  sankeyCrowded: { ...sankey({ nodePadding: 60 }), data: crowded },
+  sankeyRowFill: { ...sankey(), data: { ...flows, nodes: flows.nodes.map(node => ({ ...node, fill: 'red' })) } },
+  funnelNegative: funnels(funnel({ data: [{ name: 'A', v: 10 }, { name: 'B', v: -4 }, { name: 'C', v: 6 }, { name: 'D', v: 3 }] })),
+  funnelLabelNameKey: { ...funnels(funnel({ nameKey: 'title', label: true, data: titled }), TOOLTIP), hover: [[0.5, 0.1]] },
+  funnelTooltipNameless: { ...funnels(funnel({ data: [{ v: 10 }, { v: 6 }] }), TOOLTIP), hover: [[0.5, 0.1]] },
+  treemapTooltipNameless: { ...treemap({}, TOOLTIP), data: [{ value: 10 }, { value: 6 }], hover: [[0.1, 0.1]] },
+  sunburstTooltipNameless: { ...sunburst({}, TOOLTIP), data: { value: 10, children: [{ value: 6 }, { value: 4 }] }, hover: [[0.6, 0.8]] },
+  sunburstTiny: { ...sunburst(), width: 80, height: 60 },
+  treemapEmpty: { ...treemap(), data: [] },
   pieCellLooks: pies(pie({ cells: looks })),
   radialBarCellLooks: bars(bar({ cells: looks })),
   funnelCellLooks: funnels(funnel({ cells: looks })),

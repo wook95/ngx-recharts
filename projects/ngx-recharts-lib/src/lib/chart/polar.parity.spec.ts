@@ -1,4 +1,4 @@
-import { Component, Type } from '@angular/core';
+import { Component, signal, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AXIS_CSS } from '../../../testing/parity/axis.cases';
 import { query, settle, svgOf } from '../../../testing/parity/measure';
@@ -82,8 +82,25 @@ describe('Parity of charts without axes with recharts 3.3.0', () => {
       expectLegend(fixture, legend, name);
       // recharts puts the tooltip of a single radial bar into the corner of the chart, here it is at the bar
       const { hover } = REFERENCE[name];
-      const places = name === 'radialBarTooltipItem' ? hover.map((step: any) => ({ ...step, tooltip: step.tooltip && { ...step.tooltip, box: undefined } })) : hover;
+      const places = name.startsWith('radialBarTooltipItem') ? hover.map((step: any) => ({ ...step, tooltip: step.tooltip && { ...step.tooltip, box: undefined } })) : hover;
       await expectHovers(fixture, c.hover, { ...REFERENCE[name], hover: places }, name);
     });
   }
+
+  it('draws radars and radial bars that are placed under a condition', () => {
+    @Component({
+      standalone: true,
+      imports: [RadarChartComponent, RadarComponent, RadialBarChartComponent, RadialBarComponent],
+      template: `<ngx-radar-chart [data]="data">@if (shown()) { <svg:g ngx-radar dataKey="a"></svg:g> }</ngx-radar-chart>
+        <ngx-radial-bar-chart [data]="data">@if (shown()) { <svg:g ngx-radial-bar dataKey="a"></svg:g> }</ngx-radial-bar-chart>`,
+    })
+    class Host { data = [{ a: 3 }, { a: 5 }, { a: 4 }]; shown = signal(true); }
+    const fixture = TestBed.createComponent(Host);
+    const count = () => ['.recharts-radar-polygon path', '.recharts-radial-bar-sector'].map(shape => (fixture.nativeElement as HTMLElement).querySelectorAll(shape).length);
+    fixture.detectChanges();
+    expect(count()).toEqual([1, 3]);
+    fixture.componentInstance.shown.set(false);
+    fixture.detectChanges();
+    expect(count()).toEqual([0, 0]);
+  });
 });
