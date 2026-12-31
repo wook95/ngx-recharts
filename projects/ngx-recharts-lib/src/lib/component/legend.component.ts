@@ -34,7 +34,6 @@ export interface LegendPayload {
         [payload]="resolvedPayload()"
         [layout]="layout()"
         [align]="align()"
-        [verticalAlign]="verticalAlign()"
         [iconSize]="iconSize()"
         [iconType]="iconType()"
         [inactiveColor]="inactiveColor()"

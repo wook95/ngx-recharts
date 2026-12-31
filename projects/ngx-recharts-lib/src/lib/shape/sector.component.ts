@@ -19,6 +19,7 @@ import { mathSign, polarToCartesian, resolvePercent } from '../util/polar-utils'
         [attr.fill]="fill()"
         [attr.stroke]="stroke()"
         [attr.stroke-width]="strokeWidth()"
+        [attr.opacity]="opacity()"
         [class]="className()"
         [style]="animationStyle()"
         (click)="sectorClick.emit($event)"
@@ -48,6 +49,7 @@ export class SectorComponent {
   fill = input<string>('#ccc');
   stroke = input<string>('none');
   strokeWidth = input<number>(1);
+  opacity = input<number | undefined>(undefined);
   className = input<string>('');
 
   sectorClick = output<MouseEvent>();

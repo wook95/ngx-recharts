@@ -17,6 +17,7 @@ import {
         [attr.fill]="fill()"
         [attr.stroke]="stroke()"
         [attr.stroke-width]="strokeWidth()"
+        [attr.opacity]="opacity()"
         [class]="className()"
         [style]="animationStyle()"
         (click)="trapezoidClick.emit($event)"
@@ -39,6 +40,7 @@ export class TrapezoidComponent {
   fill = input<string>('#ccc');
   stroke = input<string>('none');
   strokeWidth = input<number>(1);
+  opacity = input<number | undefined>(undefined);
   className = input<string>('');
 
   trapezoidClick = output<MouseEvent>();

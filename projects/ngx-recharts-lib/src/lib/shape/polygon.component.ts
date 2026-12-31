@@ -66,24 +66,27 @@ export class PolygonComponent {
   });
 
   /** Path for plain polygon (outline or filled without baseline). */
-  pathData = computed(() => {
-    const pts = this.points();
-    if (pts.length === 0) return '';
-
-    const commands = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`);
-    commands.push('Z');
-    return commands.join(' ');
-  });
+  pathData = computed(() => (this.points().length ? polygonPath(this.points(), this.connectNulls()) : ''));
 
   /** Path for filled area between points and baseLinePoints. */
   areaPathData = computed(() => {
-    const pts = this.points();
     const base = this.baseLinePoints();
-    if (pts.length === 0 || !base || base.length === 0) return '';
-
-    // Forward along points, then reverse along baseLinePoints to close the area.
-    const forward = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`);
-    const backward = [...base].reverse().map(p => `L ${p.x} ${p.y}`);
-    return [...forward, ...backward, 'Z'].join(' ');
+    if (!this.points().length || !base?.length) return '';
+    return `${this.pathData().replace(/Z$/, '')}L${polygonPath([...base].reverse(), this.connectNulls()).slice(1)}`;
   });
+}
+
+/** Closed line through the points. A missing one leaves a gap, unless the gaps are connected. */
+export function polygonPath(points: { x: number; y: number }[], connectNulls: boolean): string {
+  const isDrawn = (point?: { x: number }) => !!point && !isNaN(point.x);
+  let parts: { x: number; y: number }[][] = [[]];
+  for (const point of points) {
+    if (isDrawn(point)) parts[parts.length - 1].push(point);
+    else if (parts[parts.length - 1].length) parts.push([]);
+  }
+  if (isDrawn(points[0])) parts[parts.length - 1].push(points[0]);
+  if (!parts[parts.length - 1].length) parts = parts.slice(0, -1);
+  if (connectNulls) parts = [parts.flat()];
+  const path = parts.map(part => (part.length ? `M${part.map(({ x, y }) => `${x},${y}`).join('L')}` : '')).join('');
+  return parts.length === 1 ? `${path}Z` : path;
 }

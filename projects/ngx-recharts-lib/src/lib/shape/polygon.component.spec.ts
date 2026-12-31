@@ -38,9 +38,9 @@ describe('PolygonComponent', () => {
     fixture.detectChanges();
 
     const pathData = fixture.componentInstance.pathData();
-    expect(pathData).toContain('M 0 0');
-    expect(pathData).toContain('L 50 100');
-    expect(pathData).toContain('L 100 0');
+    expect(pathData).toContain('M0,0');
+    expect(pathData).toContain('L50,100');
+    expect(pathData).toContain('L100,0');
     expect(pathData).toContain('Z');
   });
 
@@ -54,7 +54,7 @@ describe('PolygonComponent', () => {
 
     expect(fixture.componentInstance.hasBaseLinePoints()).toBeTrue();
     const areaPath = fixture.componentInstance.areaPathData();
-    expect(areaPath).toContain('M 0 0');
+    expect(areaPath).toContain('M0,0');
     expect(areaPath).toContain('Z');
   });
 

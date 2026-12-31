@@ -105,16 +105,12 @@ export class LineChartComponent {
 
   // Inputs
   data = input.required<ChartData[]>();
-  dataKey = input<string>('value');
   yDomainMode = input<YDomainMode>('unified');
   width = input<number>(600);
   height = input<number>(400);
   /** 'vertical' runs the categories down the y axis and the values along the x axis */
   layoutType = input<CartesianLayout>('horizontal', { alias: 'layout' });
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
-  stroke = input<string>('#8884d8');
-  xAxisLabel = input<string>();
-  yAxisLabel = input<string>();
   
   // Tooltip configuration
   tooltip = input<TooltipConfig>({});

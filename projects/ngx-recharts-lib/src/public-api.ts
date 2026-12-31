@@ -41,7 +41,6 @@ export * from './lib/cartesian/y-axis.component';
 export * from './lib/cartesian/z-axis.component';
 export * from './lib/cartesian/line.component';
 export * from './lib/cartesian/bar.component';
-export * from './lib/cartesian/bar-stack.component';
 export * from './lib/cartesian/area.component';
 export * from './lib/cartesian/scatter.component';
 export * from './lib/cartesian/cartesian-axis.component';

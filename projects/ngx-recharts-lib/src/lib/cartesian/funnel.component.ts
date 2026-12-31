@@ -19,7 +19,7 @@ import { GraphicalItemRegistryService } from '../services/graphical-item-registr
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 import { createChartDimensions } from '../shared/chart-dimensions';
 import { TrapezoidComponent } from '../shape/trapezoid.component';
-import { CellComponent } from '../component/cell.component';
+import { CellComponent, CellLook, cellLook } from '../component/cell.component';
 
 export interface FunnelSegment {
   x: number;
@@ -34,7 +34,7 @@ export interface FunnelSegment {
   /** Row of the segment */
   payload: any;
   /** Color of a cell or row, the labels take it but not the color of the whole funnel */
-  labelFill?: string;
+  look?: CellLook;
 }
 
 @Component({
@@ -49,7 +49,7 @@ export interface FunnelSegment {
         @for (segment of segments(); track $index) {
           <svg:g class="recharts-funnel-trapezoid">
             <svg:g ngx-trapezoid className="recharts-trapezoid" [x]="segment.x" [y]="segment.y" [upperWidth]="segment.upperWidth" [lowerWidth]="segment.lowerWidth" [height]="segment.height"
-              [fill]="segment.fill" [stroke]="segment.stroke" [isAnimationActive]="isAnimationActive()" [animationBegin]="animationBegin()" [animationDuration]="animationDuration()" [animationEasing]="animationEasing()"
+              [fill]="segment.fill" [stroke]="segment.stroke" [strokeWidth]="segment.look?.strokeWidth ?? 1" [opacity]="segment.look?.opacity" [class]="segment.look?.className" [isAnimationActive]="isAnimationActive()" [animationBegin]="animationBegin()" [animationDuration]="animationDuration()" [animationEasing]="animationEasing()"
               (trapezoidClick)="handleFunnelClick($event, segment, $index)"
               (trapezoidMouseDown)="handleFunnelMouseDown($event, segment, $index)"
               (trapezoidMouseUp)="handleFunnelMouseUp($event, segment, $index)"
@@ -269,6 +269,7 @@ export class FunnelComponent implements OnDestroy, LabelListHost {
       const value = Number(values[index]);
       const next = index < last ? Number(values[index + 1]) : this.lastShapeType() === 'rectangle' ? value : 0;
       const [upper, lower] = [(value / max) * fullWidth, (next / max) * fullWidth];
+      const look = cellLook(cells[index], row);
       const isReversed = this.reversed();
       const place = isReversed ? last - index : index;
       // recharts adds the top margin to x and the left one to y, plus 25 pixels on both sides
@@ -279,9 +280,9 @@ export class FunnelComponent implements OnDestroy, LabelListHost {
         upperWidth: isReversed ? lower : upper,
         lowerWidth: isReversed ? upper : lower,
         height: rowHeight,
-        fill: String(cells[index]?.fill() ?? row.fill ?? this.fill()),
-        stroke: String(cells[index]?.stroke() ?? row.stroke ?? this.stroke()),
-        labelFill: cells[index]?.fill() ?? row.fill,
+        fill: String(look.fill ?? this.fill()),
+        stroke: String(look.stroke ?? this.stroke()),
+        look,
         value,
         name: String(row[this.nameKey()] ?? index),
         payload: row,
@@ -289,6 +290,6 @@ export class FunnelComponent implements OnDestroy, LabelListHost {
     });
   });
 
-  readonly labelEntries = computed<LabelListEntry[]>(() => this.segments().map(({ x, y, upperWidth, height, name, payload, labelFill }) =>
-    ({ ...labelEntry(name, payload, { x, y, width: upperWidth, height }), fill: labelFill })));
+  readonly labelEntries = computed<LabelListEntry[]>(() => this.segments().map(({ x, y, upperWidth, height, name, payload, look }) =>
+    ({ ...labelEntry(name, payload, { x, y, width: upperWidth, height }), fill: look?.fill })));
 }

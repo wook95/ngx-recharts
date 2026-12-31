@@ -112,7 +112,6 @@ export class CartesianAxisComponent implements OnDestroy {
   width = input<number>(0);
   height = input<number>(0);
   orientation = input<AxisOrientation>('bottom');
-  viewBox = input<ViewBox>({ x: 0, y: 0, width: 0, height: 0 });
   axisLine = input<boolean | object>(true);
   tickLine = input<boolean | object>(true);
   minTickGap = input<number>(5);

@@ -7,7 +7,7 @@ import {
   input,
   OnDestroy,
   output, contentChildren } from '@angular/core';
-import { CellComponent } from '../component/cell.component';
+import { CellComponent, CellLook, cellLook } from '../component/cell.component';
 import { LABEL_LIST_HOST, LabelListHost } from '../component/label-list-host';
 import { LabelListEntry } from '../context/label-list-context.service';
 import { OwnLabelsComponent } from '../component/own-label.component';
@@ -32,7 +32,7 @@ export interface RadialBarEntry {
   stroke?: string;
   payload?: any;
   /** Color of a cell or row, the labels take it but not the color of the whole bar */
-  labelFill?: string;
+  look?: CellLook;
 }
 
 @Component({
@@ -56,7 +56,7 @@ export interface RadialBarEntry {
         @for (bar of bars(); track $index) {
           <svg:g ngx-sector className="recharts-radial-bar-sector" [cx]="centerX()" [cy]="centerY()" [innerRadius]="bar.innerRadius" [outerRadius]="bar.outerRadius"
             [startAngle]="bar.startAngle" [endAngle]="bar.endAngle" [cornerRadius]="cornerRadius()" [forceCornerRadius]="forceCornerRadius()" [cornerIsExternal]="cornerIsExternal()"
-            [fill]="bar.fill" [stroke]="bar.stroke ?? 'none'"
+            [fill]="bar.fill" [stroke]="bar.stroke ?? 'none'" [strokeWidth]="bar.look?.strokeWidth ?? 1" [opacity]="bar.look?.opacity" [class]="bar.look?.className"
             [isAnimationActive]="isAnimationActive()" [animationBegin]="animationBegin()" [animationDuration]="animationDuration()" [animationEasing]="animationEasing()"
             (sectorClick)="handleRadialBarClick($event, bar, $index)"
             (sectorMouseDown)="handleRadialBarMouseDown($event, bar, $index)"
@@ -255,12 +255,10 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
   /** Rows with their colors: a cell wins over the row, the row over the bar */
   private readonly rows = computed(() => {
     const cells = this.cells();
-    return (this.data().length ? this.data() : this.chartDataService?.data() ?? []).map((row: any, i: number) => ({
-      row,
-      labelFill: cells[i]?.fill() ?? row.fill,
-      fill: String(cells[i]?.fill() ?? row.fill ?? this.fill()),
-      stroke: String(cells[i]?.stroke() ?? row.stroke ?? this.stroke()),
-    }));
+    return (this.data().length ? this.data() : this.chartDataService?.data() ?? []).map((row: any, i: number) => {
+      const look = cellLook(cells[i], row);
+      return { row, look, fill: String(look.fill ?? this.fill()), stroke: String(look.stroke ?? this.stroke()) };
+    });
   });
 
   bars = computed<RadialBarEntry[]>(() => {
@@ -281,7 +279,7 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
     const [low, high] = angles.domain;
     const base = low > 0 ? low : high < 0 ? high : 0;
 
-    return this.rows().flatMap(({ row, fill, stroke, labelFill }, index): RadialBarEntry[] => {
+    return this.rows().flatMap(({ row, fill, stroke, look }, index): RadialBarEntry[] => {
       const center = radii.position(row, index);
       if (center === undefined) return [];
       const value = row[this.dataKey()];
@@ -291,12 +289,12 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
       const missing = Math.abs(this.minPointSize()) - Math.abs(endAngle - startAngle);
       if (this.minPointSize() && missing > 0) endAngle += mathSign(endAngle - startAngle || this.minPointSize()) * missing;
       const innerRadius = center - radii.bandwidth / 2 + slot.offset;
-      return [{ innerRadius, outerRadius: innerRadius + slot.size, startAngle, endAngle, fill, stroke, labelFill, name: String(row.name ?? index), value: stacked ? [from, to] as any : Array.isArray(value) ? value[1] : value, payload: row }];
+      return [{ innerRadius, outerRadius: innerRadius + slot.size, startAngle, endAngle, fill, stroke, look, name: String(row.name ?? index), value: stacked ? [from, to] as any : Array.isArray(value) ? value[1] : value, payload: row }];
     });
   });
 
-  readonly labelEntries = computed<LabelListEntry[]>(() => this.bars().map(({ value, payload, labelFill, innerRadius, outerRadius, startAngle, endAngle }) => ({
-    value, payload, fill: labelFill,
+  readonly labelEntries = computed<LabelListEntry[]>(() => this.bars().map(({ value, payload, look, innerRadius, outerRadius, startAngle, endAngle }) => ({
+    value, payload, fill: look?.fill,
     viewBox: { cx: this.centerX(), cy: this.centerY(), innerRadius, outerRadius, startAngle, endAngle, clockWise: false },
   } as LabelListEntry)));
 }

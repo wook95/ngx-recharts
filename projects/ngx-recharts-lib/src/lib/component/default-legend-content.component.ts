@@ -74,7 +74,6 @@ export class DefaultLegendContentComponent {
   payload = input<LegendPayload[]>([]);
   layout = input<LegendLayout>('horizontal');
   align = input<LegendAlign>('center');
-  verticalAlign = input<LegendVerticalAlign>('middle');
   iconSize = input<number>(14);
   iconType = input<'line' | 'plainline' | 'square' | 'rect' | 'circle' | 'cross' | 'diamond' | 'star' | 'triangle' | 'wye'>();
   inactiveColor = input<string>('#ccc');

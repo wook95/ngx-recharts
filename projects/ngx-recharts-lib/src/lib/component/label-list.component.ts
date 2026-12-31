@@ -57,7 +57,6 @@ export class LabelListComponent {
   formatter = input<(label: any) => any>();
   content = input<TemplateRef<any>>();
   id = input<string>();
-  clockWise = input<boolean>(false);
   points = input<Array<{ x: number; y: number; width?: number; height?: number; value?: number | string }>>([]);
 
   // Check if content template should be rendered

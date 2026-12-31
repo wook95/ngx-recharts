@@ -14,7 +14,7 @@ import { PolarCoordinateService } from '../services/polar-coordinate.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { ChartDataService } from '../services/chart-data.service';
 import { SectorComponent } from '../shape/sector.component';
-import { CellComponent } from '../component/cell.component';
+import { CellComponent, cellLook } from '../component/cell.component';
 import { LABEL_LIST_HOST, LabelListHost } from '../component/label-list-host';
 import { TextComponent } from '../component/text.component';
 import { LabelListEntry } from '../context/label-list-context.service';
@@ -62,7 +62,9 @@ export type PieLabelLine = boolean | { stroke?: string; strokeWidth?: number; st
           [cornerRadius]="cornerRadius()"
           [fill]="sector.fill"
           [stroke]="sector.stroke"
-          [strokeWidth]="strokeWidth()"
+          [strokeWidth]="looks()[$index].strokeWidth ?? strokeWidth()"
+          [opacity]="looks()[$index].opacity"
+          [class]="looks()[$index].className"
           [isAnimationActive]="isAnimationActive()"
           [animationBegin]="animationBegin()"
           [animationDuration]="animationDuration()"
@@ -187,13 +189,15 @@ export class PieComponent implements OnDestroy, LabelListHost {
     return this.chartDataService?.data() ?? [];
   });
 
+  protected readonly looks = computed(() => this.resolvedData().map((row, index) => cellLook(this.cells()[index], row)));
+
   /** Rows with their colors: a cell wins over the row, the row over the pie */
   private readonly rows = computed(() => {
-    const cells = this.cells();
+    const looks = this.looks();
     return this.resolvedData().map((row, i) => ({
       row,
-      fill: String(cells[i]?.fill() ?? row?.fill ?? this.fill()),
-      stroke: String(cells[i]?.stroke() ?? row?.stroke ?? this.stroke()),
+      fill: String(looks[i].fill ?? this.fill()),
+      stroke: String(looks[i].stroke ?? this.stroke()),
     }));
   });
 

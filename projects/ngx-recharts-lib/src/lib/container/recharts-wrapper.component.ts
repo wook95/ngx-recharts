@@ -43,7 +43,6 @@ export class RechartsWrapperComponent {
   // Inputs
   width = input<number | string>('100%');
   height = input<number | string>('100%');
-  className = input<string>('');
   
   // Computed styles
   wrapperStyle = computed(() => ({

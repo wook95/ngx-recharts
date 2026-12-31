@@ -7,7 +7,9 @@ import {
   input,
   OnDestroy,
   output,
+  contentChildren,
 } from '@angular/core';
+import { CellComponent, cellLook } from '../component/cell.component';
 import { LABEL_LIST_HOST, labelEntry } from '../component/label-list-host';
 import { ChartMouseEvent } from '../core/event-types';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
@@ -47,14 +49,18 @@ export interface ScatterPoint {
       }
       <ng-content select="[ngx-error-bar]" />
       @for (point of scatterPoints(); track $index) {
+        @let look = looks()[$index];
         @if (point.x !== null && point.y !== null) {
         <svg:g ngx-symbols
           [type]="shape()"
           [cx]="point.x"
           [cy]="point.y"
           [size]="point.size ?? 64"
-          [fill]="fill()"
-          [stroke]="stroke() ?? 'none'"
+          [class]="look.className"
+          [opacity]="look.opacity"
+          [fill]="look.fill ?? fill()"
+          [stroke]="look.stroke ?? stroke() ?? 'none'"
+          [strokeWidth]="look.strokeWidth ?? 1"
           [isAnimationActive]="isAnimationActive()"
           [animationBegin]="animationBegin()"
           [animationDuration]="animationDuration()"
@@ -287,6 +293,9 @@ export class ScatterComponent implements OnDestroy {
     const yScale = this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, yKey), [plotArea.height, 0]);
     return data.map(payload => ({ x: xScale(Number(payload[xKey] ?? 0)), y: yScale(Number(payload[yKey] ?? 0)), payload }));
   });
+
+  private readonly cells = contentChildren(CellComponent);
+  protected readonly looks = computed(() => this.resolvedData().map((row, index) => cellLook(this.cells()[index], row)));
 
   linePoints = computed(() =>
     this.lineType() === 'fitting' ? fittingLine(this.scatterPoints()) : this.scatterPoints());

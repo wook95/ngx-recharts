@@ -7,7 +7,9 @@ import {
   input,
   OnDestroy,
   output,
+  contentChildren,
 } from '@angular/core';
+import { CellComponent, cellLook } from '../component/cell.component';
 import { LABEL_LIST_HOST, labelEntry } from '../component/label-list-host';
 import { OwnLabelsComponent } from '../component/own-label.component';
 import { ChartData, getValueRange } from '../core/types';
@@ -57,6 +59,7 @@ export interface BarRect {
         }
       }
       @for (bar of bars(); track $index) {
+        @let look = looks()[bar.index];
         @if (bar.width > 0 && bar.height > 0) {
 @if (hasOwnCorners()) {
         <svg:path
@@ -66,9 +69,11 @@ export interface BarRect {
           [attr.y]="bar.y"
           [attr.width]="bar.width"
           [attr.height]="bar.height"
-          [attr.fill]="fill()"
-          [attr.stroke]="stroke()"
-          [attr.stroke-width]="strokeWidth()"
+          [class]="look.className"
+          [style.opacity]="look.opacity"
+          [attr.fill]="look.fill ?? fill()"
+          [attr.stroke]="look.stroke ?? stroke()"
+          [attr.stroke-width]="look.strokeWidth ?? strokeWidth()"
           [style]="bar.index === activeRow() ? styleOf(activeBar()) : null"
           [style.transition]="isAnimationActive() ? 'all ' + animationDuration() + 'ms ' + animationEasing() + ' ' + animationBegin() + 'ms' : null"
           (click)="handleBarClick($event, bar.payload, $index)"
@@ -86,9 +91,11 @@ export interface BarRect {
           [attr.y]="bar.y"
           [attr.width]="bar.width"
           [attr.height]="bar.height"
-          [attr.fill]="fill()"
-          [attr.stroke]="stroke()"
-          [attr.stroke-width]="strokeWidth()"
+          [class]="look.className"
+          [style.opacity]="look.opacity"
+          [attr.fill]="look.fill ?? fill()"
+          [attr.stroke]="look.stroke ?? stroke()"
+          [attr.stroke-width]="look.strokeWidth ?? strokeWidth()"
           [attr.rx]="resolvedRadius()"
           [attr.ry]="resolvedRadius()"
           [style]="bar.index === activeRow() ? styleOf(activeBar()) : null"
@@ -258,10 +265,13 @@ export class BarComponent implements OnDestroy {
   /** Middle of the bars with the numbers error bars start from */
   readonly errorPoints = computed((): ErrorBarPoint[] => this.bars().map(({ x, y, width, height, end, payload }) => ({ x: x + width / 2, y: y + height / 2, value: this.vertical() ? { x: end, y: null } : { x: null, y: end }, row: payload })));
 
-  readonly labelEntries = computed(() => this.bars().map(({ x, y, width, height, flipped, end, payload }) => labelEntry(end, payload,
+  readonly labelEntries = computed(() => this.bars().map(({ index, x, y, width, height, flipped, end, payload }) => ({ ...labelEntry(end, payload,
     !flipped ? { x, y, width, height }
       : this.vertical() ? { x: x + width, y, width: -width, height } : { x, y: y + height, width, height: -height },
-    this.dims.plotArea())));
+    this.dims.plotArea()), fill: this.looks()[index].fill })));
+
+  private readonly cells = contentChildren(CellComponent);
+  protected readonly looks = computed(() => this.resolvedData().map((row, index) => cellLook(this.cells()[index], row)));
 
   resolvedData = computed(() => {
     const explicit = this.data();

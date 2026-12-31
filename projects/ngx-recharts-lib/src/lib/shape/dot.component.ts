@@ -40,7 +40,6 @@ export class DotComponent {
   stroke = input<string>('none');
   strokeWidth = input<number>(1);
   className = input<string>('');
-  clipDot = input<boolean>(true);
 
   // Animation inputs
   isAnimationActive = input<boolean>(true);

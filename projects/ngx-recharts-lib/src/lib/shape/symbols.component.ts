@@ -60,6 +60,7 @@ export function getSymbolPath(type: string, size: number, sizeType: 'area' | 'di
       [attr.fill]="fill()"
       [attr.stroke]="stroke()"
       [attr.stroke-width]="strokeWidth()"
+      [attr.opacity]="opacity()"
       [attr.transform]="transform()"
       [style]="animationStyle()"
       (click)="symbolClick.emit($event)"
@@ -81,6 +82,7 @@ export class SymbolsComponent {
   fill = input<string>('#ccc');
   stroke = input<string>('none');
   strokeWidth = input<number>(1);
+  opacity = input<number | undefined>(undefined);
   className = input<string>('');
 
   // Animation inputs

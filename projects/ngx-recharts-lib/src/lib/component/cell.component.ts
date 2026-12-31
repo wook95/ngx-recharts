@@ -1,10 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * Data-only component for customizing individual cells/sectors in charts.
- * Parent components (Pie, Treemap, Funnel) query cells using:
- *   cells = contentChildren(CellComponent);
- * Each Cell's fill/stroke overrides the parent's default for that data index.
+ * Look of one bar, point, sector or trapezoid: the first cell belongs to the first row of its parent and so on.
  */
 @Component({
   selector: 'ngx-cell',
@@ -20,3 +17,20 @@ export class CellComponent {
   opacity = input<number>();
   className = input<string>('');
 }
+
+export interface CellLook {
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  opacity?: number;
+  className?: string;
+}
+
+/** What a cell says about the look of its shape, or else the row itself */
+export const cellLook = (cell?: CellComponent, row?: any): CellLook => ({
+  fill: cell?.fill() ?? row?.fill,
+  stroke: cell?.stroke() ?? row?.stroke,
+  strokeWidth: cell?.strokeWidth() ?? row?.strokeWidth,
+  opacity: cell?.opacity() ?? row?.opacity,
+  className: cell?.className(),
+});

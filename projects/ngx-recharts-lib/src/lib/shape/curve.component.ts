@@ -124,7 +124,8 @@ export class CurveComponent {
   });
 
   pathData = computed(() => {
-    const points = this.points();
+    const drawn = (all: CurvePoint[]) => (this.connectNulls() ? all.filter(isDrawn) : all);
+    const points = drawn(this.points());
     if (points.length === 0) return '';
 
     const curveFn = CURVE_MAP[this.type()] ?? curveLinear;
@@ -150,7 +151,7 @@ export class CurveComponent {
         return areaGenerator(points) ?? '';
       } else {
         // baseLine is an array of points
-        const basePoints = baseLineValue as CurvePoint[];
+        const basePoints = drawn(baseLineValue as CurvePoint[]);
         if (isVertical) {
           areaGenerator
             .x0((_, i) => basePoints[i]?.x ?? 0)

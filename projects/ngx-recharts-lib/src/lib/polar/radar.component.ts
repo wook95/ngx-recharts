@@ -8,6 +8,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { polygonPath } from '../shape/polygon.component';
 import { LABEL_LIST_HOST, labelEntry, LabelListHost } from '../component/label-list-host';
 import { OwnLabelsComponent } from '../component/own-label.component';
 import { PolarAxisService } from '../services/polar-axis.service';
@@ -271,19 +272,4 @@ export class RadarComponent implements OnDestroy, LabelListHost {
   protected readonly animationStyle = computed(() => (this.isAnimationActive()
     ? { transition: `all ${this.animationDuration()}ms ${this.animationEasing()} ${this.animationBegin()}ms` } : {}));
 
-}
-
-/** Closed line through the points. A missing one leaves a gap, unless the gaps are connected. */
-function polygonPath(points: { x: number; y: number }[], connectNulls: boolean): string {
-  const isDrawn = (point?: { x: number }) => !!point && !isNaN(point.x);
-  let parts: { x: number; y: number }[][] = [[]];
-  for (const point of points) {
-    if (isDrawn(point)) parts[parts.length - 1].push(point);
-    else if (parts[parts.length - 1].length) parts.push([]);
-  }
-  if (isDrawn(points[0])) parts[parts.length - 1].push(points[0]);
-  if (!parts[parts.length - 1].length) parts = parts.slice(0, -1);
-  if (connectNulls) parts = [parts.flat()];
-  const path = parts.map(part => (part.length ? `M${part.map(({ x, y }) => `${x},${y}`).join('L')}` : '')).join('');
-  return parts.length === 1 ? `${path}Z` : path;
 }

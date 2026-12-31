@@ -181,7 +181,6 @@ export class LineComponent implements OnDestroy {
   connectNulls = input<boolean>(false);
 
   // Category key for band scale lookup
-  categoryKey = input<string>('name');
 
   // Tooltip/Legend data
   unit = input<string | number | undefined>(undefined);
@@ -202,11 +201,8 @@ export class LineComponent implements OnDestroy {
   });
 
   // Unique ID
-  id = input<string | undefined>(undefined);
 
   // Event handlers
-  onAnimationStart = input<(() => void) | undefined>(undefined);
-  onAnimationEnd = input<(() => void) | undefined>(undefined);
   /** @deprecated Use (lineClick) output instead */
   onClick = input<((event: Event) => void) | undefined>(undefined);
   /** @deprecated Use (lineMouseDown) output instead */
