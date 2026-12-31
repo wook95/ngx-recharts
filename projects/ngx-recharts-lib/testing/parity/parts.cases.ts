@@ -163,7 +163,20 @@ const BRUSH_CASES: Record<string, PartsParityCase> = {
   brushGap: { ...onWeeks, parts: [TOOLTIP, line, brush({ gap: 3, alwaysShowText: true })], drags: [[67, 275, 120], [492, 275, -110]] },
 };
 
+/** Labels that are wider than their bar */
+const described = data.map((row, i) => ({ ...row, text: ['one', 'two words', 'some more words', 'a label of six short words', 'x', 'incomprehensibilities'][i % 6] }));
+const texts = (position: string) => [{ dataKey: 'text', position }];
+
 export const PARTS_CASES: Record<string, PartsParityCase> = {
+  tooltipUnits: { ...base, chart: 'composed', parts: [TOOLTIP, { ...a, unit: ' cm' }, { ...line, dataKey: 'b', unit: ' kg' }, { ...area, unit: '%' }] },
+  barTextInside: { ...base, data: described, parts: [{ ...a, labelLists: texts('inside') }], hover: [] },
+  barTextTop: { ...base, data: described, parts: [{ ...a, labelLists: texts('top') }, b], hover: [] },
+  barTextInsideTop: { ...base, data: described, parts: [{ ...a, labelLists: texts('insideTop') }], hover: [] },
+  barTextRight: { ...base, data: described, parts: [{ ...a, labelLists: texts('right') }], hover: [] },
+  barTextLeft: { ...base, data: described, parts: [{ ...a, labelLists: texts('left') }], hover: [] },
+  barTextRightDown: { ...base, ...down, data: described, parts: [{ ...a, labelLists: texts('right') }], hover: [] },
+  barTextInsideLeftDown: { ...base, ...down, data: described, parts: [{ ...a, labelLists: texts('insideLeft') }], hover: [] },
+  scatterText: { ...base, chart: 'scatter', data: described, xAxis: { dataKey: 'a', type: 'number' }, yAxis: { dataKey: 'b', type: 'number' }, parts: [{ is: 'Scatter', fill: 'teal', labelLists: texts('right') }], hover: [] },
   ...BRUSH_CASES,
   ...LABEL_CASES,
   ...LEGEND_CASES,

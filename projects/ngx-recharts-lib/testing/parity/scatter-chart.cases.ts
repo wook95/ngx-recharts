@@ -24,7 +24,7 @@ export interface ScatterParityCase {
   data?: Record<string, string | number | null>[];
   xAxes: ScatterAxis[];
   yAxes: ScatterAxis[];
-  zAxes?: { id?: string | number; dataKey?: string; range?: [number, number]; domain?: [number | string, number | string]; name?: string; unit?: string }[];
+  zAxes?: { id?: string | number; dataKey?: string; range?: [number, number]; domain?: [number | string, number | string]; name?: string; unit?: string; type?: 'number' | 'category' }[];
   scatters: ParityScatter[];
 }
 
@@ -59,6 +59,7 @@ export const SCATTER_CHART_CASES: Record<string, ScatterParityCase> = {
   named: { ...base, xAxes: [{ type: 'number', dataKey: 'x', name: 'stature', unit: 'cm' }], yAxes: [{ type: 'number', dataKey: 'y', name: 'weight', unit: 'kg' }] },
   sized: { ...base, zAxes: [{ dataKey: 'z', range: [60, 400] }] },
   sizedNamed: { ...base, zAxes: [{ dataKey: 'z', range: [60, 400], name: 'score', unit: 'km' }], scatters: two },
+  sizedCategories: { ...base, zAxes: [{ dataKey: 'z', type: 'category', range: [60, 400] }] },
   sizedDomain: { ...base, zAxes: [{ dataKey: 'z', range: [20, 200], domain: [0, 1000] }] },
   sizedDataDomain: { ...base, zAxes: [{ dataKey: 'z', range: [20, 200], domain: ['dataMin', 'dataMax'] }] },
   sizedDefaultRange: { ...base, zAxes: [{ dataKey: 'z' }] },

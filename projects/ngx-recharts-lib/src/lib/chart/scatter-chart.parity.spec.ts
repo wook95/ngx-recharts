@@ -26,7 +26,7 @@ const CHART = `
         [domain]="a.domain" [reversed]="a.reversed ?? false" [unit]="a.unit" [name]="a.name"></svg:g>
     }
     @for (a of c().zAxes ?? []; track $index) {
-      <svg:g ngx-z-axis [zAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey" [range]="a.range ?? [64, 64]" [domain]="$any(a.domain)"
+      <svg:g ngx-z-axis [zAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey" [type]="a.type ?? 'number'" [range]="a.range ?? [64, 64]" [domain]="$any(a.domain)"
         [name]="a.name ?? ''" [unit]="a.unit ?? ''"></svg:g>
     }
     @for (s of c().scatters; track $index) {
