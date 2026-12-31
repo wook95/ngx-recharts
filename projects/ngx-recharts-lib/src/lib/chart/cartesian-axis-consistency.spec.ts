@@ -348,6 +348,17 @@ describe('Cartesian charts place values where their axes say', () => {
     expect(num(all('.recharts-line-dot')[1], 'cy')).toBeCloseTo(num(bars(all)[1], 'y'), 0);
   });
 
+  it('tooltip rows have the color of their item', async () => {
+    const { fixture, all } = await render(ComposedHost);
+    hoverAt(all('svg')[0], 300);
+    fixture.detectChanges();
+    const colors = all('.recharts-tooltip-item').map(item => (item as unknown as HTMLElement).style.color);
+    const bar = document.createElement('i');
+    bar.style.color = bars(all)[0].getAttribute('fill')!;
+    expect(colors[0]).toBe(bar.style.color);
+    expect(colors[0]).not.toBe('');
+  });
+
   it('scatter tooltip shows both values of the hovered point', async () => {
     const { fixture, all } = await render(ScatterHost);
     all('g[ngx-symbols] path')[1].dispatchEvent(new MouseEvent('mouseenter'));

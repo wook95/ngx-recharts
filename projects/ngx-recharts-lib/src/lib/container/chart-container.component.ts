@@ -27,6 +27,10 @@ import { TOOLTIP_HIT_TEST_STRATEGY, TooltipHitTestStrategy } from '../services/t
 const tooltipValue = (row: ChartData, key: string) =>
   Array.isArray(row[key]) ? row[key] as unknown as [number, number] : getNullableNumericValue(row, key);
 
+/** Bars are known by their fill, everything else by its stroke unless it has none */
+const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>
+  (type !== 'bar' && stroke && stroke !== 'none' ? stroke : fill) || '#8884d8';
+
 @Component({
   selector: 'ngx-chart-container',
   standalone: true,
@@ -499,7 +503,7 @@ export class ChartContainerComponent {
           dataKey: graphicalItem.dataKey,
           value: row ? tooltipValue(row, graphicalItem.dataKey) : null,
           name: graphicalItem.name || graphicalItem.dataKey,
-          color: graphicalItem.stroke || graphicalItem.fill || '#8884d8',
+          color: colorOf(graphicalItem),
           payload: row ?? item,
         };
       });
