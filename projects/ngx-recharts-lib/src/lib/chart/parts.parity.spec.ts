@@ -160,3 +160,24 @@ describe('Parts parity with recharts 3.3.0', () => {
     });
   }
 });
+
+describe('Colors given as plain attributes', () => {
+  @Component({
+    standalone: true,
+    imports: [LineChartComponent, LineComponent, XAxisComponent, YAxisComponent, LabelListComponent, ReferenceLineComponent],
+    template: `<ngx-line-chart [data]="data" [width]="500" [height]="300">
+      <svg:g ngx-x-axis dataKey="name" stroke="green" label="Names"></svg:g><svg:g ngx-y-axis stroke="green"></svg:g>
+      <svg:g ngx-line dataKey="a" stroke="red" [label]="true"><svg:g ngx-label-list dataKey="name" position="top"></svg:g></svg:g>
+      <svg:g ngx-reference-line [y]="25" stroke="blue" label="Limit"></svg:g></ngx-line-chart>`,
+  })
+  class Host { data = [{ name: 'A', a: 40 }, { name: 'B', a: 20 }]; }
+
+  // Angular leaves the attribute on the group, where every text inside would inherit it
+  it('do not outline the texts', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await settle(fixture);
+    const texts = query(svgOf(fixture), 'text');
+    expect(texts.length).toBeGreaterThan(10);
+    expect(texts.filter(text => getComputedStyle(text).stroke !== 'none').map(text => text.textContent!.trim())).toEqual([]);
+  });
+});

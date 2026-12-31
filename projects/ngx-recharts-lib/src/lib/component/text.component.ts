@@ -32,6 +32,8 @@ interface WordLine {
     '[attr.y]': 'finalY()',
     '[attr.text-anchor]': 'textAnchor()',
     '[attr.fill]': 'finalFill()',
+    // Colors of the lines around a text are not meant for the text
+    stroke: 'none',
     '[attr.transform]': 'transform()',
     '[class]': '"recharts-text " + (className() || "")'
   }
