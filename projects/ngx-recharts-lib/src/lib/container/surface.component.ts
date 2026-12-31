@@ -35,7 +35,7 @@ import { ResponsiveContainerService } from '../services/responsive-container.ser
       @if (desc()) {
         <svg:desc>{{ desc() }}</svg:desc>
       }
-      @if (clipPathService?.shouldClip()) {
+      @if (clipPathService) {
         <svg:defs>
           <svg:clipPath [attr.id]="clipPathService!.clipPathId">
             <svg:rect

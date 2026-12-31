@@ -20,6 +20,7 @@ import { createChartDimensions } from '../shared/chart-dimensions';
 import { ChartDataService } from '../services/chart-data.service';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ClipPathService } from '../services/clip-path.service';
+import { ERROR_BAR_HOST, ErrorBarPoint } from './error-bar-host';
 
 export interface LinePoint {
   /** The coordinate of the value is null when the row has none */
@@ -33,11 +34,13 @@ export interface LinePoint {
   selector: 'svg:g[ngx-line]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: ERROR_BAR_HOST, useExisting: LineComponent }],
   host: {
     '[attr.clip-path]': 'clipPathService?.shouldClip() ? clipPathService.clipPathUrl() : null',
   },
   template: `
     @if (!hide() && finalPoints().length > 0) {
+      <ng-content select="[ngx-error-bar]" />
       <!-- Line path, a single point has none -->
       @if (finalPoints().length > 1) {
       <svg:path
@@ -104,7 +107,7 @@ export class LineComponent implements OnDestroy {
   clipPathService = inject(ClipPathService, { optional: true });
 
   private static nextId = 0;
-  private readonly itemId = `line-${LineComponent.nextId++}`;
+  readonly itemId = `line-${LineComponent.nextId++}`;
 
   constructor() {
     effect(() => {
@@ -243,6 +246,18 @@ export class LineComponent implements OnDestroy {
   actualWidth = this.dims.actualWidth;
   actualHeight = this.dims.actualHeight;
   plotArea = this.dims.plotArea;
+
+  /** Points with the numbers error bars start from */
+  readonly errorPoints = computed((): ErrorBarPoint[] => {
+    const rows = this.resolvedData();
+    const vertical = this.chartDataService?.layout() === 'vertical';
+    return this.finalPoints().flatMap((point, index) => {
+      const row = rows[index];
+      if (!row) return [];
+      const value = getNullableNumericValue(row, this.dataKey());
+      return { x: point.x, y: point.y, value: vertical ? { x: value, y: null } : { x: null, y: value }, row };
+    });
+  });
 
   resolvedData = computed(() => {
     const explicit = this.data();

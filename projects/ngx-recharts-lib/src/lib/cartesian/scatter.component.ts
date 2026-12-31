@@ -19,6 +19,8 @@ import { createChartDimensions } from '../shared/chart-dimensions';
 import { ClipPathService } from '../services/clip-path.service';
 import { SymbolsComponent, SymbolType } from '../shape/symbols.component';
 import { CurveComponent, CurveType } from '../shape/curve.component';
+import { getNullableNumericValue } from '../core/types';
+import { ERROR_BAR_HOST, ErrorBarPoint } from './error-bar-host';
 
 export interface ScatterPoint {
   /** Null when the row has no value on the axis, the point is not drawn then */
@@ -32,6 +34,7 @@ export interface ScatterPoint {
   selector: 'svg:g[ngx-scatter]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: ERROR_BAR_HOST, useExisting: ScatterComponent }],
   imports: [SymbolsComponent, CurveComponent],
   host: {
     '[attr.clip-path]': 'clipPathService?.shouldClip() ? clipPathService.clipPathUrl() : null',
@@ -41,6 +44,7 @@ export interface ScatterPoint {
       @if (line()) {
         <svg:g ngx-curve class="recharts-scatter-line" [points]="linePoints()" [type]="lineJointType()" [stroke]="fill()" [fill]="'none'" />
       }
+      <ng-content select="[ngx-error-bar]" />
       @for (point of scatterPoints(); track $index) {
         @if (point.x !== null && point.y !== null) {
         <svg:g ngx-symbols
@@ -78,7 +82,7 @@ export class ScatterComponent implements OnDestroy {
   clipPathService = inject(ClipPathService, { optional: true });
 
   private static nextId = 0;
-  private readonly itemId = `scatter-${ScatterComponent.nextId++}`;
+  readonly itemId = `scatter-${ScatterComponent.nextId++}`;
 
   // Inputs
   data = input<any[]>([]);
@@ -159,6 +163,15 @@ export class ScatterComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.registryService?.unregister(this.itemId);
   }
+
+  /** Points with the numbers error bars start from */
+  readonly errorPoints = computed((): ErrorBarPoint[] => this.scatterPoints().map(({ x, y, payload }) => {
+    const valueOf = (axis: 'x' | 'y') => {
+      const key = this.axisService?.axis(axis, axis === 'x' ? this.xAxisId() : this.yAxisId())?.settings.dataKey ?? this.item().keys?.[axis] ?? this.item().dataKey;
+      return getNullableNumericValue(payload, key);
+    };
+    return { x, y, value: { x: valueOf('x'), y: valueOf('y') }, row: payload };
+  }));
 
   resolvedData = computed(() => {
     const explicit = this.data();

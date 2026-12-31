@@ -2317,7 +2317,7 @@ export const PARTS_REFERENCE = {
      9.02801513671875,
      9.027999877929688
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -2331,7 +2331,7 @@ export const PARTS_REFERENCE = {
      9.02801513671875,
      9.027999877929688
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -2345,7 +2345,7 @@ export const PARTS_REFERENCE = {
      9.02801513671875,
      9.02801513671875
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -2359,7 +2359,7 @@ export const PARTS_REFERENCE = {
      9.02801513671875,
      9.027999877929688
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -6774,7 +6774,7 @@ export const PARTS_REFERENCE = {
      9.02801513671875,
      9.027999877929688
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -6788,7 +6788,7 @@ export const PARTS_REFERENCE = {
      9.02801513671875,
      9.02801513671875
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -6802,7 +6802,7 @@ export const PARTS_REFERENCE = {
      9.02801513671875,
      9.02801513671875
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -6816,7 +6816,7 @@ export const PARTS_REFERENCE = {
      9.02801513671875,
      9.02801513671875
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",

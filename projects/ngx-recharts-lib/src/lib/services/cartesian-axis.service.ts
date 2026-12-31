@@ -3,7 +3,7 @@ import { createTextMeasure, getAngledWidth, getVisibleTicks, TickTextStyle, Visi
 import { ScaleLinear } from 'd3-scale';
 import { stack as d3Stack } from 'd3-shape';
 import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
-import { ChartData, getNullableNumericValue, getNumericDataValue, getValueRange } from '../core/types';
+import { ChartData, getNullableNumericValue, getNumericDataValue, getValueRange, getErrorBounds } from '../core/types';
 import { getD3StackOffset } from '../shared/d3-helpers';
 import { AxisDomainInput, DEFAULT_NUMBER_DOMAIN, NumberDomain, resolveNumberDomain } from '../util/axis-domain';
 import { getNiceTickValues, getTickValuesFixedDomain } from '../util/get-nice-tick-values';
@@ -62,6 +62,20 @@ export interface PointValue {
   value: any;
 }
 
+/** Numbers of a reference element that its axes have to include */
+export interface ReferenceExtent {
+  xAxisId: AxisId;
+  yAxisId: AxisId;
+  x: any[];
+  y: any[];
+}
+
+export interface ErrorBarSettings {
+  itemId: string;
+  dataKey: string;
+  direction: 'x' | 'y';
+}
+
 export interface ResolvedAxis extends AxisRegistration {
   type: 'x' | 'y';
   settings: CartesianAxisSettings;
@@ -93,6 +107,12 @@ const IMPLICIT_AXES: Record<'x' | 'y', CartesianAxisSettings> = {
 
 const IMPLICIT_Z_AXIS: ZAxisSettings = { axisId: 0, range: [64, 64] };
 
+const replaced = <T>(all: ReadonlyMap<string, T>, key: string, value?: T): ReadonlyMap<string, T> => {
+  const rest = new Map(all);
+  if (value === undefined) rest.delete(key);
+  else rest.set(key, value);
+  return rest;
+};
 const nameOf = (row: ChartData, key: string) => String(row[key] ?? '');
 const isStackable = (item: GraphicalItemInfo) => item.type === 'bar' || item.type === 'area';
 /** '0' and 0 are the same axis. */
@@ -113,6 +133,8 @@ export class CartesianAxisService {
 
   /** Keyed by component instance, so a changed axis id never leaves the old one behind */
   private readonly settings = signal<ReadonlyMap<string, CartesianAxisSettings>>(new Map());
+  private readonly extents = signal<ReadonlyMap<string, ReferenceExtent>>(new Map());
+  private readonly errorBars = signal<ReadonlyMap<string, ErrorBarSettings>>(new Map());
   private readonly zSettings = signal<ReadonlyMap<string, ZAxisSettings>>(new Map());
 
   constructor() {
@@ -142,6 +164,15 @@ export class CartesianAxisService {
       rest.delete(instanceId);
       return rest;
     });
+  }
+
+  /** Without an extent the element no longer widens its axes */
+  setExtent(instanceId: string, extent?: ReferenceExtent): void {
+    this.extents.update(all => replaced(all, instanceId, extent));
+  }
+
+  setErrorBar(instanceId: string, settings?: ErrorBarSettings): void {
+    this.errorBars.update(all => replaced(all, instanceId, settings));
   }
 
   registerZ(instanceId: string, settings: ZAxisSettings): void {
@@ -217,6 +248,15 @@ export class CartesianAxisService {
 
   axis(axis: 'x' | 'y', id?: AxisId): ResolvedAxis | undefined {
     return this.axes().get(keyOf(axis, id));
+  }
+
+  /** Where a reference element with this value stands, null when the axis does not know the value */
+  referencePosition(type: 'x' | 'y', id: AxisId | undefined, value: unknown, position: 'start' | 'middle' | 'end' = 'middle'): number | null {
+    const axis = this.axis(type, id);
+    const middle = axis?.scale(value as any) as number | undefined;
+    if (!axis || middle == null || isNaN(middle)) return null;
+    const half = (axis.bandwidth ?? 0) / 2;
+    return position === 'start' ? middle - half : position === 'end' ? middle + half : middle;
   }
 
   /**
@@ -555,6 +595,26 @@ export class CartesianAxisService {
         min = Math.min(min, ...value);
         max = Math.max(max, ...value);
       }
+    }
+    const include = (value: number) => {
+      min = Math.min(min, value);
+      max = Math.max(max, value);
+    };
+    for (const { itemId, dataKey, direction } of this.errorBars().values()) {
+      const owner = direction === settings.axis && this.itemsOf(settings.axis, settings.axisId).find(({ id }) => id === itemId);
+      // As in recharts, errors of stacked items do not count
+      if (!owner || stackedBars.includes(owner)) continue;
+      const valueKey = settings.dataKey ?? owner.keys?.[settings.axis] ?? owner.dataKey;
+      if (independent && !dataKeys.includes(valueKey)) continue;
+      for (const row of rows) {
+        const value = getNullableNumericValue(row, valueKey);
+        const error = getErrorBounds(row[dataKey]);
+        if (value !== null && error) [value - error[0], value + error[1]].forEach(include);
+      }
+    }
+    for (const extent of this.extents().values()) {
+      if (keyOf(settings.axis, extent[`${settings.axis}AxisId`]) !== keyOf(settings.axis, settings.axisId)) continue;
+      extent[settings.axis].filter(value => typeof value === 'number' && Number.isFinite(value)).forEach(include);
     }
     const totals = stackedBars.flatMap(bar => this.stackedValues(bar).flat());
     // A stack of nothing but zeros has no extent of its own

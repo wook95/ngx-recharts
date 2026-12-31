@@ -1,13 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, effect, OnDestroy } from '@angular/core';
 import { ChartMouseEvent } from '../core/event-types';
-import { AxisRegistryService } from '../services/axis-registry.service';
+import { AxisId } from '../services/cartesian-axis.service';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
+import { ClipPathService } from '../services/clip-path.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 import { RectangleComponent } from '../shape/rectangle.component';
 
@@ -15,6 +10,10 @@ import { RectangleComponent } from '../shape/rectangle.component';
   selector: 'svg:g[ngx-reference-area]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'recharts-reference-area',
+    '[attr.clip-path]': "ifOverflow() === 'hidden' ? clipPathService?.clipPathUrl() : null",
+  },
   imports: [RectangleComponent],
   template: `
     @if (rectCoords(); as coords) {
@@ -54,22 +53,27 @@ import { RectangleComponent } from '../shape/rectangle.component';
     }
   `,
 })
-export class ReferenceAreaComponent {
-  private axisRegistry = inject(AxisRegistryService, { optional: true });
+export class ReferenceAreaComponent implements OnDestroy {
+  private static nextId = 0;
+
+  private readonly id = `reference-area-${ReferenceAreaComponent.nextId++}`;
+  private readonly axisService = inject(CartesianAxisService, { optional: true });
+  protected readonly clipPathService = inject(ClipPathService, { optional: true });
   private responsiveService = inject(ResponsiveContainerService, { optional: true });
 
   x1 = input<any>(undefined);
   x2 = input<any>(undefined);
   y1 = input<any>(undefined);
   y2 = input<any>(undefined);
-  xAxisId = input<string>('0');
-  yAxisId = input<string>('0');
+  xAxisId = input<AxisId>(0);
+  yAxisId = input<AxisId>(0);
   fill = input<string>('#ccc');
   fillOpacity = input<number>(0.5);
   stroke = input<string>('none');
   strokeOpacity = input<number>(1);
   label = input<string | undefined>(undefined);
-  ifOverflow = input<string>('discard');
+  /** What happens outside of the axes: not drawn, cut off, drawn anyway, or the axes grow */
+  ifOverflow = input<'discard' | 'hidden' | 'visible' | 'extendDomain'>('discard');
 
   // Event outputs
   refAreaClick = output<ChartMouseEvent>();
@@ -101,66 +105,42 @@ export class ReferenceAreaComponent {
   private plotWidth = computed(() => this.responsiveService?.plotWidth() ?? 400);
   private plotHeight = computed(() => this.responsiveService?.plotHeight() ?? 300);
 
-  private toPixelX(value: any): number | null {
-    const scale = this.axisRegistry?.getXAxisScale(this.xAxisId());
-    if (scale) {
-      const px = scale(value);
-      return px != null ? Number(px) : null;
-    }
-    return typeof value === 'number' ? value : null;
+  constructor() {
+    effect(() => {
+      const extent = { xAxisId: this.xAxisId(), yAxisId: this.yAxisId(), x: [this.x1(), this.x2()], y: [this.y1(), this.y2()] };
+      this.axisService?.setExtent(this.id, this.ifOverflow() === 'extendDomain' ? extent : undefined);
+    });
   }
 
-  private toPixelY(value: any): number | null {
-    const scale = this.axisRegistry?.getYAxisScale(this.yAxisId());
-    if (scale) {
-      const px = scale(value);
-      return px != null ? Number(px) : null;
-    }
-    return typeof value === 'number' ? value : null;
+  ngOnDestroy(): void {
+    this.axisService?.setExtent(this.id);
+  }
+
+  /** Coordinate inside the plot area, null when it cannot or should not be drawn */
+  private place(axis: 'x' | 'y', value: unknown, position: 'start' | 'middle' | 'end'): number | null {
+    // Without a chart numbers are pixels
+    if (!this.axisService) return typeof value === 'number' ? value : null;
+    const id = axis === 'x' ? this.xAxisId() : this.yAxisId();
+    const at = this.axisService.referencePosition(axis, id, value, position);
+    const range = this.axisService.axis(axis, id)?.range;
+    if (at === null || !range) return null;
+    const outside = at < Math.min(...range) || at > Math.max(...range);
+    return outside && this.ifOverflow() === 'discard' ? null : at;
   }
 
   rectCoords = computed((): { x: number; y: number; width: number; height: number } | null => {
-    const width = this.plotWidth();
-    const height = this.plotHeight();
+    const [x1, x2, y1, y2] = [this.x1(), this.x2(), this.y1(), this.y2()];
+    if (x1 == null && x2 == null && y1 == null && y2 == null) return null;
 
-    const x1Val = this.x1();
-    const x2Val = this.x2();
-    const y1Val = this.y1();
-    const y2Val = this.y2();
+    // Sides without a value reach the end of the axis
+    const [left, right] = this.axisService?.axis('x', this.xAxisId())?.range ?? [0, this.plotWidth()];
+    const [bottom, top] = this.axisService?.axis('y', this.yAxisId())?.range ?? [this.plotHeight(), 0];
+    const fromX = x1 == null ? left : this.place('x', x1, 'start');
+    const toX = x2 == null ? right : this.place('x', x2, 'end');
+    const fromY = y1 == null ? bottom : this.place('y', y1, 'start');
+    const toY = y2 == null ? top : this.place('y', y2, 'end');
+    if (fromX === null || toX === null || fromY === null || toY === null || fromX === toX || fromY === toY) return null;
 
-    let left = 0;
-    let right = width;
-    let top = 0;
-    let bottom = height;
-
-    if (x1Val != null) {
-      const px = this.toPixelX(x1Val);
-      if (px == null) return null;
-      left = px;
-    }
-    if (x2Val != null) {
-      const px = this.toPixelX(x2Val);
-      if (px == null) return null;
-      right = px;
-    }
-    if (y1Val != null) {
-      const py = this.toPixelY(y1Val);
-      if (py == null) return null;
-      top = py;
-    }
-    if (y2Val != null) {
-      const py = this.toPixelY(y2Val);
-      if (py == null) return null;
-      bottom = py;
-    }
-
-    const x = Math.min(left, right);
-    const y = Math.min(top, bottom);
-    const w = Math.abs(right - left);
-    const h = Math.abs(bottom - top);
-
-    if (w <= 0 || h <= 0) return null;
-
-    return { x, y, width: w, height: h };
+    return { x: Math.min(fromX, toX), y: Math.min(fromY, toY), width: Math.abs(toX - fromX), height: Math.abs(toY - fromY) };
   });
 }

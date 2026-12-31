@@ -93,14 +93,13 @@ describe('SurfaceComponent', () => {
       }).compileComponents();
     });
 
-    it('should not render defs when shouldClip is false', () => {
+    it('should offer the clip path even when no axis needs it', () => {
       const fixture = TestBed.createComponent(SurfaceComponent);
       fixture.componentRef.setInput('width', 400);
       fixture.componentRef.setInput('height', 300);
       fixture.detectChanges();
-      // shouldClip is false by default (no axes with allowDataOverflow)
-      const defs = fixture.nativeElement.querySelector('defs');
-      expect(defs).toBeNull();
+      // Reference elements with ifOverflow="hidden" use it on their own
+      expect(fixture.nativeElement.querySelector('defs clipPath')).not.toBeNull();
     });
   });
 });

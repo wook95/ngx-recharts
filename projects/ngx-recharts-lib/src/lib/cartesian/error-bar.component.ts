@@ -1,113 +1,69 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy } from '@angular/core';
+import { getErrorBounds } from '../core/types';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ChartDataService } from '../services/chart-data.service';
-import { ResponsiveContainerService } from '../services/responsive-container.service';
-import { AxisRegistryService } from '../services/axis-registry.service';
+import { ERROR_BAR_HOST } from './error-bar-host';
 
-export interface ErrorBarItem {
-  x: number;
-  y: number;
-  errorHeight: number;
-}
-
+/** Errors of the bar, line or scatter it is placed in */
 @Component({
   selector: 'svg:g[ngx-error-bar]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @for (bar of resolvedErrorBars(); track $index) {
-      <!-- center line -->
-      <svg:line
-        [attr.x1]="bar.x"
-        [attr.y1]="bar.y - bar.errorHeight"
-        [attr.x2]="bar.x"
-        [attr.y2]="bar.y + bar.errorHeight"
-        [attr.stroke]="stroke()"
-        [attr.stroke-width]="strokeWidth()"
-      />
-      <!-- top cap -->
-      <svg:line
-        [attr.x1]="bar.x - width() / 2"
-        [attr.y1]="bar.y - bar.errorHeight"
-        [attr.x2]="bar.x + width() / 2"
-        [attr.y2]="bar.y - bar.errorHeight"
-        [attr.stroke]="stroke()"
-        [attr.stroke-width]="strokeWidth()"
-      />
-      <!-- bottom cap -->
-      <svg:line
-        [attr.x1]="bar.x - width() / 2"
-        [attr.y1]="bar.y + bar.errorHeight"
-        [attr.x2]="bar.x + width() / 2"
-        [attr.y2]="bar.y + bar.errorHeight"
-        [attr.stroke]="stroke()"
-        [attr.stroke-width]="strokeWidth()"
-      />
+    @for (lines of errorBars(); track $index) {
+      <svg:g class="recharts-errorBar" [attr.stroke]="stroke()" [attr.stroke-width]="strokeWidth()">
+        @for (line of lines; track $index) {
+          <svg:line [attr.x1]="line[0]" [attr.y1]="line[1]" [attr.x2]="line[2]" [attr.y2]="line[3]" />
+        }
+      </svg:g>
     }
   `,
 })
-export class ErrorBarComponent {
-  private chartDataService = inject(ChartDataService, { optional: true });
-  private responsiveContainerService = inject(ResponsiveContainerService, { optional: true });
-  private axisRegistry = inject(AxisRegistryService, { optional: true });
+export class ErrorBarComponent implements OnDestroy {
+  private static nextId = 0;
 
+  private readonly id = `error-bar-${ErrorBarComponent.nextId++}`;
+  private readonly host = inject(ERROR_BAR_HOST, { optional: true });
+  private readonly axisService = inject(CartesianAxisService, { optional: true });
+  private readonly chartData = inject(ChartDataService, { optional: true });
+
+  /** Key of the error: one number for both sides, or [below, above] */
   dataKey = input.required<string>();
-  direction = input<'x' | 'y' | 'both'>('y');
+  /** Along the value axis unless given */
+  direction = input<'x' | 'y' | undefined>(undefined);
+  /** Half the length of the lines at both ends */
   width = input<number>(5);
-  stroke = input<string>('#333');
+  stroke = input<string>('black');
   strokeWidth = input<number>(1.5);
-  errorBars = input<ErrorBarItem[]>([]);
-  xAxisId = input<string>('0');
-  yAxisId = input<string>('0');
 
-  resolvedErrorBars = computed((): ErrorBarItem[] => {
-    // If explicit errorBars provided, use them directly
-    const explicit = this.errorBars();
-    if (explicit.length > 0) return explicit;
+  private readonly along = computed(() => this.direction() ?? (this.chartData?.layout() === 'vertical' ? 'x' : 'y'));
 
-    // Otherwise compute from chart data
-    const data = this.chartDataService?.data() ?? [];
-    const dk = this.dataKey();
+  constructor() {
+    effect(() => {
+      if (this.host) this.axisService?.setErrorBar(this.id, { itemId: this.host.itemId, dataKey: this.dataKey(), direction: this.along() });
+    });
+  }
 
-    if (!data.length || !dk) return [];
+  ngOnDestroy(): void {
+    this.axisService?.setErrorBar(this.id);
+  }
 
-    const xScale = this.axisRegistry?.getXAxisScale(this.xAxisId());
-    const yScale = this.axisRegistry?.getYAxisScale(this.yAxisId());
+  /** Three lines per error, each as x1, y1, x2, y2 */
+  protected readonly errorBars = computed((): number[][][] => {
+    const along = this.along();
+    const axis = this.axisService?.axis(along, along === 'x' ? this.host?.xAxisId() : this.host?.yAxisId());
+    if (!this.host || !axis || axis.settings.type !== 'number') return [];
 
-    if (!xScale || !yScale) return [];
-
-    return data.map((item, index) => {
-      const errorValue = (item as Record<string, unknown>)[dk];
-      if (errorValue == null) return null;
-
-      // Error can be a number (symmetric) or [low, high] (asymmetric)
-      let errorLow: number, errorHigh: number;
-      if (Array.isArray(errorValue)) {
-        errorLow = Number(errorValue[0]);
-        errorHigh = Number(errorValue[1]);
-      } else {
-        errorLow = errorHigh = Number(errorValue);
-      }
-
-      // Position: use band scale for x (center of band), linear scale for y
-      const categoryKey = 'name'; // default category key
-      const xPos = typeof xScale.bandwidth === 'function'
-        ? (xScale(String((item as Record<string, unknown>)[categoryKey] ?? '')) ?? 0) + xScale.bandwidth() / 2
-        : xScale(index);
-
-      // For y-direction errors: convert error values to pixel heights
-      const yVal = yScale(errorHigh) - yScale(0);
-      const errorHeight = Math.abs(yVal);
-
-      // The y position is where the main data point would be (center of error range)
-      const mainY = yScale((errorLow + errorHigh) / 2);
-
-      return { x: Number(xPos), y: Number(mainY), errorHeight };
-    }).filter((bar): bar is ErrorBarItem => bar !== null);
+    const width = this.width();
+    return this.host.errorPoints().flatMap(({ x, y, value, row }) => {
+      const error = row[this.dataKey()];
+      const bounds = error ? getErrorBounds(error) : null;
+      const middle = value[along];
+      if (!bounds || middle === null || x === null || y === null) return [];
+      const [low, high] = [axis.scale((middle - bounds[0]) as any) as number, axis.scale((middle + bounds[1]) as any) as number];
+      return [along === 'x'
+        ? [[high, y + width, high, y - width], [low, y, high, y], [low, y + width, low, y - width]]
+        : [[x - width, high, x + width, high], [x, low, x, high], [x - width, low, x + width, low]]];
+    });
   });
 }

@@ -19,8 +19,11 @@ import { ChartDataService } from '../services/chart-data.service';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ClipPathService } from '../services/clip-path.service';
 import { getBarSlot } from '../util/bar-slots';
+import { ERROR_BAR_HOST, ErrorBarPoint } from './error-bar-host';
 
 export interface BarRect {
+  /** Where the value ends on the axis: the total of the stack so far, null without a value */
+  end: number | null;
   /** Number of the row the bar belongs to */
   index: number;
   x: number;
@@ -35,6 +38,7 @@ export interface BarRect {
   selector: 'svg:g[ngx-bar]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: ERROR_BAR_HOST, useExisting: BarComponent }],
   host: {
     '[attr.clip-path]': 'clipPathService?.shouldClip() ? clipPathService.clipPathUrl() : null',
   },
@@ -104,6 +108,7 @@ export interface BarRect {
             [attr.fill]="'#666'">{{ bar.value }}</svg:text>
         }
       }
+      <ng-content select="[ngx-error-bar]" />
     }
   `
 })
@@ -117,7 +122,7 @@ export class BarComponent implements OnDestroy {
   clipPathService = inject(ClipPathService, { optional: true });
 
   private static nextId = 0;
-  private readonly itemId = `bar-${BarComponent.nextId++}`;
+  readonly itemId = `bar-${BarComponent.nextId++}`;
 
   private readonly item = computed((): GraphicalItemInfo => ({
     id: this.itemId,
@@ -247,6 +252,9 @@ export class BarComponent implements OnDestroy {
       },
     });
   }
+
+  /** Middle of the bars with the numbers error bars start from */
+  readonly errorPoints = computed((): ErrorBarPoint[] => this.bars().map(({ x, y, width, height, end, payload }) => ({ x: x + width / 2, y: y + height / 2, value: this.vertical() ? { x: end, y: null } : { x: null, y: end }, row: payload })));
 
   resolvedData = computed(() => {
     const explicit = this.data();
@@ -397,6 +405,7 @@ export class BarComponent implements OnDestroy {
       const across = { at: Math.min(valueStart, valueEnd), size: Math.abs(valueStart - valueEnd) };
       const [horizontal, upright] = vertical ? [across, along] : [along, across];
       return [{
+        end: values?.[index]?.[1] ?? own?.[1] ?? null,
         index,
         x: Number(horizontal.at.toFixed(1)),
         y: Number(upright.at.toFixed(1)),

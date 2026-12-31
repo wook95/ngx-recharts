@@ -1,13 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, effect, OnDestroy } from '@angular/core';
 import { ChartMouseEvent } from '../core/event-types';
-import { AxisRegistryService } from '../services/axis-registry.service';
+import { AxisId } from '../services/cartesian-axis.service';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
+import { ClipPathService } from '../services/clip-path.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 import { DotComponent } from '../shape/dot.component';
 
@@ -15,6 +10,10 @@ import { DotComponent } from '../shape/dot.component';
   selector: 'svg:g[ngx-reference-dot]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'recharts-reference-dot',
+    '[attr.clip-path]': "ifOverflow() === 'hidden' ? clipPathService?.clipPathUrl() : null",
+  },
   imports: [DotComponent],
   template: `
     @if (pixelCoords(); as coords) {
@@ -50,20 +49,24 @@ import { DotComponent } from '../shape/dot.component';
     }
   `,
 })
-export class ReferenceDotComponent {
-  private axisRegistry = inject(AxisRegistryService, { optional: true });
-  private responsiveService = inject(ResponsiveContainerService, { optional: true });
+export class ReferenceDotComponent implements OnDestroy {
+  private static nextId = 0;
 
-  x = input.required<any>();
-  y = input.required<any>();
-  xAxisId = input<string>('0');
-  yAxisId = input<string>('0');
+  private readonly id = `reference-dot-${ReferenceDotComponent.nextId++}`;
+  private readonly axisService = inject(CartesianAxisService, { optional: true });
+  protected readonly clipPathService = inject(ClipPathService, { optional: true });
+
+  x = input<any>(undefined);
+  y = input<any>(undefined);
+  xAxisId = input<AxisId>(0);
+  yAxisId = input<AxisId>(0);
   r = input<number>(10);
   fill = input<string>('#fff');
   stroke = input<string>('#ccc');
   strokeWidth = input<number>(1);
   label = input<string | undefined>(undefined);
-  ifOverflow = input<string>('discard');
+  /** What happens outside of the axes: not drawn, cut off, drawn anyway, or the axes grow */
+  ifOverflow = input<'discard' | 'hidden' | 'visible' | 'extendDomain'>('discard');
 
   // Event outputs
   refDotClick = output<ChartMouseEvent>();
@@ -92,33 +95,31 @@ export class ReferenceDotComponent {
   handleMouseEnter(event: MouseEvent) { this.refDotMouseEnter.emit(this.emitEvent(event)); }
   handleMouseLeave(event: MouseEvent) { this.refDotMouseLeave.emit(this.emitEvent(event)); }
 
+  constructor() {
+    effect(() => {
+      const extent = { xAxisId: this.xAxisId(), yAxisId: this.yAxisId(), x: [this.x()], y: [this.y()] };
+      this.axisService?.setExtent(this.id, this.ifOverflow() === 'extendDomain' ? extent : undefined);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.axisService?.setExtent(this.id);
+  }
+
+  /** Coordinate inside the plot area, null when it cannot or should not be drawn */
+  private place(axis: 'x' | 'y', value: unknown, position: 'start' | 'middle' | 'end'): number | null {
+    // Without a chart numbers are pixels
+    if (!this.axisService) return typeof value === 'number' ? value : null;
+    const id = axis === 'x' ? this.xAxisId() : this.yAxisId();
+    const at = this.axisService.referencePosition(axis, id, value, position);
+    const range = this.axisService.axis(axis, id)?.range;
+    if (at === null || !range) return null;
+    const outside = at < Math.min(...range) || at > Math.max(...range);
+    return outside && this.ifOverflow() === 'discard' ? null : at;
+  }
+
   pixelCoords = computed((): { x: number; y: number } | null => {
-    const xScale = this.axisRegistry?.getXAxisScale(this.xAxisId());
-    const yScale = this.axisRegistry?.getYAxisScale(this.yAxisId());
-
-    let px: number;
-    let py: number;
-
-    if (xScale) {
-      const scaled = xScale(this.x());
-      if (scaled == null) return null;
-      px = Number(scaled);
-    } else {
-      const raw = this.x();
-      if (typeof raw !== 'number') return null;
-      px = raw;
-    }
-
-    if (yScale) {
-      const scaled = yScale(this.y());
-      if (scaled == null) return null;
-      py = Number(scaled);
-    } else {
-      const raw = this.y();
-      if (typeof raw !== 'number') return null;
-      py = raw;
-    }
-
-    return { x: px, y: py };
+    const [x, y] = [this.place('x', this.x(), 'middle'), this.place('y', this.y(), 'middle')];
+    return x === null || y === null ? null : { x, y };
   });
 }

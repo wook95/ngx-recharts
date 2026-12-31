@@ -63,3 +63,8 @@ export type LegendType = 'line' | 'plainline' | 'square' | 'rect' | 'circle' | '
 export type AnimationTiming = 'ease' | 'ease-in' | 'ease-out' | 'ease-in-out' | 'linear';
 
 export type AnimationDuration = number | string;
+/** Distances of an error below and above a value: one number for both, or a pair. Null without an error. */
+export function getErrorBounds(error: unknown): [number, number] | null {
+  const [below, above] = Array.isArray(error) ? error : [error, error];
+  return typeof below === 'number' && typeof above === 'number' && Number.isFinite(below) && Number.isFinite(above) ? [below, above] : null;
+}

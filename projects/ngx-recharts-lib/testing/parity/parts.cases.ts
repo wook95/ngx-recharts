@@ -57,7 +57,7 @@ const REFERENCE_CASES: Record<string, PartsParityCase> = {
   refAreaDown: { ...still, ...down, parts: [a, refArea({ y1: 'B', y2: 'C', x1: 10, x2: 30 })] },
   refDots: { ...onLine, parts: [line, refDot({ x: 'C', y: 20, fill: 'gold', stroke: 'red', strokeWidth: 3 }), refDot({ x: 'A', y: 0, r: 10 })] },
   refDotsOnBar: { ...still, parts: [a, refDot({ x: 'B', y: 30 }), refDot({ x: 'B' })] },
-  refsOnScatter: { ...still, chart: 'scatter', data: errorData, ...numbers, parts: [{ is: 'Scatter', dataKey: 'a' }, refLine({ x: 30 }), refArea({ x1: 20, x2: 50, y1: 5 }), refDot({ x: 45, y: 25 })] },
+  refsOnScatter: { ...still, chart: 'scatter', data: errorData, ...numbers, parts: [{ is: 'Scatter', dataKey: 'a', fill: '#8884d8' }, refLine({ x: 30 }), refArea({ x1: 20, x2: 50, y1: 5 }), refDot({ x: 45, y: 25 })] },
   refsSecondAxis: { ...onLine, yAxis: { yAxisId: 'v' }, parts: [{ ...line, yAxisId: 'v' }, refLine({ y: 25, yAxisId: 'v' }), refDot({ x: 'B', y: 10, yAxisId: 'v' })] },
   ...Object.fromEntries(OVERFLOWS.flatMap(ifOverflow => [
     [`refLine_${ifOverflow}`, { ...onLine, parts: [line, refLine({ y: 75, ifOverflow }), refLine({ y: -12, ifOverflow })] }],
@@ -69,7 +69,7 @@ const REFERENCE_CASES: Record<string, PartsParityCase> = {
   errorsOnStack: { ...errors, parts: [{ ...a, stackId: 's', errorBars: [{ dataKey: 'e' }] }, { ...b, stackId: 's', errorBars: [{ dataKey: 'f' }] }] },
   errorsOnLine: { ...errors, chart: 'line', parts: [{ ...line, errorBars: [{ dataKey: 'f' }] }] },
   errorsOnLineDown: { ...errors, chart: 'line', ...down, parts: [{ ...line, errorBars: [{ dataKey: 'e' }] }] },
-  errorsOnScatter: { ...errors, chart: 'scatter', ...numbers, parts: [{ is: 'Scatter', dataKey: 'a', errorBars: [{ dataKey: 'e', direction: 'y' }, { dataKey: 'ex', direction: 'x' }] }] },
+  errorsOnScatter: { ...errors, chart: 'scatter', ...numbers, parts: [{ is: 'Scatter', dataKey: 'a', fill: '#8884d8', errorBars: [{ dataKey: 'e', direction: 'y' }, { dataKey: 'ex', direction: 'x' }] }] },
   errorsBeyondDomain: { ...errors, data: errorData.map(row => ({ ...row, e: 45 })), parts: [{ ...a, errorBars: [{ dataKey: 'e' }] }] },
 };
 
