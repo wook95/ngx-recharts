@@ -21,6 +21,11 @@ export type LabelPosition =
   template: `
     @if (shouldRenderContent()) {
       <ng-container *ngTemplateOutlet="content()!; context: contentContext()"></ng-container>
+    } @else if (arc()) {
+      <svg:text [class]="'recharts-label recharts-radial-bar-label ' + (className() || '')" stroke="none" dominant-baseline="central" [attr.fill]="fill()">
+        <svg:defs><svg:path [attr.id]="arcId()" [attr.d]="arc()" /></svg:defs>
+        <svg:textPath [attr.href]="'#' + arcId()">{{ labelText() }}</svg:textPath>
+      </svg:text>
     } @else {
       <svg:text
         ngx-text
@@ -28,7 +33,7 @@ export type LabelPosition =
         [y]="labelY()"
         [textAnchor]="labelTextAnchor()"
         [verticalAnchor]="labelVerticalAnchor()"
-        [fill]="fill()"
+        [fill]="fill() ?? '#808080'"
         [angle]="angle()"
         [width]="width()"
         [breakAll]="textBreakAll()"
@@ -54,7 +59,8 @@ export class LabelComponent {
   textBreakAll = input<boolean>(false);
   angle = input<number>();
   width = input<number>();
-  fill = input<string>('#808080');
+  /** Gray by default, black along an arc */
+  fill = input<string>();
   children = input<string | number>();
   content = input<TemplateRef<any>>();
   id = input<string>();
@@ -108,6 +114,26 @@ export class LabelComponent {
   });
 
   // Label text
+  private static nextId = 0;
+  private readonly ownId = `recharts-radial-line-${LabelComponent.nextId++}`;
+  protected readonly arcId = computed(() => this.id() ?? this.ownId);
+
+  /** Line a text follows at the start or end of a sector */
+  protected readonly arc = computed(() => {
+    const viewBox = this.effectiveViewBox();
+    const position = this.position();
+    if (!viewBox || !isPolarViewBox(viewBox) || (position !== 'insideStart' && position !== 'insideEnd' && position !== 'end')) return null;
+    const { cx = 0, cy = 0, innerRadius = 0, outerRadius = 0, startAngle = 0, endAngle = 0, clockWise = false } = viewBox;
+    const radius = (innerRadius + outerRadius) / 2;
+    const sign = endAngle >= startAngle ? 1 : -1;
+    const angle = position === 'insideStart' ? startAngle + sign * this.offset() : endAngle + (position === 'end' ? 1 : -1) * sign * this.offset();
+    const isAlong = position === 'insideEnd' ? !clockWise : clockWise;
+    const isCounterclockwise = endAngle <= startAngle ? isAlong : !isAlong;
+    const from = polarToCartesian(cx, cy, radius, angle);
+    const to = polarToCartesian(cx, cy, radius, angle + (isCounterclockwise ? 359 : -359));
+    return `M${from.x},${from.y}A${radius},${radius},0,1,${isCounterclockwise ? 0 : 1},${to.x},${to.y}`;
+  });
+
   labelText = computed(() => {
     const children = this.children();
     const value = this.value();

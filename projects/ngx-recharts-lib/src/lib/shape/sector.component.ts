@@ -98,19 +98,8 @@ export class SectorComponent {
     const corner = Math.min(resolvePercent(cornerRadius, thickness, 0), thickness / 2);
     return corner > 0 && Math.abs(endAngle - startAngle) < 360
       ? this.roundedPath(innerRadius, outerRadius, startAngle, endAngle, corner)
-      : this.plainPath(innerRadius, outerRadius, startAngle, endAngle);
+      : sectorPath(innerRadius, outerRadius, startAngle, endAngle);
   });
-
-  private plainPath(inner: number, outer: number, start: number, end: number): string {
-    // A whole circle would start and end in the same point, which draws nothing
-    const angle = mathSign(end - start) * Math.min(Math.abs(end - start), 359.999);
-    const large = +(Math.abs(angle) > 180);
-    const at = (radius: number, degrees: number) => point(polarToCartesian(0, 0, radius, degrees));
-    const outside = `M${at(outer, start)}A${outer},${outer},0,${large},${+(angle < 0)},${at(outer, start + angle)}`;
-    return inner > 0
-      ? `${outside}L${at(inner, start + angle)}A${inner},${inner},0,${large},${+(angle >= 0)},${at(inner, start)}Z`
-      : `${outside}L0,0Z`;
-  }
 
   private roundedPath(inner: number, outer: number, start: number, end: number, corner: number): string {
     const sign = mathSign(end - start);
@@ -133,7 +122,7 @@ export class SectorComponent {
     if (!(outerAngle >= 0)) {
       return this.forceCornerRadius()
         ? `M${outerStart.side}a${corner},${corner},0,0,1,${corner * 2},0a${corner},${corner},0,0,1,${-corner * 2},0`
-        : this.plainPath(inner, outer, start, end);
+        : sectorPath(inner, outer, start, end);
     }
     const turn = +(sign < 0);
     const round = `A${corner},${corner},0,0,${turn},`;
@@ -144,6 +133,18 @@ export class SectorComponent {
     const innerEnd = touch(inner, end, -sign, true);
     return `${outside}L${innerEnd.side}${round}${innerEnd.arc}A${inner},${inner},0,${+(left(innerStart, innerEnd) > 180)},${+(sign > 0)},${innerStart.arc}${round}${innerStart.side}Z`;
   }
+}
+
+/** Sector around a center, from angle to angle in degrees */
+export function sectorPath(inner: number, outer: number, start: number, end: number, cx = 0, cy = 0): string {
+  // A whole circle would start and end in the same point, which draws nothing
+  const angle = mathSign(end - start) * Math.min(Math.abs(end - start), 359.999);
+  const large = +(Math.abs(angle) > 180);
+  const at = (radius: number, degrees: number) => point(polarToCartesian(cx, cy, radius, degrees));
+  const outside = `M${at(outer, start)}A${outer},${outer},0,${large},${+(angle < 0)},${at(outer, start + angle)}`;
+  return inner > 0
+    ? `${outside}L${at(inner, start + angle)}A${inner},${inner},0,${large},${+(angle >= 0)},${at(inner, start)}Z`
+    : `${outside}L${cx},${cy}Z`;
 }
 
 const point = ({ x, y }: { x: number; y: number }) => `${x},${y}`;

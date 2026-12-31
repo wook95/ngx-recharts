@@ -27,7 +27,7 @@ import { CartesianLabelListContextService, PolarLabelListContextService, LabelLi
             [position]="position()"
             [offset]="offset()"
             [angle]="angle()"
-            [fill]="fill() || entry.fill || '#808080'"
+            [fill]="fill() || entry.fill"
             [textBreakAll]="textBreakAll()"
             [formatter]="formatter()"
             [id]="id() ? id() + '-' + i : undefined"

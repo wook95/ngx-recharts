@@ -16,7 +16,7 @@ export type LabelInput = string | number | Record<string, any>;
     @let look = options();
     @if ((look['value'] ?? '') !== '') {
       <svg:g ngx-label [viewBox]="viewBox()" [value]="look['value']" [position]="look['position'] ?? 'middle'" [offset]="look['offset'] ?? 5"
-        [angle]="look['angle']" [fill]="look['fill'] ?? '#808080'" [width]="look['width']" [formatter]="look['formatter']"></svg:g>
+        [angle]="look['angle']" [fill]="look['fill']" [width]="look['width']" [formatter]="look['formatter']"></svg:g>
     }
   `,
 })

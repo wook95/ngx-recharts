@@ -71,7 +71,7 @@ const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>
               @let box = shape.box;
               @let line = shape.line;
               @if (shape.path) {
-                <svg:path [attr.d]="shape.path" stroke="#ccc" [style]="cursorStyle()" class="recharts-cursor recharts-tooltip-cursor" />
+                <svg:path [attr.d]="shape.path" stroke="#ccc" [style]="cursorStyle()" class="recharts-cursor recharts-tooltip-cursor" [class.recharts-sector]="shape.isSector" />
               } @else if (box) {
                 <svg:rect [attr.x]="box.x" [attr.y]="box.y" [attr.width]="box.width" [attr.height]="box.height"
                   fill="#ccc" stroke="none" [style]="cursorStyle()" class="recharts-cursor recharts-tooltip-cursor" />
@@ -232,6 +232,7 @@ export class ChartContainerComponent {
   /** What marks the hovered place: the band in bar charts, a cross in scatter charts, a line in all others */
   protected cursorShape = computed((): {
     path?: string;
+    isSector?: boolean;
     box?: { x: number; y: number; width: number; height: number };
     line?: { x1: number; y1: number; x2: number; y2: number };
   } | null => {
@@ -242,7 +243,7 @@ export class ChartContainerComponent {
     if (this.chartType() === 'pie') return null;
     if (this.polarAxes) {
       const path = this.polarAxes.cursorPath(this.hover()?.index ?? -1);
-      return path ? { path } : null;
+      return path ? { path, isSector: this.polarAxes.categoryAxis() === 'radius' } : null;
     }
     if (this.chartType() === 'scatter') return { path: `M${x},0v${height}M0,${y}h${width}` };
 

@@ -47,3 +47,21 @@ export function resolvePercent(value: number | string | undefined, total: number
   if (isNaN(number)) return fallback;
   return value!.trim().endsWith('%') ? (total * number) / 100 : number;
 }
+
+/**
+ * Center and radii of a polar chart, measured from its plot area.
+ * The center is a place in the whole chart, the radii are percent of the largest circle that fits the plot area.
+ */
+export function polarView(
+  given: { cx: number | string; cy: number | string; innerRadius: number | string; outerRadius: number | string },
+  chart: { width: number; height: number },
+  offset: { top: number; right: number; bottom: number; left: number },
+) {
+  const maxRadius = Math.max(0, Math.min(chart.width - offset.left - offset.right, chart.height - offset.top - offset.bottom)) / 2;
+  return {
+    cx: resolvePercent(given.cx, chart.width, chart.width / 2) - offset.left,
+    cy: resolvePercent(given.cy, chart.height, chart.height / 2) - offset.top,
+    innerRadius: resolvePercent(given.innerRadius, maxRadius, 0),
+    outerRadius: resolvePercent(given.outerRadius, maxRadius, maxRadius * 0.8),
+  };
+}

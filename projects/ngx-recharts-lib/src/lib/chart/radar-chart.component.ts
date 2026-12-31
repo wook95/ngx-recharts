@@ -7,7 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { resolvePercent } from '../util/polar-utils';
+import { polarView } from '../util/polar-utils';
 import { ChartContainerComponent } from '../container/chart-container.component';
 import { RechartsWrapperComponent } from '../container/recharts-wrapper.component';
 import { ChartMouseEvent } from '../core/event-types';
@@ -99,18 +99,14 @@ export class RadarChartComponent {
       this.chartDataService.setMargin(this.margin());
     });
 
-    effect(() => {
-      const [width, height, { left, top }] = [this.actualWidth(), this.actualHeight(), this.layout.totalOffset()];
-      const maxRadius = Math.min(this.layout.plotWidth(), this.layout.plotHeight()) / 2;
-      this.polarService.update({
-        // The center is a place in the whole chart, the items are drawn inside the plot area
-        cx: resolvePercent(this.cx(), width, width / 2) - left,
-        cy: resolvePercent(this.cy(), height, height / 2) - top,
-        innerRadius: resolvePercent(this.innerRadius(), maxRadius, 0),
-        outerRadius: resolvePercent(this.outerRadius(), maxRadius, maxRadius * 0.8),
-        startAngle: this.startAngle(),
-        endAngle: this.endAngle(),
-      });
-    });
+    effect(() => this.polarService.update({
+      ...polarView(
+        { cx: this.cx(), cy: this.cy(), innerRadius: this.innerRadius(), outerRadius: this.outerRadius() },
+        { width: this.actualWidth(), height: this.actualHeight() },
+        this.layout.totalOffset(),
+      ),
+      startAngle: this.startAngle(),
+      endAngle: this.endAngle(),
+    }));
   }
 }

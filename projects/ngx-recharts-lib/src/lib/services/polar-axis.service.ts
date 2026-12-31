@@ -1,11 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { stack as d3Stack } from 'd3-shape';
+import { sectorPath } from '../shape/sector.component';
 import { AxisScale, AxisTick } from '../core/axis-types';
-import { ChartData, getNullableNumericValue } from '../core/types';
+import { ChartData, getNullableNumericValue, getNumericDataValue } from '../core/types';
 import { AxisDomainInput, DEFAULT_NUMBER_DOMAIN, NumberDomain, resolveNumberDomain } from '../util/axis-domain';
 import { getNiceTickValues, getTickValuesFixedDomain } from '../util/get-nice-tick-values';
 import { polarToCartesian } from '../util/polar-utils';
 import { ChartDataService } from './chart-data.service';
-import { GraphicalItemRegistryService } from './graphical-item-registry.service';
+import { GraphicalItemInfo, GraphicalItemRegistryService } from './graphical-item-registry.service';
 import { PolarCoordinateService } from './polar-coordinate.service';
 import { ScaleService } from './scale.service';
 
@@ -31,6 +33,8 @@ export interface ResolvedPolarAxis {
   /** Place of a value, or of a category by its name or row index */
   scale: (value: any) => number | undefined;
   ticks: AxisTick[];
+  /** Lowest and highest value of a number axis */
+  domain: NumberDomain;
   /** Room of a category, 0 on number axes */
   bandwidth: number;
   /** Place of a row, on the tick of its category */
@@ -112,13 +116,22 @@ export class PolarAxisService {
     return String(dataKey ? row[dataKey] ?? '' : index);
   }
 
-  /** Line from the inner to the outer radius through a row */
+  /** Line through the category of a row: from the center outwards, or around it for radial bars */
   cursorPath(index: number): string | null {
     const row = this.chartData.data()[index];
-    const angle = row && this.axis('angle')?.position(row, index);
-    if (angle === undefined) return null;
-    const at = (radius: number) => { const { x, y } = polarToCartesian(this.view.cx(), this.view.cy(), radius, angle); return `${x},${y}`; };
+    const place = row && this.axis(this.categoryAxis())?.position(row, index);
+    if (place === undefined) return null;
+    const [cx, cy] = [this.view.cx(), this.view.cy()];
+    if (this.categoryAxis() === 'radius') return sectorPath(place, place, this.view.startAngle(), this.view.endAngle(), cx, cy);
+    const at = (radius: number) => { const { x, y } = polarToCartesian(cx, cy, radius, place); return `${x},${y}`; };
     return `M${at(this.view.innerRadius())}L${at(this.view.outerRadius())}`;
+  }
+
+  /** From and to of every row of an item in a stack */
+  stackedValues(item: GraphicalItemInfo): [number, number][] {
+    const stack = this.registry.visibleItems().filter(other => other.stackId === item.stackId && sharesAxes(other, item));
+    const series = d3Stack<ChartData, GraphicalItemInfo>().keys(stack).value((row, { dataKey }) => getNumericDataValue(row, dataKey))(this.chartData.data());
+    return series.find(({ key }) => key.id === item.id)?.map(([from, to]) => [from, to] as [number, number]) ?? [];
   }
 
   private resolve(settings: PolarAxisSettings): ResolvedPolarAxis | undefined {
@@ -148,6 +161,7 @@ export class PolarAxisService {
       settings,
       range,
       scale,
+      domain: [0, rows.length - 1],
       bandwidth: hasBands ? Math.abs(step) : 0,
       ticks: settings.ticks
         ? settings.ticks.flatMap(value => { const coordinate = scale(value); return coordinate === undefined ? [] : [{ value, coordinate }]; })
@@ -165,15 +179,17 @@ export class PolarAxisService {
     if (!domain) return undefined;
 
     const hasAuto = Array.isArray(definition) && definition.includes('auto');
-    const nice = settings.scale !== 'auto' ? []
-      : (hasAuto ? getNiceTickValues : getTickValuesFixedDomain)(domain, settings.tickCount ?? 6, false);
-    const scale = this.scales.createNumberScale(settings.scale,
-      nice.length ? [Math.min(domain[0], nice[0]), Math.max(domain[1], nice[nice.length - 1])] : domain, range);
+    // Without a number of ticks recharts takes the domain as it is
+    const nice = settings.scale !== 'auto' || !settings.tickCount ? []
+      : (hasAuto ? getNiceTickValues : getTickValuesFixedDomain)(domain, settings.tickCount, false);
+    const extent: NumberDomain = nice.length ? [Math.min(domain[0], nice[0]), Math.max(domain[1], nice[nice.length - 1])] : domain;
+    const scale = this.scales.createNumberScale(settings.scale, extent, range);
     const shown: any[] = settings.ticks ?? (nice.length ? nice : scale.ticks?.(settings.tickCount) ?? scale.domain());
     return {
       settings,
       range,
       scale: value => { const place = scale(value); return isNaN(place) ? undefined : place; },
+      domain: extent,
       bandwidth: 0,
       ticks: shown.map(value => ({ value, coordinate: scale(value) })).filter(({ coordinate }) => !isNaN(coordinate)),
       position: row => {
@@ -185,15 +201,19 @@ export class PolarAxisService {
 
   private values(settings: PolarAxisSettings): number[] {
     const id = settings.axis === 'angle' ? 'angleAxisId' : 'radiusAxisId';
-    const keys = settings.dataKey ? [settings.dataKey] : this.registry.visibleItems()
-      .filter(item => String(item[id] ?? 0) === String(settings.axisId)).map(({ dataKey }) => dataKey);
-    return keys.flatMap(key => this.chartData.data().flatMap(row => {
-      const value = row[key];
+    const items = settings.dataKey ? [{ dataKey: settings.dataKey } as GraphicalItemInfo]
+      : this.registry.visibleItems().filter(item => String(item[id] ?? 0) === String(settings.axisId));
+    // Stacks count with their single values, recharts cuts off what goes beyond
+    return items.flatMap(item => this.chartData.data().flatMap(row => {
+      const value = row[item.dataKey];
       // A range counts with both of its ends
       return (Array.isArray(value) ? value : [value]).filter(end => end !== null && end !== '' && !isNaN(Number(end))).map(Number);
     })).filter(isFinite);
   }
 }
+
+const sharesAxes = (a: GraphicalItemInfo, b: GraphicalItemInfo) =>
+  String(a.angleAxisId ?? 0) === String(b.angleAxisId ?? 0) && String(a.radiusAxisId ?? 0) === String(b.radiusAxisId ?? 0);
 
 const keyOf = (type: PolarAxisType, id: string | number) => `${type}-${id}`;
 

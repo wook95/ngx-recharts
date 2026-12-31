@@ -136,20 +136,20 @@ describe('RadialBarComponent', () => {
     });
   });
 
-  describe('minAngle input', () => {
-    it('should default minAngle to 0', () => {
+  describe('minPointSize input', () => {
+    it('should default minPointSize to 0', () => {
       const fixture = TestBed.createComponent(RadialBarComponent);
       fixture.componentRef.setInput('dataKey', 'value');
       fixture.detectChanges();
-      expect(fixture.componentInstance.minAngle()).toBe(0);
+      expect(fixture.componentInstance.minPointSize()).toBe(0);
     });
 
-    it('should accept custom minAngle', () => {
+    it('should accept custom minPointSize', () => {
       const fixture = TestBed.createComponent(RadialBarComponent);
       fixture.componentRef.setInput('dataKey', 'value');
-      fixture.componentRef.setInput('minAngle', 15);
+      fixture.componentRef.setInput('minPointSize', 15);
       fixture.detectChanges();
-      expect(fixture.componentInstance.minAngle()).toBe(15);
+      expect(fixture.componentInstance.minPointSize()).toBe(15);
     });
   });
 });

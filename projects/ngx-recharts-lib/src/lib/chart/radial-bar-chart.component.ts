@@ -7,6 +7,8 @@ import {
   input,
   output,
 } from '@angular/core';
+import { PolarAxisService } from '../services/polar-axis.service';
+import { polarView } from '../util/polar-utils';
 import { ChartContainerComponent } from '../container/chart-container.component';
 import { RechartsWrapperComponent } from '../container/recharts-wrapper.component';
 import { ChartMouseEvent } from '../core/event-types';
@@ -18,8 +20,6 @@ import { TooltipService } from '../services/tooltip.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { ChartDataService } from '../services/chart-data.service';
 import { PolarCoordinateService } from '../services/polar-coordinate.service';
-import { TOOLTIP_HIT_TEST_STRATEGY } from '../services/tooltip-hit-test-strategy';
-import { PolarTooltipStrategy } from '../services/polar-tooltip-strategy';
 import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
 import { PolarLabelContextService } from '../context/label-context.service';
 import { PolarLabelListContextService } from '../context/label-list-context.service';
@@ -35,11 +35,11 @@ import { PolarLabelListContextService } from '../context/label-list-context.serv
     GraphicalItemRegistryService,
     ResponsiveContainerService,
     PolarCoordinateService,
+    PolarAxisService,
     // deprecated: retained for LabelComponent/SurfaceComponent backward compat
     ChartLayoutService,
     PolarLabelContextService,
     PolarLabelListContextService,
-    { provide: TOOLTIP_HIT_TEST_STRATEGY, useClass: PolarTooltipStrategy },
     { provide: CHART_TOOLTIP_SERVICE, useExisting: TooltipService },
   ],
   template: `
@@ -62,7 +62,9 @@ import { PolarLabelListContextService } from '../context/label-list-context.serv
   `,
 })
 export class RadialBarChartComponent {
-  private responsiveService = inject(ResponsiveContainerService, { optional: true });
+  /** Size given by a surrounding ngx-responsive-container, if there is one */
+  private container = inject(ResponsiveContainerService, { optional: true, skipSelf: true });
+  private layout = inject(ResponsiveContainerService);
   private chartDataService = inject(ChartDataService);
   private polarService = inject(PolarCoordinateService);
 
@@ -76,58 +78,27 @@ export class RadialBarChartComponent {
   data = input<any[]>([]);
   width = input<number>(400);
   height = input<number>(400);
-  margin = input<ChartMargin>({ top: 0, right: 0, bottom: 0, left: 0 });
+  margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
   tooltip = input<TooltipConfig>({});
   cx = input<number | string>('50%');
   cy = input<number | string>('50%');
-  innerRadius = input<number | string>('30%');
-  outerRadius = input<number | string>('90%');
+  innerRadius = input<number | string>(0);
+  outerRadius = input<number | string>('80%');
+  /** Degrees, 0 points to the right and they grow counterclockwise */
   startAngle = input<number>(0);
   endAngle = input<number>(360);
   barSize = input<number | undefined>(undefined);
   barGap = input<number>(4);
-  barCategoryGap = input<string>('10%');
+  barCategoryGap = input<number | string>('10%');
 
-  // Use responsive dimensions if available, otherwise fall back to props
-  actualWidth = computed(() => {
-    const responsiveWidth = this.responsiveService?.width() ?? 0;
-    return responsiveWidth > 0 ? responsiveWidth : this.width();
-  });
-
-  actualHeight = computed(() => {
-    const responsiveHeight = this.responsiveService?.height() ?? 0;
-    return responsiveHeight > 0 ? responsiveHeight : this.height();
-  });
-
-  // Resolved numeric values for polar coordinates
-  private resolvedCx = computed(() => this.resolvePercent(this.cx(), this.actualWidth()));
-  private resolvedCy = computed(() => this.resolvePercent(this.cy(), this.actualHeight()));
-  private resolvedInnerRadius = computed(() =>
-    this.resolvePercent(this.innerRadius(), Math.min(this.actualWidth(), this.actualHeight()) / 2)
-  );
-  private resolvedOuterRadius = computed(() =>
-    this.resolvePercent(this.outerRadius(), Math.min(this.actualWidth(), this.actualHeight()) / 2)
-  );
+  actualWidth = computed(() => this.container?.width() || this.width());
+  actualHeight = computed(() => this.container?.height() || this.height());
 
   constructor() {
-    if (this.responsiveService) {
-      this.responsiveService.resetOffsets();
-    }
+    this.layout.resetOffsets();
+    effect(() => this.layout.setMargin(this.margin()));
+    effect(() => this.layout.setDimensions(this.actualWidth(), this.actualHeight()));
 
-    effect(() => {
-      if (this.responsiveService) {
-        this.responsiveService.setMargin(this.margin());
-      }
-    });
-
-    // Set dimensions so child components share consistent plotWidth/plotHeight
-    effect(() => {
-      if (this.responsiveService) {
-        this.responsiveService.setDimensions(this.actualWidth(), this.actualHeight());
-      }
-    });
-
-    // yDomainMode not applicable for scatter/radialBar charts
     this.chartDataService.setChartType('radialBar');
 
     effect(() => {
@@ -136,22 +107,19 @@ export class RadialBarChartComponent {
     });
 
     effect(() => {
-      this.polarService.update({
-        cx: this.resolvedCx(),
-        cy: this.resolvedCy(),
-        innerRadius: this.resolvedInnerRadius(),
-        outerRadius: this.resolvedOuterRadius(),
-        startAngle: this.startAngle(),
-        endAngle: this.endAngle(),
-      });
+      this.chartDataService.setBarSize(this.barSize());
+      this.chartDataService.setBarGap(this.barGap());
+      this.chartDataService.setBarCategoryGap(this.barCategoryGap());
     });
-  }
 
-  private resolvePercent(value: number | string, total: number): number {
-    if (typeof value === 'number') return value;
-    if (typeof value === 'string' && value.endsWith('%')) {
-      return (parseFloat(value) / 100) * total;
-    }
-    return parseFloat(value as string) || 0;
+    effect(() => this.polarService.update({
+      ...polarView(
+        { cx: this.cx(), cy: this.cy(), innerRadius: this.innerRadius(), outerRadius: this.outerRadius() },
+        { width: this.actualWidth(), height: this.actualHeight() },
+        this.layout.totalOffset(),
+      ),
+      startAngle: this.startAngle(),
+      endAngle: this.endAngle(),
+    }));
   }
 }
