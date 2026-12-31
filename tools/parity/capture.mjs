@@ -30,7 +30,7 @@ const { outputFiles } = await esbuild.build({
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
-      import { Brush, LabelList, Legend, AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine } from 'recharts';
+      import { Brush, LabelList, Legend, AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine, PieChart, Pie, Cell } from 'recharts';
       import { LINE_CHART_CASES, HOVER_FRACTIONS } from './line-chart.cases';
       import { AREA_CHART_CASES } from './area-chart.cases';
       import { BAR_CHART_CASES } from './bar-chart.cases';
@@ -38,11 +38,12 @@ const { outputFiles } = await esbuild.build({
       import { SCATTER_CHART_CASES } from './scatter-chart.cases';
       import { AXIS_CASES, AXIS_CSS } from './axis.cases';
       import { PARTS_CASES } from './parts.cases';
+      import { POLAR_CASES } from './polar.cases';
       import { VERTICAL_LAYOUT_CASES } from './vertical-layout.cases';
       const Probe = () => { (window as any).plot = usePlotArea(); return null; };
       const colors = ['#111111', '#222222', '#333333', '#444444'];
       let root: any;
-      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES), area: Object.keys(AREA_CHART_CASES), composed: Object.keys(COMPOSED_CHART_CASES), scatter: Object.keys(SCATTER_CHART_CASES), vertical: Object.keys(VERTICAL_LAYOUT_CASES), axis: Object.keys(AXIS_CASES), parts: Object.keys(PARTS_CASES) };
+      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES), area: Object.keys(AREA_CHART_CASES), composed: Object.keys(COMPOSED_CHART_CASES), scatter: Object.keys(SCATTER_CHART_CASES), vertical: Object.keys(VERTICAL_LAYOUT_CASES), axis: Object.keys(AXIS_CASES), parts: Object.keys(PARTS_CASES), polar: Object.keys(POLAR_CASES) };
       (window as any).fractions = HOVER_FRACTIONS;
       const render = (chart: any) => {
         root?.unmount();
@@ -94,8 +95,29 @@ const { outputFiles } = await esbuild.build({
             <Probe />
           </Chart>);
       };
+      const showPolar = (c: any) => {
+        const css = document.createElement('style');
+        css.textContent = AXIS_CSS;
+        document.head.append(css);
+        const Chart: any = { pie: PieChart }[c.chart as string];
+        const kinds: any = { Pie, Tooltip, Legend };
+        render(
+          <Chart width={c.width} height={c.height} data={c.data} {...c.inputs}>
+            {c.parts.map(({ is, cells, labelLists, ...inputs }: any, i: number) => {
+              const Part = kinds[is];
+              const props = is === 'Legend' ? inputs : { isAnimationActive: false, ...inputs };
+              return cells || labelLists
+                ? <Part key={i} {...props}>
+                    {cells?.map((fill: string, j: number) => <Cell key={'c' + j} fill={fill} />)}
+                    {labelLists?.map((list: any, j: number) => <LabelList key={'l' + j} {...list} />)}
+                  </Part>
+                : <Part key={i} {...props} />;
+            })}
+            <Probe />
+          </Chart>);
+      };
       // Everything visible of the parts in drawing order: what it is, its box, colors and strokes
-      const partKinds = { brushSlide: '.recharts-brush-slide', brushTraveller: '.recharts-brush-traveller rect', brushGrip: '.recharts-brush-traveller line', brush: '.recharts-brush > rect', referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area-rect', referenceDot: '.recharts-reference-dot-dot', errorBar: '.recharts-errorBar line', cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
+      const partKinds = { pieSector: '.recharts-pie-sector path', pieLabelLine: '.recharts-pie-label-line', brushSlide: '.recharts-brush-slide', brushTraveller: '.recharts-brush-traveller rect', brushGrip: '.recharts-brush-traveller line', brush: '.recharts-brush > rect', referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area-rect', referenceDot: '.recharts-reference-dot-dot', errorBar: '.recharts-errorBar line', cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
       const parts = () => {
         const svg = document.querySelector('.recharts-wrapper > .recharts-surface')!;
         const origin = svg.getBoundingClientRect();
@@ -104,7 +126,7 @@ const { outputFiles } = await esbuild.build({
           if (!kind) return [];
           const { left, top, width, height } = e.getBoundingClientRect();
           const { fill, stroke, strokeWidth, strokeDasharray, opacity, fillOpacity } = getComputedStyle(e);
-          return [{ kind, box: [left - origin.left, top - origin.top, width, height], fill, stroke, strokeWidth: stroke === 'none' ? '' : strokeWidth, strokeDasharray: stroke === 'none' ? '' : strokeDasharray, opacity: Number(opacity) * (fill === 'none' ? 1 : Number(fillOpacity)) }];
+          return [{ kind, ...(kind === 'pieSector' ? { length: (e as any).getTotalLength() } : {}), box: [left - origin.left, top - origin.top, width, height], fill, stroke, strokeWidth: stroke === 'none' ? '' : strokeWidth, strokeDasharray: stroke === 'none' ? '' : strokeDasharray, opacity: Number(opacity) * (fill === 'none' ? 1 : Number(fillOpacity)) }];
         });
       };
       (window as any).measureParts = () => {
@@ -120,15 +142,15 @@ const { outputFiles } = await esbuild.build({
           const icon = item.querySelector('svg path, svg line, svg circle, svg rect');
           return { text: text.textContent!.trim(), color: getComputedStyle(text).color, textBox: boxOf(text), icon: boxOf(icon), fill: icon && getComputedStyle(icon).fill, stroke: icon && getComputedStyle(icon).stroke };
         });
-        const labels = Array.from(document.querySelectorAll<SVGTextElement>('.recharts-wrapper > .recharts-surface text.recharts-label, .recharts-wrapper > .recharts-surface .recharts-brush-texts text')).map(text => {
+        const labels = Array.from(document.querySelectorAll<SVGTextElement>('.recharts-wrapper > .recharts-surface text.recharts-label, .recharts-wrapper > .recharts-surface text.recharts-pie-label-text, .recharts-wrapper > .recharts-surface .recharts-brush-texts text')).map(text => {
           const origin = document.querySelector('.recharts-wrapper > .recharts-surface')!.getBoundingClientRect();
           const box = text.getBoundingClientRect();
           return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };
         });
         return { parts: parts(), ...(labels.length ? { labels } : {}), ...(legend.length ? { legend } : {}), tooltip: visible ? { label: wrapper!.querySelector('.recharts-tooltip-label')?.textContent ?? '', items: Array.from(wrapper!.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(i => [i.textContent, getComputedStyle(i).color]) } : null };
       };
-      (window as any).hoverOf = (name: string) => PARTS_CASES[name].hover;
-      (window as any).dragsOf = (name: string) => PARTS_CASES[name].drags ?? [];
+      (window as any).hoverOf = (name: string) => (PARTS_CASES[name] ?? POLAR_CASES[name]).hover;
+      (window as any).dragsOf = (name: string) => (PARTS_CASES[name]?.drags ?? []);
       const showLine = (c: any) => render(
           <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
             {axes(c)}
@@ -177,6 +199,7 @@ const { outputFiles } = await esbuild.build({
           </ScatterChart>);
       (window as any).show = (kind: string, name: string) =>
         kind === 'parts' ? showParts(PARTS_CASES[name])
+        : kind === 'polar' ? showPolar(POLAR_CASES[name])
         : kind === 'axis' ? showAxes(AXIS_CASES[name])
         : kind === 'vertical' ? showComposed(VERTICAL_LAYOUT_CASES[name], { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart }[VERTICAL_LAYOUT_CASES[name].chart], 'vertical')
         : kind === 'scatter' ? showScatter(SCATTER_CHART_CASES[name]) : kind === 'composed' ? showComposed(COMPOSED_CHART_CASES[name]) : kind === 'bar' ? showBar(BAR_CHART_CASES[name]) : kind === 'area' ? showArea(AREA_CHART_CASES[name]) : showLine(LINE_CHART_CASES[name]);
@@ -233,7 +256,7 @@ const { outputFiles } = await esbuild.build({
 const cdp = process.env.CDP_URL;
 const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'chrome' });
 const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
-const reference = { line: {}, bar: {}, area: {}, composed: {}, scatter: {}, vertical: {}, axis: {}, parts: {} };
+const reference = { line: {}, bar: {}, area: {}, composed: {}, scatter: {}, vertical: {}, axis: {}, parts: {}, polar: {} };
 try {
   const open = async () => {
     const page = await context.newPage();
@@ -247,7 +270,7 @@ try {
     await page.mouse.move(890, 690);
     await page.evaluate(([k, n]) => window.show(k, n), [kind, name]);
     await page.waitForTimeout(80);
-    if (kind === 'parts') {
+    if (kind === 'parts' || kind === 'polar') {
       const [{ plot, xAxes, yAxes }, still, places] = await page.evaluate(n => [window.measure(), window.measureParts(), window.hoverOf(n)], name);
       const hover = [];
       for (const [fx, fy] of places) {
@@ -293,7 +316,7 @@ try {
     for (let next = queue.shift(); next; next = queue.shift()) {
       const [kind, name] = next;
       // recharts remembers text sizes without their font, so axes in another font need a page of their own
-      const own = ['axis', 'parts'].includes(kind) ? await open() : page;
+      const own = ['axis', 'parts', 'polar'].includes(kind) ? await open() : page;
       reference[kind][name] = await measure(own, kind, name);
       if (own !== page) await own.close();
     }
@@ -305,8 +328,8 @@ try {
 for (const [kind, cases] of Object.entries(reference)) {
   if (only.length && !only.includes(kind)) continue;
   fs.writeFileSync(
-    path.join(parityDir, `${{ vertical: 'vertical-layout', axis: 'axis', parts: 'parts' }[kind] ?? `${kind}-chart`}.reference.ts`),
-    `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${{ vertical: 'VERTICAL_LAYOUT', axis: 'AXIS', parts: 'PARTS' }[kind] ?? `${kind.toUpperCase()}_CHART`}_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
+    path.join(parityDir, `${{ vertical: 'vertical-layout', axis: 'axis', parts: 'parts', polar: 'polar' }[kind] ?? `${kind}-chart`}.reference.ts`),
+    `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${{ vertical: 'VERTICAL_LAYOUT', axis: 'AXIS', parts: 'PARTS', polar: 'POLAR' }[kind] ?? `${kind.toUpperCase()}_CHART`}_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
   );
   console.log(`captured ${Object.keys(cases).length} ${kind} cases`);
 }
