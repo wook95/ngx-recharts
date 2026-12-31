@@ -28,7 +28,7 @@ const { outputFiles } = await esbuild.build({
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
-      import { AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea } from 'recharts';
+      import { AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine } from 'recharts';
       import { LINE_CHART_CASES, HOVER_FRACTIONS } from './line-chart.cases';
       import { AREA_CHART_CASES } from './area-chart.cases';
       import { BAR_CHART_CASES } from './bar-chart.cases';
@@ -71,17 +71,23 @@ const { outputFiles } = await esbuild.build({
       };
       const showParts = (c: any) => {
         const Chart: any = { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart, scatter: ScatterChart }[c.chart as string];
-        const kinds: any = { Bar, Line, Area, Scatter, Tooltip };
+        const kinds: any = { Bar, Line, Area, Scatter, Tooltip, ReferenceLine, ReferenceArea, ReferenceDot };
         render(
           <Chart width={c.width} height={c.height} data={c.data} layout={c.layout}>
             <XAxis {...c.xAxis} />
             <YAxis {...c.yAxis} />
-            {c.parts.map(({ is, ...inputs }: any, i: number) => { const Part = kinds[is]; return <Part key={i} isAnimationActive={false} {...inputs} />; })}
+            {c.parts.map(({ is, errorBars, ...inputs }: any, i: number) => {
+              const Part = kinds[is];
+              const props = is.startsWith('Reference') ? inputs : { isAnimationActive: false, ...inputs };
+              return errorBars
+                ? <Part key={i} {...props}>{errorBars.map((bar: any, j: number) => <ErrorBar key={j} isAnimationActive={false} {...bar} />)}</Part>
+                : <Part key={i} {...props} />;
+            })}
             <Probe />
           </Chart>);
       };
       // Everything visible of the parts in drawing order: what it is, its box, colors and strokes
-      const partKinds = { cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
+      const partKinds = { referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area-rect', referenceDot: '.recharts-reference-dot-dot', errorBar: '.recharts-errorBar line', cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
       const parts = () => {
         const svg = document.querySelector('.recharts-surface')!;
         const origin = svg.getBoundingClientRect();

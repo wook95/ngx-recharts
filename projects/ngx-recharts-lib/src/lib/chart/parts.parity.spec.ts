@@ -6,7 +6,11 @@ import { PARTS_CASES, PartsParityCase } from '../../../testing/parity/parts.case
 import { PARTS_REFERENCE } from '../../../testing/parity/parts.reference';
 import { AreaComponent } from '../cartesian/area.component';
 import { BarComponent } from '../cartesian/bar.component';
+import { ErrorBarComponent } from '../cartesian/error-bar.component';
 import { LineComponent } from '../cartesian/line.component';
+import { ReferenceAreaComponent } from '../cartesian/reference-area.component';
+import { ReferenceDotComponent } from '../cartesian/reference-dot.component';
+import { ReferenceLineComponent } from '../cartesian/reference-line.component';
 import { ScatterComponent } from '../cartesian/scatter.component';
 import { XAxisComponent } from '../cartesian/x-axis.component';
 import { YAxisComponent } from '../cartesian/y-axis.component';
@@ -19,6 +23,8 @@ import { ScatterChartComponent } from './scatter-chart.component';
 
 const REFERENCE: Record<string, any> = PARTS_REFERENCE;
 const KINDS = {
+  referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area rect, .recharts-reference-area path',
+  referenceDot: '.recharts-reference-dot circle', errorBar: '.recharts-errorBar line',
   cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle', bar: '.recharts-bar-rectangle',
   line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve',
   dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-line-active-dot, .recharts-area-active-dot',
@@ -27,15 +33,16 @@ const KINDS = {
 
 /** Binds only the inputs a case gives, so the defaults are compared too */
 function hostOf(c: PartsParityCase): Type<unknown> {
-  const bind = (path: string, inputs: Record<string, any>) => Object.keys(inputs).filter(key => key !== 'is').map(key => `[${key}]="${path}['${key}']"`).join(' ');
+  const bind = (path: string, inputs: Record<string, any>) => Object.keys(inputs).filter(key => key !== 'is' && key !== 'errorBars').map(key => `[${key}]="${path}['${key}']"`).join(' ');
   const parts = c.parts.map((part, i) => part.is === 'Tooltip'
     ? `<ngx-tooltip [isAnimationActive]="false" ${bind(`c.parts[${i}]`, part)}></ngx-tooltip>`
-    : `<svg:g ngx-${part.is.toLowerCase()} ${part.is === 'Scatter' ? '' : '[isAnimationActive]="false"'} ${bind(`$any(c.parts[${i}])`, part)}></svg:g>`);
+    : `<svg:g ngx-${part.is.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()} ${['Bar', 'Line', 'Area'].includes(part.is) ? '[isAnimationActive]="false"' : ''} ${bind(`$any(c.parts[${i}])`, part)}>${
+      (part.errorBars ?? []).map((bar, j) => `<svg:g ngx-error-bar ${bind(`$any(c.parts[${i}]).errorBars[${j}]`, bar)}></svg:g>`).join('')}</svg:g>`);
 
   @Component({
     standalone: true,
     imports: [AreaChartComponent, BarChartComponent, ComposedChartComponent, LineChartComponent, ScatterChartComponent,
-      AreaComponent, BarComponent, LineComponent, ScatterComponent, XAxisComponent, YAxisComponent, TooltipComponent],
+      AreaComponent, BarComponent, LineComponent, ScatterComponent, ErrorBarComponent, ReferenceAreaComponent, ReferenceDotComponent, ReferenceLineComponent, XAxisComponent, YAxisComponent, TooltipComponent],
     template: `<ngx-${c.chart}-chart [data]="c.data" [width]="c.width" [height]="c.height" ${c.layout ? `layout="${c.layout}"` : ''}>
       <svg:g ngx-x-axis dataKey="" ${bind("$any(c.xAxis)", c.xAxis)}></svg:g><svg:g ngx-y-axis ${bind("$any(c.yAxis)", c.yAxis)}></svg:g>
       ${parts.join('\n')}</ngx-${c.chart}-chart>`.replace('dataKey="" [dataKey]', '[dataKey]'),

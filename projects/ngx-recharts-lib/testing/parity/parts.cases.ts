@@ -8,7 +8,7 @@ export interface PartsParityCase {
   xAxis: Record<string, any>;
   yAxis: Record<string, any>;
   /** Children in drawing order, by their recharts names and inputs */
-  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip'; [input: string]: any }[];
+  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; [input: string]: any }[];
   /** Places of the mouse inside the plot area, as fractions of its size */
   hover: [number, number][];
 }
@@ -29,7 +29,52 @@ const down = { layout: 'vertical' as const, xAxis: { type: 'number' }, yAxis: { 
 const cursor = (value: any) => ({ ...TOOLTIP, cursor: value });
 const looks = { stroke: 'red', strokeWidth: 2, strokeDasharray: '4 2', fill: 'gold', fillOpacity: 0.4 };
 
+const refLine = (inputs: Record<string, any>) => ({ is: 'ReferenceLine' as const, ...inputs });
+const refArea = (inputs: Record<string, any>) => ({ is: 'ReferenceArea' as const, ...inputs });
+const refDot = (inputs: Record<string, any>) => ({ is: 'ReferenceDot' as const, r: 6, ...inputs });
+const still = { ...base, hover: [] as [number, number][] };
+const onLine = { ...still, chart: 'line' as const };
+const errorData = [
+  { name: 'A', a: 40, b: 24, e: 5, f: [3, 12], x: 10, ex: 4 }, { name: 'B', a: 30, b: 13, e: 9, f: [10, 2], x: 25, ex: [6, 2] },
+  { name: 'C', a: 20, b: 58, e: null, f: [4, 14], x: 40, ex: 3 }, { name: 'D', a: 27, b: 39, e: 2, f: [0, 7], x: 60, ex: 0 },
+];
+const errors = { ...still, data: errorData };
+const numbers = { xAxis: { type: 'number', dataKey: 'x' }, yAxis: { type: 'number', dataKey: 'a' } };
+const OVERFLOWS = ['discard', 'hidden', 'visible', 'extendDomain'] as const;
+
+const REFERENCE_CASES: Record<string, PartsParityCase> = {
+  refDefaults: { ...onLine, parts: [line, refLine({ y: 25 }), refArea({ x1: 'B', x2: 'C' }), refDot({ x: 'B', y: 30 })] },
+  refLinesOnLine: { ...onLine, parts: [refLine({ x: 'B', stroke: 'red' }), refLine({ y: 25, stroke: 'blue', strokeWidth: 3, strokeDasharray: '4 2' }), line] },
+  refLinesOnBar: { ...still, parts: [a, refLine({ x: 'B', stroke: 'red' }), refLine({ y: 25, stroke: 'blue' })] },
+  refLinePositions: { ...still, parts: [a, refLine({ x: 'B', position: 'start' }), refLine({ x: 'B', position: 'middle' }), refLine({ x: 'B', position: 'end' })] },
+  refLineSegment: { ...onLine, parts: [line, refLine({ segment: [{ x: 'A', y: 10 }, { x: 'C', y: 35 }], stroke: 'red' })] },
+  refLineSegmentOnBar: { ...still, parts: [a, refLine({ segment: [{ x: 'A', y: 10 }, { x: 'C', y: 35 }], stroke: 'red' })] },
+  refLineUnknown: { ...onLine, parts: [line, refLine({ x: 'Z' }), refLine({ y: 'text' })] },
+  refLinesDown: { ...still, ...down, parts: [a, refLine({ x: 25, stroke: 'red' }), refLine({ y: 'C', stroke: 'blue' })] },
+  refLinesReversed: { ...onLine, yAxis: { reversed: true }, parts: [line, refLine({ y: 10 }), refArea({ y1: 5, y2: 15 })] },
+  refAreasOnLine: { ...onLine, parts: [line, refArea({ x1: 'B', x2: 'C', y1: 10, y2: 30, fill: 'gold', stroke: 'red', fillOpacity: 0.3 }), refArea({ y1: 5, y2: 15 }), refArea({ x1: 'C' }), refArea({ y2: 8 })] },
+  refAreasOnBar: { ...still, parts: [refArea({ x1: 'B', x2: 'C' }), refArea({ x1: 'D', y1: 10 }), a] },
+  refAreaDown: { ...still, ...down, parts: [a, refArea({ y1: 'B', y2: 'C', x1: 10, x2: 30 })] },
+  refDots: { ...onLine, parts: [line, refDot({ x: 'C', y: 20, fill: 'gold', stroke: 'red', strokeWidth: 3 }), refDot({ x: 'A', y: 0, r: 10 })] },
+  refDotsOnBar: { ...still, parts: [a, refDot({ x: 'B', y: 30 }), refDot({ x: 'B' })] },
+  refsOnScatter: { ...still, chart: 'scatter', data: errorData, ...numbers, parts: [{ is: 'Scatter', dataKey: 'a' }, refLine({ x: 30 }), refArea({ x1: 20, x2: 50, y1: 5 }), refDot({ x: 45, y: 25 })] },
+  refsSecondAxis: { ...onLine, yAxis: { yAxisId: 'v' }, parts: [{ ...line, yAxisId: 'v' }, refLine({ y: 25, yAxisId: 'v' }), refDot({ x: 'B', y: 10, yAxisId: 'v' })] },
+  ...Object.fromEntries(OVERFLOWS.flatMap(ifOverflow => [
+    [`refLine_${ifOverflow}`, { ...onLine, parts: [line, refLine({ y: 75, ifOverflow }), refLine({ y: -12, ifOverflow })] }],
+    [`refArea_${ifOverflow}`, { ...onLine, parts: [line, refArea({ y1: 30, y2: 90, ifOverflow })] }],
+    [`refDot_${ifOverflow}`, { ...onLine, parts: [line, refDot({ x: 'B', y: 90, ifOverflow })] }],
+  ])),
+  errorsOnBars: { ...errors, parts: [{ ...a, errorBars: [{ dataKey: 'e' }] }, { ...b, errorBars: [{ dataKey: 'f', stroke: 'red', strokeWidth: 3, width: 8 }] }] },
+  errorsOnBarsDown: { ...errors, ...down, parts: [{ ...a, errorBars: [{ dataKey: 'e' }] }, { ...b, errorBars: [{ dataKey: 'f' }] }] },
+  errorsOnStack: { ...errors, parts: [{ ...a, stackId: 's', errorBars: [{ dataKey: 'e' }] }, { ...b, stackId: 's', errorBars: [{ dataKey: 'f' }] }] },
+  errorsOnLine: { ...errors, chart: 'line', parts: [{ ...line, errorBars: [{ dataKey: 'f' }] }] },
+  errorsOnLineDown: { ...errors, chart: 'line', ...down, parts: [{ ...line, errorBars: [{ dataKey: 'e' }] }] },
+  errorsOnScatter: { ...errors, chart: 'scatter', ...numbers, parts: [{ is: 'Scatter', dataKey: 'a', errorBars: [{ dataKey: 'e', direction: 'y' }, { dataKey: 'ex', direction: 'x' }] }] },
+  errorsBeyondDomain: { ...errors, data: errorData.map(row => ({ ...row, e: 45 })), parts: [{ ...a, errorBars: [{ dataKey: 'e' }] }] },
+};
+
 export const PARTS_CASES: Record<string, PartsParityCase> = {
+  ...REFERENCE_CASES,
   barCursor: base,
   barCursorInFront: { ...base, parts: [a, b, TOOLTIP] },
   barCursorBetween: { ...base, parts: [a, TOOLTIP, b] },
