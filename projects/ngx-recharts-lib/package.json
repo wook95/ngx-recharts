@@ -6,8 +6,6 @@
     "@angular/core": "^19.2.0",
     "d3-scale": "^4.0.2",
     "d3-shape": "^3.2.0",
-    "d3-hierarchy": "^3.1.2",
-    "d3-sankey": "^0.12.3",
     "decimal.js-light": "^2.5.1"
   },
   "dependencies": {
