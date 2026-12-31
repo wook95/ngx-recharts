@@ -67,7 +67,15 @@ describe('Parts parity with recharts 3.3.0', () => {
       expectLabels(fixture, labels, name);
       expectLegend(fixture, legend, name);
 
-      for (const [step, [x, y, dx]] of (c.drags ?? []).entries()) {
+      for (const [step, drag] of (c.drags ?? []).entries()) {
+        if (typeof drag === 'number') {
+          (fixture.componentInstance as { c: PartsParityCase }).c = { ...c, width: drag };
+          await settle(fixture);
+          expectParts(fixture, drags[step].parts, `${name} width ${drag}`);
+          expectLabels(fixture, drags[step].labels, `${name} width ${drag}`);
+          continue;
+        }
+        const [x, y, dx] = drag;
         const box = svgOf(fixture).getBoundingClientRect();
         const at = (moved: number) => ({ bubbles: true, clientX: box.left + x + moved, clientY: box.top + y, screenX: x + moved });
         const target = document.elementsFromPoint(box.left + x, box.top + y).find(element => svgOf(fixture).contains(element)) ?? svgOf(fixture);

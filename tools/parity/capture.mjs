@@ -78,8 +78,8 @@ const { outputFiles } = await esbuild.build({
         document.head.append(css);
         const Chart: any = { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart, scatter: ScatterChart }[c.chart as string];
         const kinds: any = { Bar, Line, Area, Scatter, Tooltip, Legend, Brush, ReferenceLine, ReferenceArea, ReferenceDot };
-        render(
-          <Chart width={c.width} height={c.height} data={c.data} layout={c.layout} margin={c.margin} accessibilityLayer={!c.drags}>
+        const chart = (width: number) =>
+          <Chart width={width} height={c.height} data={c.data} layout={c.layout} margin={c.margin} accessibilityLayer={!c.drags}>
             <XAxis {...c.xAxis} />
             <YAxis {...c.yAxis} />
             {c.parts.map(({ is, errorBars, labelLists, ...inputs }: any, i: number) => {
@@ -93,7 +93,9 @@ const { outputFiles } = await esbuild.build({
                 : <Part key={i} {...props} />;
             })}
             <Probe />
-          </Chart>);
+          </Chart>;
+        render(chart(c.width));
+        (window as any).resize = (width: number) => flushSync(() => root.render(chart(width)));
       };
       const showPolar = (c: any) => {
         const css = document.createElement('style');
@@ -279,7 +281,14 @@ try {
         hover.push(await page.evaluate(() => window.measureParts()));
       }
       const drags = [];
-      for (const [x, y, dx] of await page.evaluate(n => window.dragsOf(n), name)) {
+      for (const step of await page.evaluate(n => window.dragsOf(n), name)) {
+        if (typeof step === 'number') {
+          await page.evaluate(width => window.resize(width), step);
+          await page.waitForTimeout(80);
+          drags.push(await page.evaluate(() => window.measureParts()));
+          continue;
+        }
+        const [x, y, dx] = step;
         await page.mouse.move(x, y);
         await page.mouse.down();
         await page.mouse.move(x + dx / 2, y);

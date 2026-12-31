@@ -10,8 +10,8 @@ export interface PartsParityCase {
   /** Children in drawing order, by their recharts names and inputs */
   parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'Legend' | 'Brush' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; labelLists?: Record<string, any>[]; [input: string]: any }[];
   margin?: Record<string, number>;
-  /** Drags with the mouse one after the other: from x and y in the chart by a number of pixels to the right */
-  drags?: [number, number, number][];
+  /** Drags with the mouse one after the other: from x and y in the chart by a number of pixels to the right. A single number is a new width of the chart. */
+  drags?: ([number, number, number] | number)[];
   /** Places of the mouse inside the plot area, as fractions of its size */
   hover: [number, number][];
 }
@@ -157,6 +157,9 @@ const BRUSH_CASES: Record<string, PartsParityCase> = {
   brushDragSlide: { ...onWeeks, parts: [TOOLTIP, line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [200, 275, 60], [250, 275, 400], [400, 275, -700]] },
   brushDragAcross: { ...onWeeks, parts: [TOOLTIP, line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [67, 275, 330]] },
   brushDragBeyond: { ...onWeeks, parts: [TOOLTIP, line, brush({ alwaysShowText: true })], drags: [[67, 275, -80], [492, 275, 90]] },
+  brushResized: { ...onWeeks, parts: [TOOLTIP, line, brush({ alwaysShowText: true })], drags: [[67, 275, 150], 400, [391, 275, -100], 600] },
+  brushGapPart: { ...onWeeks, parts: [TOOLTIP, line, brush({ gap: 3, startIndex: 2, endIndex: 7, alwaysShowText: true })], drags: [350] },
+  brushOneRow: { ...onWeeks, data: weeks.slice(0, 1), parts: [TOOLTIP, line, brush({ alwaysShowText: true })] },
   brushGap: { ...onWeeks, parts: [TOOLTIP, line, brush({ gap: 3, alwaysShowText: true })], drags: [[67, 275, 120], [492, 275, -110]] },
 };
 
