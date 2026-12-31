@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, OnDestroy, output, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, OnDestroy, output, signal } from '@angular/core';
 import { TextComponent } from '../component/text.component';
 import { ChartDataService } from '../services/chart-data.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
@@ -10,6 +10,11 @@ export interface BrushChangeEvent {
 }
 
 type Traveller = 'start' | 'end';
+
+interface BrushState {
+  range: BrushChangeEvent;
+  positions: Record<Traveller, number>;
+}
 
 /** Selects the rows the chart shows. Takes its room below the axes unless it gets a place of its own. */
 @Component({
@@ -24,12 +29,12 @@ type Traveller = 'start' | 'end';
         <svg:rect [attr.x]="frame.x" [attr.y]="frame.y" [attr.width]="frame.width" [attr.height]="frame.height" [attr.fill]="fill()" [attr.stroke]="stroke()" />
         <svg:rect class="recharts-brush-slide" style="cursor: move" stroke="none" fill-opacity="0.2" [attr.fill]="stroke()"
           [attr.x]="slide().x" [attr.y]="frame.y" [attr.width]="slide().width" [attr.height]="frame.height"
-          (mouseenter)="enter()" (mousedown)="grab($event, 'slide')" (touchstart)="grab($event, 'slide')" />
+          (mouseenter)="hovered.set(true)" (mouseleave)="hovered.set(false)" (mousedown)="grab($event, 'slide')" (touchstart)="grab($event, 'slide')" />
         @for (id of travellers; track id) {
           @let x = frame.x + positions()[id];
           <svg:g class="recharts-brush-traveller" role="slider" tabindex="0" style="cursor: col-resize"
             [attr.aria-label]="'Min value: ' + textOf(range().startIndex) + ', Max value: ' + textOf(range().endIndex)" [attr.aria-valuenow]="x"
-            (mouseenter)="enter()" (mousedown)="grab($event, id)" (touchstart)="grab($event, id)"
+            (mouseenter)="hovered.set(true)" (mouseleave)="hovered.set(false)" (mousedown)="grab($event, id)" (touchstart)="grab($event, id)"
             (focus)="focused.set(true)" (blur)="focused.set(false)" (keydown)="pressKey($event, id)">
             <svg:rect stroke="none" [attr.fill]="stroke()" [attr.x]="x" [attr.y]="frame.y" [attr.width]="travellerWidth()" [attr.height]="frame.height" />
             @for (gripY of [middle() - 1, middle() + 1]; track $index) {
@@ -72,7 +77,7 @@ export class BrushComponent implements OnDestroy {
   fill = input<string>('#fff');
   stroke = input<string>('#666');
   alwaysShowText = input<boolean>(false);
-  /** Time in milliseconds the texts stay after the mouse left */
+  /** Time in milliseconds after which a drag ends when the mouse left the brush and stands still */
   leaveTimeOut = input<number>(1000);
   tickFormatter = input<((value: any, index: number) => string | number) | undefined>(undefined);
 
@@ -104,12 +109,25 @@ export class BrushComponent implements OnDestroy {
   /** Way the travellers can go */
   private readonly way = computed(() => Math.max(this.box().width - this.travellerWidth(), 0));
 
-  /** Distances of the travellers from the left end. They can pass each other. */
-  protected readonly positions = linkedSignal<Record<Traveller, number>>(() => {
+  /** Rows chosen from outside. New rows or indexes start over, a new width does not. */
+  private readonly given = computed(() => {
     const last = this.rows().length - 1;
-    const at = (index: number) => (last > 0 ? (Math.min(Math.max(index, 0), last) / last) * this.way() : 0);
-    return { start: at(this.startIndex() ?? 0), end: at(this.endIndex() ?? last) };
+    const inside = (index: number) => Math.min(Math.max(index, 0), Math.max(last, 0));
+    return { startIndex: inside(this.startIndex() ?? 0), endIndex: inside(this.endIndex() ?? last) };
   });
+
+  /** Chosen rows and the distances of the travellers from the left end. The travellers can pass each other. */
+  private readonly state = linkedSignal<{ given: BrushChangeEvent; way: number; last: number }, BrushState>({
+    source: () => ({ given: this.given(), way: this.way(), last: this.rows().length - 1 }),
+    computation: ({ given, way, last }, previous) => {
+      const range = previous && previous.source.given === given ? previous.value.range : given;
+      // A single row stands in the middle
+      const at = (index: number) => (last > 0 ? (index / last) * way : way / 2);
+      return { range, positions: { start: at(range.startIndex), end: at(range.endIndex) } };
+    },
+  });
+  protected readonly positions = computed(() => this.state().positions);
+  protected readonly range = computed(() => this.state().range);
 
   protected readonly slide = computed(() => {
     const { start, end } = this.positions();
@@ -119,10 +137,6 @@ export class BrushComponent implements OnDestroy {
       end: left + Math.max(start, end),
       width: Math.max(Math.abs(end - start) - this.travellerWidth(), 0),
     };
-  });
-
-  protected readonly range = computed(() => this.rangeOf(this.positions()), {
-    equal: (a, b) => a.startIndex === b.startIndex && a.endIndex === b.endIndex,
   });
 
   constructor() {
@@ -155,14 +169,9 @@ export class BrushComponent implements OnDestroy {
     return String(this.tickFormatter()?.(text, index) ?? text ?? '');
   }
 
-  protected enter(): void {
-    clearTimeout(this.leaveTimer);
-    this.hovered.set(true);
-  }
-
   protected leave(): void {
     clearTimeout(this.leaveTimer);
-    this.leaveTimer = setTimeout(() => this.hovered.set(false), this.leaveTimeOut());
+    if (this.grabbed()) this.leaveTimer = setTimeout(() => this.release?.(), this.leaveTimeOut());
   }
 
   protected grab(event: MouseEvent | TouchEvent, what: Traveller | 'slide'): void {
@@ -176,12 +185,14 @@ export class BrushComponent implements OnDestroy {
     for (const [name, listener] of events) this.document.addEventListener(name, listener);
     this.release = () => {
       for (const [name, listener] of events) this.document.removeEventListener(name, listener);
+      clearTimeout(this.leaveTimer);
       this.release = undefined;
       this.grabbed.set(null);
     };
   }
 
   private drag(at: number): void {
+    clearTimeout(this.leaveTimer);
     const grabbed = this.grabbed();
     if (!grabbed) return;
     const { start, end } = this.positions();
@@ -207,10 +218,11 @@ export class BrushComponent implements OnDestroy {
   }
 
   private moveTo(positions: Record<Traveller, number>): void {
-    const before = untracked(this.range);
-    this.positions.set(positions);
-    const after = untracked(this.range);
-    if (before !== after) this.onChange.emit(after);
+    const before = this.range();
+    const after = this.rangeOf(positions);
+    const isSame = before.startIndex === after.startIndex && before.endIndex === after.endIndex;
+    this.state.set({ positions, range: isSame ? before : after });
+    if (!isSame) this.onChange.emit(after);
   }
 }
 
