@@ -1,115 +1,178 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
-import { hierarchy, partition } from 'd3-hierarchy';
-import { scaleLinear, scaleSqrt } from 'd3-scale';
-import { SectorComponent } from '../shape/sector.component';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output } from '@angular/core';
+import { TextComponent } from '../component/text.component';
+import { ChartContainerComponent } from '../container/chart-container.component';
+import { RechartsWrapperComponent } from '../container/recharts-wrapper.component';
+import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
+import { ChartMouseEvent } from '../core/event-types';
+import { ChartDataService } from '../services/chart-data.service';
+import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
+import { TooltipService } from '../services/tooltip.service';
+import { sectorPath } from '../shape/sector.component';
+import { polarToCartesian } from '../util/polar-utils';
 
-const DEPTH_COLORS = [
-  ['#8884d8', '#a29bfe', '#6c5ce7', '#5a4fcf', '#4834d4'],
-  ['#82ca9d', '#55efc4', '#00b894', '#00cec9', '#0984e3'],
-  ['#ffc658', '#fdcb6e', '#e17055', '#d63031', '#e84393'],
-  ['#ff7300', '#fd79a8', '#e84393', '#6c5ce7', '#00cec9'],
-];
+/** Attributes of the values on the sectors */
+export interface SunburstTextOptions {
+  fill?: string;
+  stroke?: string;
+  fontSize?: number | string;
+  fontWeight?: number | string;
+}
 
+export interface SunburstSector {
+  row: any;
+  index: number;
+  name: string;
+  value: number;
+  fill: string;
+  path: string;
+  /** Places of the value and of the tooltip */
+  text: { x: number; y: number };
+  start: { x: number; y: number };
+}
+
+const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/** Nested rows as rings around the center, every ring divides the sectors of the ring inside of it */
 @Component({
   selector: 'ngx-sunburst-chart',
   standalone: true,
-  imports: [SectorComponent],
-  providers: [ResponsiveContainerService],
+  imports: [ChartContainerComponent, RechartsWrapperComponent, TextComponent],
+  providers: [
+    ChartDataService,
+    TooltipService,
+    GraphicalItemRegistryService,
+    ResponsiveContainerService,
+    { provide: CHART_TOOLTIP_SERVICE, useExisting: TooltipService },
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg [attr.width]="actualWidth()" [attr.height]="actualHeight()">
-      <svg:g [attr.transform]="'translate(' + resolvedCx() + ',' + resolvedCy() + ')'">
-        @for (sector of sectors(); track $index) {
-          <svg:g ngx-sector
-            [cx]="0"
-            [cy]="0"
-            [innerRadius]="sector.innerRadius"
-            [outerRadius]="sector.outerRadius"
-            [startAngle]="90 - sector.startAngle * 180 / Math.PI"
-            [endAngle]="90 - sector.endAngle * 180 / Math.PI"
-            [fill]="sector.fill"
-            [stroke]="stroke()"
-            [strokeWidth]="strokeWidth()"
-          />
-        }
-      </svg:g>
-    </svg>
+    <ngx-recharts-wrapper [width]="actualWidth()" [height]="actualHeight()">
+      <ngx-chart-container [data]="[]" [width]="actualWidth()" [height]="actualHeight()" [margin]="noMargin" chartType="sunburst">
+        <svg:g class="recharts-sunburst">
+          @for (sector of sectors(); track $index) {
+            <svg:g>
+              <svg:path class="recharts-sector" [attr.d]="sector.path" [attr.fill]="sector.fill" [attr.stroke]="stroke()" [attr.stroke-width]="padding()"
+                (mouseenter)="enter($event, $index)" (mouseleave)="leave($event, sector)" (click)="sunburstClick.emit(eventOf($event, sector))" />
+              <svg:text ngx-text pointer-events="none" paint-order="stroke fill" textAnchor="middle" verticalAnchor="end" alignment-baseline="middle"
+                [x]="sector.text.x" [y]="sector.text.y" [children]="'' + sector.value" [fill]="textOptions().fill ?? '#808080'"
+                [attr.stroke]="textOptions().stroke" [attr.font-size]="textOptions().fontSize" [attr.font-weight]="textOptions().fontWeight"></svg:text>
+            </svg:g>
+          }
+        </svg:g>
+        <ng-content></ng-content>
+      </ngx-chart-container>
+    </ngx-recharts-wrapper>
   `,
 })
 export class SunburstChartComponent {
-  readonly Math = Math;
+  /** Size given by a surrounding ngx-responsive-container, if there is one */
+  private readonly container = inject(ResponsiveContainerService, { optional: true, skipSelf: true });
+  private readonly layout = inject(ResponsiveContainerService);
+  private readonly tooltipService = inject(TooltipService);
 
-  private responsiveService = inject(ResponsiveContainerService, { optional: true });
-
+  /** One row for the center with the sectors in children */
   data = input<any>(null);
   dataKey = input<string>('value');
   nameKey = input<string>('name');
-  cx = input<number | undefined>(undefined);
-  cy = input<number | undefined>(undefined);
-  innerRadius = input<number>(0);
-  outerRadius = input<number | undefined>(undefined);
   width = input<number>(400);
   height = input<number>(400);
-  fill = input<string>('#8884d8');
-  stroke = input<string>('#fff');
-  strokeWidth = input<number>(1);
+  /** Center and radii in pixels, the largest circle that fits by default */
+  cx = input<number | undefined>(undefined);
+  cy = input<number | undefined>(undefined);
+  innerRadius = input<number>(50);
+  outerRadius = input<number | undefined>(undefined);
+  /** Degrees, 0 points to the right and they grow counterclockwise */
+  startAngle = input<number>(0);
+  /** Angle all sectors take together, like in recharts counted from the start angle */
+  endAngle = input<number>(360);
+  /** Color of the sectors that have none and no parent with one */
+  fill = input<string>('#333');
+  stroke = input<string>('#FFF');
+  /** Width of the lines around the sectors */
+  padding = input<number>(2);
+  /** Distance between the rings */
+  ringPadding = input<number>(2);
+  textOptions = input<SunburstTextOptions>({ fill: 'black', stroke: '#FFF', fontSize: '.75rem', fontWeight: 'bold' });
 
-  actualWidth = computed(() => {
-    const responsiveWidth = this.responsiveService?.width() ?? 0;
-    return responsiveWidth > 0 ? responsiveWidth : this.width();
-  });
-  actualHeight = computed(() => {
-    const responsiveHeight = this.responsiveService?.height() ?? 0;
-    return responsiveHeight > 0 ? responsiveHeight : this.height();
-  });
+  sunburstClick = output<ChartMouseEvent>();
+  sunburstMouseEnter = output<ChartMouseEvent>();
+  sunburstMouseLeave = output<ChartMouseEvent>();
 
-  resolvedCx = computed(() => this.cx() ?? this.width() / 2);
-  resolvedCy = computed(() => this.cy() ?? this.height() / 2);
+  protected readonly noMargin = NO_MARGIN;
+  actualWidth = computed(() => this.container?.width() || this.width());
+  actualHeight = computed(() => this.container?.height() || this.height());
 
-  private resolvedOuterRadius = computed(() =>
-    this.outerRadius() ?? Math.min(this.width(), this.height()) / 2 - 10
-  );
-
-  sectors = computed(() => {
+  /** Every sector is followed by the ones outside of it */
+  sectors = computed<SunburstSector[]>(() => {
     const data = this.data();
-    const dataKey = this.dataKey();
-    const nameKey = this.nameKey();
-    const innerRadius = this.innerRadius();
-    const outerRadius = this.resolvedOuterRadius();
+    const total = data ? this.valueOf(data) : 0;
+    if (!(total > 0)) return [];
 
-    if (!data) return [];
+    const [cx, cy] = [this.cx() ?? this.actualWidth() / 2, this.cy() ?? this.actualHeight() / 2];
+    const outerRadius = this.outerRadius() ?? Math.min(this.actualWidth(), this.actualHeight()) / 2;
+    const thickness = (outerRadius - this.innerRadius()) / levelsOf(data);
 
-    const root = hierarchy(data)
-      .sum((d: any) => d[dataKey] ?? 0)
-      .sort((a: any, b: any) => (b.value || 0) - (a.value || 0));
-
-    partition()(root);
-
-    const xScale = scaleLinear().domain([0, 1]).range([0, 2 * Math.PI]);
-    const yScale = scaleSqrt().domain([0, 1]).range([innerRadius, outerRadius]);
-
-    return root.descendants()
-      .filter((d: any) => d.depth > 0)
-      .map((d: any, i: number) => ({
-        startAngle: xScale((d as any).x0),
-        endAngle: xScale((d as any).x1),
-        innerRadius: yScale((d as any).y0),
-        outerRadius: yScale((d as any).y1),
-        fill: this.colorForDepth(d.depth, i),
-        name: (d.data as any)[nameKey],
-        value: d.value,
-      }));
+    const ring = (rows: any[], innerRadius: number, startAngle: number, parentFill: string): SunburstSector[] => {
+      let angle = startAngle;
+      return rows.flatMap((row, index) => {
+        const value = this.valueOf(row);
+        const [from, to] = [angle, angle + (value / total) * this.endAngle()];
+        angle = to;
+        const fill = row.fill ?? parentFill;
+        const at = (degrees: number) => polarToCartesian(cx, cy, innerRadius + thickness / 2, degrees);
+        return [
+          {
+            row, index, value, fill,
+            name: String(row[this.nameKey()] ?? ''),
+            path: sectorPath(innerRadius, innerRadius + thickness, from, to, cx, cy),
+            text: at((from + to) / 2),
+            start: at(from),
+          },
+          ...ring(row.children ?? [], innerRadius + thickness + this.ringPadding(), from, fill),
+        ];
+      });
+    };
+    return ring(data.children ?? [], this.innerRadius(), this.startAngle(), this.fill());
   });
 
-  private colorForDepth(depth: number, index: number): string {
-    const palette = DEPTH_COLORS[(depth - 1) % DEPTH_COLORS.length];
-    return palette[index % palette.length];
+  constructor() {
+    this.layout.resetOffsets();
+    effect(() => {
+      this.layout.setMargin(NO_MARGIN);
+      this.layout.setDimensions(this.actualWidth(), this.actualHeight());
+    });
   }
+
+  /** A row without a value counts as the sum of its children */
+  private valueOf(row: any): number {
+    const value = row[this.dataKey()];
+    return value === undefined || value === null
+      ? (row.children ?? []).reduce((sum: number, child: any) => sum + this.valueOf(child), 0)
+      : Number(value) || 0;
+  }
+
+  protected enter(event: MouseEvent, place: number): void {
+    const sector = () => this.sectors()[place];
+    this.tooltipService.hoveredPoint.set({
+      itemId: 'sunburst',
+      index: place,
+      center: () => sector()?.start ?? null,
+      payload: () => (sector() ? [{ name: sector().name, value: sector().value, dataKey: this.dataKey(), color: this.fill(), payload: sector().row }] : []),
+    });
+    this.sunburstMouseEnter.emit(this.eventOf(event, sector()));
+  }
+
+  protected leave(event: MouseEvent, sector: SunburstSector): void {
+    this.tooltipService.hoveredPoint.set(null);
+    this.sunburstMouseLeave.emit(this.eventOf(event, sector));
+  }
+
+  protected eventOf(event: MouseEvent, { row, index, value }: SunburstSector): ChartMouseEvent {
+    return { nativeEvent: event, dataKey: this.dataKey(), payload: row, index, value };
+  }
+}
+
+function levelsOf(row: any): number {
+  return 1 + Math.max(0, ...(row.children ?? []).map(levelsOf));
 }
