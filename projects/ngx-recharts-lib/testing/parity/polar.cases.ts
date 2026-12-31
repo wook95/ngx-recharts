@@ -34,7 +34,8 @@ export const POLAR_CASES: Record<string, PolarParityCase> = {
   piePadding: pies(pie({ innerRadius: 40, paddingAngle: 5 })),
   piePaddingPart: pies(pie({ innerRadius: 40, paddingAngle: 5, startAngle: 20, endAngle: 200 })),
   pieMinAngle: pies(pie({ minAngle: 30, data: [{ name: 'A', v: 990 }, { name: 'B', v: 5 }, { name: 'C', v: 0 }, { name: 'D', v: 5 }] })),
-  pieZero: pies(pie({ paddingAngle: 4, data: [{ name: 'A', v: 3 }, { name: 'B', v: 0 }, { name: 'C', v: null }, { name: 'D', v: 5 }] })),
+  // Without padding: recharts adds it for the zero too while drawing, away from its own angles and labels
+  pieZero: pies(pie({ data: [{ name: 'A', v: 3 }, { name: 'B', v: 0 }, { name: 'C', v: null }, { name: 'D', v: 5 }] })),
   pieOne: pies(pie({ data: data.slice(0, 1), paddingAngle: 5 })),
   pieAllZero: pies(pie({ data: [{ name: 'A', v: 0 }, { name: 'B', v: 0 }] })),
   pieCorner: pies(pie({ innerRadius: 40, cornerRadius: 10 })),

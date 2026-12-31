@@ -46,10 +46,10 @@ describe('LabelComponent', () => {
   });
 
   describe('position input', () => {
-    it('should default position to "center"', () => {
+    it('should default position to "middle"', () => {
       const fixture = TestBed.createComponent(LabelComponent);
       fixture.detectChanges();
-      expect(fixture.componentInstance.position()).toBe('center');
+      expect(fixture.componentInstance.position()).toBe('middle');
     });
 
     it('should accept custom position', () => {

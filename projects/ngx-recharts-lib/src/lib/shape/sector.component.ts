@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { arc } from 'd3-shape';
+import { mathSign, polarToCartesian, resolvePercent } from '../util/polar-utils';
 
 @Component({
   selector: 'svg:g[ngx-sector]',
@@ -37,9 +37,13 @@ export class SectorComponent {
   cy = input<number>(0);
   innerRadius = input<number>(0);
   outerRadius = input.required<number>();
+  /** Degrees, 0 points to the right and they grow counterclockwise */
   startAngle = input<number>(0);
   endAngle = input<number>(0);
-  cornerRadius = input<number>(0);
+  /** Pixels, or percent of the thickness */
+  cornerRadius = input<number | string>(0);
+  /** Rounds corners outwards instead of inwards */
+  cornerIsExternal = input<boolean>(false);
   forceCornerRadius = input<boolean>(false);
   fill = input<string>('#ccc');
   stroke = input<string>('none');
@@ -83,20 +87,63 @@ export class SectorComponent {
     const endAngle = this.endAngle();
     const cornerRadius = this.cornerRadius();
 
-    if (![outerRadius, innerRadius, startAngle, endAngle, cornerRadius].every(Number.isFinite)
+    if (![outerRadius, innerRadius, startAngle, endAngle].every(Number.isFinite)
       || outerRadius <= 0
       || innerRadius < 0
       || outerRadius < innerRadius) {
       return '';
     }
 
-    const arcGenerator = arc()
-      .innerRadius(innerRadius)
-      .outerRadius(outerRadius)
-      .cornerRadius(cornerRadius)
-      .startAngle(startAngle * Math.PI / 180)
-      .endAngle(endAngle * Math.PI / 180);
-
-    return arcGenerator({} as any) ?? '';
+    const thickness = outerRadius - innerRadius;
+    const corner = Math.min(resolvePercent(cornerRadius, thickness, 0), thickness / 2);
+    return corner > 0 && Math.abs(endAngle - startAngle) < 360
+      ? this.roundedPath(innerRadius, outerRadius, startAngle, endAngle, corner)
+      : this.plainPath(innerRadius, outerRadius, startAngle, endAngle);
   });
+
+  private plainPath(inner: number, outer: number, start: number, end: number): string {
+    // A whole circle would start and end in the same point, which draws nothing
+    const angle = mathSign(end - start) * Math.min(Math.abs(end - start), 359.999);
+    const large = +(Math.abs(angle) > 180);
+    const at = (radius: number, degrees: number) => point(polarToCartesian(0, 0, radius, degrees));
+    const outside = `M${at(outer, start)}A${outer},${outer},0,${large},${+(angle < 0)},${at(outer, start + angle)}`;
+    return inner > 0
+      ? `${outside}L${at(inner, start + angle)}A${inner},${inner},0,${large},${+(angle >= 0)},${at(inner, start)}Z`
+      : `${outside}L0,0Z`;
+  }
+
+  private roundedPath(inner: number, outer: number, start: number, end: number, corner: number): string {
+    const sign = mathSign(end - start);
+    const external = this.cornerIsExternal();
+    /** Where the circle that rounds a corner touches the arc and the straight side */
+    const touch = (radius: number, angle: number, direction: number, isInner: boolean) => {
+      const center = radius + (isInner ? corner : -corner);
+      const theta = (Math.asin(corner / center) * 180) / Math.PI;
+      return {
+        arc: point(polarToCartesian(0, 0, radius, external ? angle : angle + direction * theta)),
+        side: point(polarToCartesian(0, 0, center * Math.cos((theta * Math.PI) / 180), external ? angle - direction * theta : angle)),
+        theta,
+      };
+    };
+    const left = (a: { theta: number }, b: { theta: number }) => Math.abs(end - start) - (external ? 0 : a.theta + b.theta);
+
+    const outerStart = touch(outer, start, sign, false);
+    const outerEnd = touch(outer, end, -sign, false);
+    const outerAngle = left(outerStart, outerEnd);
+    if (!(outerAngle >= 0)) {
+      return this.forceCornerRadius()
+        ? `M${outerStart.side}a${corner},${corner},0,0,1,${corner * 2},0a${corner},${corner},0,0,1,${-corner * 2},0`
+        : this.plainPath(inner, outer, start, end);
+    }
+    const turn = +(sign < 0);
+    const round = `A${corner},${corner},0,0,${turn},`;
+    const outside = `M${outerStart.side}${round}${outerStart.arc}A${outer},${outer},0,${+(outerAngle > 180)},${turn},${outerEnd.arc}${round}${outerEnd.side}`;
+    if (inner <= 0) return `${outside}L0,0Z`;
+
+    const innerStart = touch(inner, start, sign, true);
+    const innerEnd = touch(inner, end, -sign, true);
+    return `${outside}L${innerEnd.side}${round}${innerEnd.arc}A${inner},${inner},0,${+(left(innerStart, innerEnd) > 180)},${+(sign > 0)},${innerStart.arc}${round}${innerStart.side}Z`;
+  }
 }
+
+const point = ({ x, y }: { x: number; y: number }) => `${x},${y}`;

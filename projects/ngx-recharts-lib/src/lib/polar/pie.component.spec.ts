@@ -94,8 +94,9 @@ describe('PieComponent', () => {
     it('should default innerRadius to 0', () => {
       const fixture = TestBed.createComponent(PieComponent);
       fixture.componentRef.setInput('dataKey', 'value');
+      fixture.componentRef.setInput('data', [{ value: 1 }]);
       fixture.detectChanges();
-      expect(fixture.componentInstance.innerRadius()).toBe(0);
+      expect(fixture.componentInstance.sectors()[0].innerRadius).toBe(0);
     });
 
     it('should accept custom innerRadius', () => {
@@ -142,6 +143,16 @@ describe('PieComponent', () => {
   });
 
   describe('paddingAngle input', () => {
+    it('should leave gaps only before values that are not zero, like computePieSectors of recharts', () => {
+      const fixture = TestBed.createComponent(PieComponent);
+      fixture.componentRef.setInput('dataKey', 'v');
+      fixture.componentRef.setInput('paddingAngle', 4);
+      fixture.componentRef.setInput('data', [{ v: 3 }, { v: 0 }, { v: null }, { v: 5 }]);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.sectors().map(({ startAngle, endAngle }) => [startAngle, endAngle]))
+        .toEqual([[0, 130.5], [130.5, 130.5], [134.5, 134.5], [138.5, 356]]);
+    });
+
     it('should default paddingAngle to 0', () => {
       const fixture = TestBed.createComponent(PieComponent);
       fixture.componentRef.setInput('dataKey', 'value');

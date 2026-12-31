@@ -49,7 +49,7 @@ export class LabelListComponent {
   data = input<ChartData[]>([]);
   dataKey = input<string>();
   valueAccessor = input<(entry: LabelListEntry, index: number) => string | number | undefined>();
-  position = input<LabelPosition>('center');
+  position = input<LabelPosition>('middle');
   offset = input<number>(5);
   angle = input<number>();
   fill = input<string>();

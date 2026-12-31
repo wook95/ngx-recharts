@@ -8,7 +8,8 @@ export interface PolarPoint {
 }
 
 /**
- * Convert polar coordinates to cartesian coordinates
+ * Convert polar coordinates to cartesian coordinates.
+ * Angles are degrees as in recharts: 0 points to the right and they grow counterclockwise.
  */
 export function polarToCartesian(
   cx: number,
@@ -16,7 +17,7 @@ export function polarToCartesian(
   radius: number,
   angle: number
 ): PolarPoint {
-  const radian = ((angle - 90) * Math.PI) / 180;
+  const radian = (-angle * Math.PI) / 180;
   return {
     x: cx + radius * Math.cos(radian),
     y: cy + radius * Math.sin(radian)
@@ -37,4 +38,12 @@ export function getDeltaAngle(startAngle: number, endAngle: number): number {
   const sign = mathSign(endAngle - startAngle);
   const deltaAngle = Math.min(Math.abs(endAngle - startAngle), 360);
   return sign * deltaAngle;
+}
+
+/** '50%' of the total or the number itself, the fallback for anything else */
+export function resolvePercent(value: number | string | undefined, total: number, fallback: number): number {
+  if (typeof value === 'number') return isNaN(value) ? fallback : value;
+  const number = parseFloat(value ?? '');
+  if (isNaN(number)) return fallback;
+  return value!.trim().endsWith('%') ? (total * number) / 100 : number;
 }

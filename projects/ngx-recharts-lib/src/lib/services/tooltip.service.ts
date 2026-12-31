@@ -22,7 +22,7 @@ export class TooltipService {
 
 
   /** The scatter point or bar under the pointer. Bars also tell their center inside the plot area. */
-  readonly hoveredPoint = signal<{ itemId: string; index: number; center?: () => { x: number; y: number } | null } | null>(null);
+  readonly hoveredPoint = signal<{ itemId: string; index: number; center?: () => { x: number; y: number } | null; payload?: () => any[] } | null>(null);
 
   /** Derived state that replaces the imperative one, so it follows data and size changes */
   private _source = signal<Signal<TooltipState | null> | null>(null);

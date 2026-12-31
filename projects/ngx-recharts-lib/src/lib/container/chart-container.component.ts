@@ -237,6 +237,7 @@ export class ChartContainerComponent {
     const coordinate = this._tooltipService!.coordinate();
     const [x, y] = [coordinate.x - offset.left, coordinate.y - offset.top];
     const [width, height] = [this.plotWidth(), this.plotHeight()];
+    if (this.chartType() === 'pie') return null;
     if (this.chartType() === 'scatter') return { path: `M${x},0v${height}M0,${y}h${width}` };
 
     if (this.chartType() === 'bar') {
@@ -338,7 +339,23 @@ export class ChartContainerComponent {
     };
   });
 
+  /** Pies show the sector under the pointer, which tells its place and content itself */
+  private readonly sectorTooltip = computed<TooltipState | null>(() => {
+    const hovered = this._tooltipService?.hoveredPoint?.();
+    const center = hovered?.center?.();
+    if (!hovered || !center) return null;
+    const { left, top } = this.plotOffset();
+    return {
+      indexIn: () => hovered.index,
+      itemId: hovered.itemId,
+      coordinate: { x: center.x + left, y: center.y + top },
+      payload: hovered.payload?.() ?? [],
+      label: '',
+    };
+  });
+
   private readonly cartesianTooltip = computed<TooltipState | null>(() => {
+    if (this.chartType() === 'pie') return this.sectorTooltip();
     if (this.chartType() === 'scatter') return this.pointTooltip();
     if (this.chartType() === 'bar' && this.tooltipConfig().shared === false) return this.barTooltip();
     const hover = this.hover();
@@ -453,7 +470,7 @@ export class ChartContainerComponent {
       return;
     }
 
-    if (this.chartType() === 'scatter') return;
+    if (this.chartType() === 'scatter' || this.chartType() === 'pie') return;
 
     // Find closest data point
     const data = this.hitTestStrategy ? this.rows() : (this.axes?.rows(this.axes.categoryAxis(), this.tooltipAxisId()) ?? []);

@@ -42,6 +42,8 @@ export interface GraphicalItemInfo {
   strokeDasharray?: string;
   /** Icon in the legend, 'none' leaves the item out */
   legendType?: string;
+  /** Entries of an item that has one for every value, like the sectors of a pie */
+  legendEntries?: { value: string; color: string }[];
 }
 
 /**
@@ -254,14 +256,17 @@ export class GraphicalItemRegistryService {
     inactive: boolean;
     payload: { strokeDasharray?: string };
   }> {
-    return this.items().map(item => ({
-      value: item.name || item.dataKey,
-      type: item.legendType ?? this.getLegendShape(item.type),
-      color: (item.type !== 'bar' && item.type !== 'scatter' && item.stroke && item.stroke !== 'none' ? item.stroke : item.fill) || '#8884d8',
-      dataKey: item.dataKey,
-      inactive: !!item.hide,
-      payload: { strokeDasharray: item.strokeDasharray },
-    }));
+    return this.items().flatMap((item): ReturnType<GraphicalItemRegistryService['generateLegendPayload']> => {
+      const shared = { type: item.legendType ?? this.getLegendShape(item.type), dataKey: item.dataKey };
+      if (item.legendEntries) return item.legendEntries.map(entry => ({ ...entry, ...shared, inactive: false, payload: {} }));
+      return [{
+        ...shared,
+        value: item.name || item.dataKey,
+        color: (item.type !== 'bar' && item.type !== 'scatter' && item.stroke && item.stroke !== 'none' ? item.stroke : item.fill) || '#8884d8',
+        inactive: !!item.hide,
+        payload: { strokeDasharray: item.strokeDasharray },
+      }];
+    });
   }
 
   private getLegendShape(type: GraphicalItemInfo['type']): string {

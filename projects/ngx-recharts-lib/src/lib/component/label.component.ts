@@ -49,7 +49,7 @@ export class LabelComponent {
   formatter = input<(label: any) => any>();
   value = input<number | string>();
   offset = input<number>(5);
-  position = input<LabelPosition>('center');
+  position = input<LabelPosition>('middle');
   className = input<string>('');
   textBreakAll = input<boolean>(false);
   angle = input<number>();
