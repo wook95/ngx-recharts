@@ -1,7 +1,7 @@
 import { Component, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AXIS_CSS } from '../../../testing/parity/axis.cases';
-import { settle } from '../../../testing/parity/measure';
+import { query, settle, svgOf } from '../../../testing/parity/measure';
 import { expectHovers, expectLabels, expectLegend, expectParts } from '../../../testing/parity/measure-parts';
 import { POLAR_CASES, PolarParityCase } from '../../../testing/parity/polar.cases';
 import { POLAR_REFERENCE } from '../../../testing/parity/polar.reference';
@@ -10,7 +10,12 @@ import { LabelListComponent } from '../component/label-list.component';
 import { LegendComponent } from '../component/legend.component';
 import { TooltipComponent } from '../component/tooltip.component';
 import { PieComponent } from '../polar/pie.component';
+import { PolarAngleAxisComponent } from '../polar/polar-angle-axis.component';
+import { PolarGridComponent } from '../polar/polar-grid.component';
+import { PolarRadiusAxisComponent } from '../polar/polar-radius-axis.component';
+import { RadarComponent } from '../polar/radar.component';
 import { PieChartComponent } from './pie-chart.component';
+import { RadarChartComponent } from './radar-chart.component';
 
 const REFERENCE: Record<string, any> = POLAR_REFERENCE;
 
@@ -22,19 +27,22 @@ function hostOf(c: PolarParityCase): Type<unknown> {
     const inputs = bind(`$any(c.parts[${i}])`, part);
     if (part.is === 'Legend') return `<ngx-legend ${inputs}></ngx-legend>`;
     if (part.is === 'Tooltip') return `<ngx-tooltip [isAnimationActive]="false" ${inputs}></ngx-tooltip>`;
-    return `<svg:g ngx-${part.is.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()} [isAnimationActive]="false" ${inputs}>${
+    return `<svg:g ngx-${part.is.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()} ${part.is.startsWith('Polar') ? '' : '[isAnimationActive]="false"'} ${inputs}>${
       (part.cells ?? []).map(fill => `<ngx-cell fill="${fill}"></ngx-cell>`).join('')}${
       (part.labelLists ?? []).map((list, j) => `<svg:g ngx-label-list ${bind(`$any(c.parts[${i}]).labelLists[${j}]`, list)}></svg:g>`).join('')}</svg:g>`;
   });
 
   @Component({
     standalone: true,
-    imports: [PieChartComponent, PieComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
+    imports: [PieChartComponent, PieComponent, RadarChartComponent, RadarComponent, PolarAngleAxisComponent, PolarRadiusAxisComponent, PolarGridComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
     template: `<ngx-${c.chart}-chart [width]="c.width" [height]="c.height" ${c.data ? '[data]="c.data"' : ''} ${bind('$any(c.inputs)', c.inputs)}>${parts.join('\n')}</ngx-${c.chart}-chart>`,
   })
   class Host { c = c; }
   return Host;
 }
+
+/** With growing angles recharts draws the points two bands away from the ticks of their names. Here they stay on them. */
+const POINTS_ON_TICKS = ['radarTurned', 'angleReversed'];
 
 describe('Polar parity with recharts 3.3.0', () => {
   const css = document.createElement('style');
@@ -47,7 +55,18 @@ describe('Polar parity with recharts 3.3.0', () => {
       const fixture = TestBed.createComponent(hostOf(c));
       await settle(fixture);
       const { parts, labels, legend } = REFERENCE[name];
-      expectParts(fixture, parts, name);
+      const own = POINTS_ON_TICKS.includes(name);
+      expectParts(fixture, parts, name, own ? ['radar', 'radarDot'] : []);
+      if (own) {
+        const svg = svgOf(fixture);
+        const angleOf = (element: Element) => {
+          const [box, origin] = [element.getBoundingClientRect(), svg.getBoundingClientRect()];
+          return Math.round((Math.atan2(150 - (box.top - origin.top + box.height / 2), box.left - origin.left + box.width / 2 - 200) * 180) / Math.PI);
+        };
+        const dots = query(svg, '.recharts-radar-dot').map(angleOf);
+        expect(dots.length).toBe(6);
+        expect(dots).toEqual(query(svg, '.recharts-polar-angle-axis-tick-line').map(angleOf));
+      }
       expectLabels(fixture, labels, name);
       expectLegend(fixture, legend, name);
       await expectHovers(fixture, c.hover, REFERENCE[name], name);

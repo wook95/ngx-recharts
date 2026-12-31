@@ -2,17 +2,20 @@ import { ComponentFixture } from '@angular/core/testing';
 import { expectClose, query, settle, svgOf } from './measure';
 
 const KINDS = {
+  polarGridLine: '.recharts-polar-grid-angle line', polarGridRing: '.recharts-polar-grid-concentric-polygon, .recharts-polar-grid-concentric-circle',
+  angleLine: '.recharts-polar-angle-axis-line', angleTick: '.recharts-polar-angle-axis-tick-line', radiusLine: '.recharts-polar-radius-axis-line',
+  radarDot: '.recharts-radar-dot', radar: '.recharts-radar-polygon path',
   pieSector: '.recharts-pie-sector path', pieLabelLine: '.recharts-pie-label-line',
   brushSlide: '.recharts-brush-slide', brushTraveller: '.recharts-brush-traveller rect', brushGrip: '.recharts-brush-traveller line', brush: '.recharts-brush > rect',
   referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area rect, .recharts-reference-area path',
   referenceDot: '.recharts-reference-dot circle', errorBar: '.recharts-errorBar line',
   cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle', bar: '.recharts-bar-rectangle',
   line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve',
-  dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-line-active-dot, .recharts-area-active-dot',
+  dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-radar-active-dot, .recharts-line-active-dot, .recharts-area-active-dot',
   symbol: 'g[ngx-symbols] path',
 };
 /** Shapes whose box says too little about them */
-const LENGTHS = new Set(['pieSector']);
+const LENGTHS = new Set(['pieSector', 'radar', 'polarGridRing', 'angleLine']);
 
 function measureParts(fixture: ComponentFixture<unknown>) {
   const svg = svgOf(fixture);
@@ -30,8 +33,10 @@ function measureParts(fixture: ComponentFixture<unknown>) {
   });
 }
 
-export function expectParts(fixture: ComponentFixture<unknown>, reference: any[], what: string) {
-  const parts = measureParts(fixture);
+/** @param without kinds that differ on purpose */
+export function expectParts(fixture: ComponentFixture<unknown>, all: any[], what: string, without: string[] = []) {
+  const parts = measureParts(fixture).filter(({ kind }) => !without.includes(kind));
+  const reference = all.filter(({ kind }) => !without.includes(kind));
   expect(parts.map(part => part.kind)).withContext(`${what} order`).toEqual(reference.map(part => part.kind));
   reference.forEach((expected, i) => {
     if (!parts[i]) return;
@@ -46,7 +51,7 @@ export function expectParts(fixture: ComponentFixture<unknown>, reference: any[]
 export function expectLabels(fixture: ComponentFixture<unknown>, reference: any[] = [], what: string) {
   const svg = svgOf(fixture);
   const origin = svg.getBoundingClientRect();
-  const labels = query(svg, 'text.recharts-label, text.recharts-pie-label-text, .recharts-brush-texts text').map(text => {
+  const labels = query(svg, 'text.recharts-label, text.recharts-pie-label-text, .recharts-polar-angle-axis-tick text, .recharts-polar-radius-axis-tick text, .recharts-brush-texts text').map(text => {
     const box = text.getBoundingClientRect();
     return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };
   });

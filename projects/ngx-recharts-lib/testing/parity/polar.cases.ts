@@ -1,6 +1,6 @@
 /** Cases of the polar charts. Drawn with recharts 3.3.0 by tools/parity/capture.mjs and with this library in polar.parity.spec.ts. */
 export interface PolarPart {
-  is: 'Pie' | 'Tooltip' | 'Legend';
+  is: 'Pie' | 'Radar' | 'PolarAngleAxis' | 'PolarRadiusAxis' | 'PolarGrid' | 'Tooltip' | 'Legend';
   /** Colors of the Cell children */
   cells?: string[];
   labelLists?: Record<string, any>[];
@@ -8,7 +8,7 @@ export interface PolarPart {
 }
 
 export interface PolarParityCase {
-  chart: 'pie';
+  chart: 'pie' | 'radar';
   width: number;
   height: number;
   data?: Record<string, any>[];
@@ -24,7 +24,53 @@ const TOOLTIP: PolarPart = { is: 'Tooltip' };
 const pie = (inputs: Record<string, any> = {}): PolarPart => ({ is: 'Pie', data, dataKey: 'v', ...inputs });
 const pies = (...parts: PolarPart[]): PolarParityCase => ({ chart: 'pie', width: 400, height: 300, parts, hover: [] });
 
+const subjects = [{ s: 'Math', a: 120, b: 110 }, { s: 'Chinese', a: 98, b: 130 }, { s: 'English', a: 86, b: 130 }, { s: 'Geography', a: 99, b: 100 }, { s: 'Physics', a: 85, b: 90 }, { s: 'History', a: 65, b: 85 }];
+const radar = (inputs: Record<string, any> = {}): PolarPart => ({ is: 'Radar', dataKey: 'a', stroke: '#8884d8', fill: '#8884d8', fillOpacity: 0.6, ...inputs });
+const grid = (inputs: Record<string, any> = {}): PolarPart => ({ is: 'PolarGrid', ...inputs });
+const angles = (inputs: Record<string, any> = {}): PolarPart => ({ is: 'PolarAngleAxis', dataKey: 's', ...inputs });
+const radii = (inputs: Record<string, any> = {}): PolarPart => ({ is: 'PolarRadiusAxis', ...inputs });
+const radars = (...parts: PolarPart[]): PolarParityCase => ({ chart: 'radar', width: 400, height: 300, data: subjects, parts, hover: [] });
+
+const RADAR_CASES: Record<string, PolarParityCase> = {
+  radar: radars(radar()),
+  radarAll: radars(grid(), angles(), radii(), radar()),
+  radarTwo: radars(grid(), angles(), radii({ angle: 30, domain: [0, 150] }), radar(), radar({ dataKey: 'b', stroke: '#82ca9d', fill: '#82ca9d' })),
+  radarDots: radars(angles(), radar({ dot: true })),
+  radarDotStyled: radars(angles(), radar({ dot: { r: 6, fill: 'red' } })),
+  radarHidden: radars(grid(), angles(), radii(), radar({ hide: true }), radar({ dataKey: 'b' })),
+  radarSized: { ...radars(grid(), angles(), radii(), radar()), inputs: { cx: '40%', cy: 160, innerRadius: 20, outerRadius: '60%' } },
+  radarTurned: { ...radars(grid(), angles(), radii(), radar({ dot: true })), inputs: { startAngle: 0, endAngle: 360 } },
+  radarHalf: { ...radars(grid(), angles(), radii(), radar({ dot: true })), inputs: { startAngle: 180, endAngle: 0 } },
+  radarMargin: { ...radars(grid(), angles(), radii(), radar()), inputs: { margin: { top: 40, right: 10, bottom: 0, left: 60 } } },
+  radarRange: { ...radars(angles(), radii(), radar({ dataKey: 'r' })), data: subjects.map(({ s, a }) => ({ s, r: [a - 40, a] })) },
+  radarNull: { ...radars(angles(), radii(), radar({ dot: true })), data: subjects.map((row, i) => (i === 2 ? { ...row, a: null } : row)) },
+  radarNullConnected: { ...radars(angles(), radii(), radar({ connectNulls: true, dot: true })), data: subjects.map((row, i) => (i === 2 ? { ...row, a: null } : row)) },
+  radarLabel: radars(angles(), radar({ label: true })),
+  gridCircle: radars(grid({ gridType: 'circle' }), radii(), radar()),
+  gridOwn: radars(grid({ polarAngles: [0, 60, 200], polarRadius: [20, 50, 90], stroke: 'red', strokeDasharray: '3 3' }), radar()),
+  gridNoLines: radars(grid({ radialLines: false }), angles(), radar()),
+  angleInner: radars(angles({ orientation: 'inner' }), radar()),
+  angleCircle: radars(angles({ axisLineType: 'circle' }), radar()),
+  angleBare: radars(angles({ axisLine: false, tickLine: false }), radar()),
+  angleNoTick: radars(angles({ tick: false }), radar()),
+  angleStyled: radars(angles({ stroke: 'red', tickSize: 16, tickFormatter: (value: string) => value.slice(0, 2), tick: { fill: 'blue', fontSize: 10 } }), radar()),
+  angleReversed: radars(grid(), angles({ reversed: true }), radar({ dot: true })),
+  angleTicks: radars(angles({ ticks: ['Math', 'Physics'] }), radar()),
+  radiusLeft: radars(radii({ orientation: 'left', angle: 90 }), radar()),
+  radiusMiddle: radars(radii({ orientation: 'middle', angle: 45, tickCount: 3 }), radar()),
+  radiusBare: radars(radii({ axisLine: false, tick: { fill: 'red' } }), radar()),
+  radiusNoTick: radars(grid(), radii({ tick: false }), radar()),
+  radiusDomain: radars(grid(), radii({ domain: [20, 'dataMax + 30'], stroke: 'green' }), radar()),
+  radiusReversed: radars(grid(), radii({ reversed: true }), radar()),
+  radiusTicks: radars(grid(), radii({ ticks: [0, 40, 120], tickFormatter: (value: number) => `${value}p` }), radar()),
+  radiusLabel: radars(radii({ label: 'score' }), radar()),
+  radarLegend: radars(radar({ name: 'Mike' }), radar({ dataKey: 'b', stroke: '#82ca9d', fill: '#82ca9d' }), { is: 'Legend' }),
+  radarTooltip: { ...radars(grid(), angles(), radar({ name: 'Mike' }), radar({ dataKey: 'b', stroke: '#82ca9d', fill: '#82ca9d' }), TOOLTIP), hover: [[0.5, 0.25], [0.65, 0.4], [0.4, 0.75], [0.02, 0.02]] },
+  radarTooltipNoAxis: { ...radars(radar({ activeDot: { r: 8, fill: 'red' } }), TOOLTIP), hover: [[0.5, 0.25], [0.65, 0.4]] },
+};
+
 export const POLAR_CASES: Record<string, PolarParityCase> = {
+  ...RADAR_CASES,
   pie: pies(pie()),
   pieChartData: { ...pies({ is: 'Pie', dataKey: 'v' }), data },
   pieRing: pies(pie({ innerRadius: 40, outerRadius: 80 })),
