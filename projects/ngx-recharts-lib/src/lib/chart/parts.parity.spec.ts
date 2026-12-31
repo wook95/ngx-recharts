@@ -6,6 +6,7 @@ import { PARTS_CASES, PartsParityCase } from '../../../testing/parity/parts.case
 import { PARTS_REFERENCE } from '../../../testing/parity/parts.reference';
 import { AreaComponent } from '../cartesian/area.component';
 import { BarComponent } from '../cartesian/bar.component';
+import { BrushComponent } from '../cartesian/brush.component';
 import { ErrorBarComponent } from '../cartesian/error-bar.component';
 import { LineComponent } from '../cartesian/line.component';
 import { ReferenceAreaComponent } from '../cartesian/reference-area.component';
@@ -25,6 +26,7 @@ import { ScatterChartComponent } from './scatter-chart.component';
 
 const REFERENCE: Record<string, any> = PARTS_REFERENCE;
 const KINDS = {
+  brushSlide: '.recharts-brush-slide', brushTraveller: '.recharts-brush-traveller rect', brushGrip: '.recharts-brush-traveller line', brush: '.recharts-brush > rect',
   referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area rect, .recharts-reference-area path',
   referenceDot: '.recharts-reference-dot circle', errorBar: '.recharts-errorBar line',
   cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle', bar: '.recharts-bar-rectangle',
@@ -46,7 +48,7 @@ function hostOf(c: PartsParityCase): Type<unknown> {
   @Component({
     standalone: true,
     imports: [AreaChartComponent, BarChartComponent, ComposedChartComponent, LineChartComponent, ScatterChartComponent,
-      AreaComponent, BarComponent, LineComponent, ScatterComponent, ErrorBarComponent, ReferenceAreaComponent, ReferenceDotComponent, ReferenceLineComponent, XAxisComponent, YAxisComponent, LabelListComponent, LegendComponent, TooltipComponent],
+      AreaComponent, BarComponent, LineComponent, ScatterComponent, ErrorBarComponent, ReferenceAreaComponent, ReferenceDotComponent, ReferenceLineComponent, XAxisComponent, YAxisComponent, BrushComponent, LabelListComponent, LegendComponent, TooltipComponent],
     template: `<ngx-${c.chart}-chart [data]="c.data" [width]="c.width" [height]="c.height" ${c.layout ? `layout="${c.layout}"` : ''} ${c.margin ? '[margin]="$any(c.margin)"' : ''}>
       <svg:g ngx-x-axis dataKey="" ${bind("$any(c.xAxis)", c.xAxis)}></svg:g><svg:g ngx-y-axis ${bind("$any(c.yAxis)", c.yAxis)}></svg:g>
       ${parts.join('\n')}</ngx-${c.chart}-chart>`.replace('dataKey="" [dataKey]', '[dataKey]'),
@@ -86,7 +88,7 @@ function expectParts(fixture: ComponentFixture<unknown>, reference: any[], what:
 function expectLabels(fixture: ComponentFixture<unknown>, reference: any[] = [], what: string) {
   const svg = svgOf(fixture);
   const origin = svg.getBoundingClientRect();
-  const labels = query(svg, 'text.recharts-label').map(text => {
+  const labels = query(svg, 'text.recharts-label, .recharts-brush-texts text').map(text => {
     const box = text.getBoundingClientRect();
     return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };
   });
@@ -127,10 +129,26 @@ describe('Parts parity with recharts 3.3.0', () => {
     it(name, async () => {
       const fixture = TestBed.createComponent(hostOf(c));
       await settle(fixture);
-      const { plot, parts, labels, legend, hover } = REFERENCE[name];
+      const { plot, parts, labels, legend, hover, drags } = REFERENCE[name];
       expectParts(fixture, parts, name);
       expectLabels(fixture, labels, name);
       expectLegend(fixture, legend, name);
+
+      for (const [step, [x, y, dx]] of (c.drags ?? []).entries()) {
+        const box = svgOf(fixture).getBoundingClientRect();
+        const at = (moved: number) => ({ bubbles: true, clientX: box.left + x + moved, clientY: box.top + y, screenX: x + moved });
+        const target = document.elementsFromPoint(box.left + x, box.top + y).find(element => svgOf(fixture).contains(element)) ?? svgOf(fixture);
+        target.dispatchEvent(new MouseEvent('mousedown', at(0)));
+        await settle(fixture);
+        document.dispatchEvent(new MouseEvent('mousemove', at(dx / 2)));
+        await settle(fixture);
+        document.dispatchEvent(new MouseEvent('mousemove', at(dx)));
+        await settle(fixture);
+        document.dispatchEvent(new MouseEvent('mouseup', at(dx)));
+        await settle(fixture);
+        expectParts(fixture, drags[step].parts, `${name} drag ${step}`);
+        expectLabels(fixture, drags[step].labels, `${name} drag ${step}`);
+      }
 
       let last: Element | undefined;
       for (const [step, [fx, fy]] of c.hover.entries()) {

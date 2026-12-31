@@ -8,8 +8,10 @@ export interface PartsParityCase {
   xAxis: Record<string, any>;
   yAxis: Record<string, any>;
   /** Children in drawing order, by their recharts names and inputs */
-  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'Legend' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; labelLists?: Record<string, any>[]; [input: string]: any }[];
+  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'Legend' | 'Brush' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; labelLists?: Record<string, any>[]; [input: string]: any }[];
   margin?: Record<string, number>;
+  /** Drags with the mouse one after the other: from x and y in the chart by a number of pixels to the right */
+  drags?: [number, number, number][];
   /** Places of the mouse inside the plot area, as fractions of its size */
   hover: [number, number][];
 }
@@ -132,7 +134,32 @@ const LABEL_CASES: Record<string, PartsParityCase> = {
   axisLabelObjects: { ...onLine, xAxis: { dataKey: 'name', height: 50, label: { value: 'Names', position: 'insideBottom' } }, yAxis: { label: { value: 'Values', angle: -90, position: 'insideLeft', fill: 'red' } }, parts: [line] },
 };
 
+const brush = (inputs: Record<string, any> = {}) => ({ is: 'Brush' as const, ...inputs });
+const weeks = Array.from({ length: 11 }, (_, i) => ({ name: `W${i}`, a: 10 + ((i * 17) % 40), b: 5 + ((i * 11) % 30) }));
+const onWeeks = { ...onLine, data: weeks };
+const partly = { startIndex: 2, endIndex: 7, alwaysShowText: true, dataKey: 'name' };
+
+// The brush is 40 high and stands at the bottom: the middle of it is at y 275
+const BRUSH_CASES: Record<string, PartsParityCase> = {
+  brush: { ...onWeeks, parts: [line, brush()] },
+  brushPart: { ...onWeeks, parts: [line, brush(partly)] },
+  brushOnBar: { ...onWeeks, chart: 'bar', parts: [a, b, brush(partly)], hover: [[0.1, 0.5]] },
+  brushStyled: { ...onWeeks, parts: [line, brush({ ...partly, height: 20, travellerWidth: 12, stroke: 'red', fill: 'gold' })] },
+  brushPlaced: { ...onWeeks, parts: [line, brush({ x: 100, y: 20, width: 200, height: 30, alwaysShowText: true })] },
+  brushWithLegend: { ...onWeeks, parts: [line, brush(partly), legend()] },
+  brushMargin: { ...onWeeks, margin: { top: 10, right: 30, bottom: 20, left: 20 }, parts: [line, brush(partly)] },
+  brushTopAxis: { ...onWeeks, xAxis: { dataKey: 'name', orientation: 'top' }, parts: [line, brush(partly)] },
+  brushDragStart: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[67, 275, 100]] },
+  brushDragEnd: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [342, 275, 60]] },
+  // Not with startIndex and endIndex: recharts moves the travellers back to them after the first drag, but not the data
+  brushDragSlide: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [200, 275, 60], [250, 275, 400], [400, 275, -700]] },
+  brushDragAcross: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [67, 275, 330]] },
+  brushDragBeyond: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[67, 275, -80], [492, 275, 90]] },
+  brushGap: { ...onWeeks, parts: [line, brush({ gap: 3, alwaysShowText: true })], drags: [[67, 275, 120], [492, 275, -110]] },
+};
+
 export const PARTS_CASES: Record<string, PartsParityCase> = {
+  ...BRUSH_CASES,
   ...LABEL_CASES,
   ...LEGEND_CASES,
   ...REFERENCE_CASES,

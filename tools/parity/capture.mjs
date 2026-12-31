@@ -30,7 +30,7 @@ const { outputFiles } = await esbuild.build({
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
-      import { LabelList, Legend, AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine } from 'recharts';
+      import { Brush, LabelList, Legend, AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine } from 'recharts';
       import { LINE_CHART_CASES, HOVER_FRACTIONS } from './line-chart.cases';
       import { AREA_CHART_CASES } from './area-chart.cases';
       import { BAR_CHART_CASES } from './bar-chart.cases';
@@ -76,14 +76,14 @@ const { outputFiles } = await esbuild.build({
         css.textContent = AXIS_CSS;
         document.head.append(css);
         const Chart: any = { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart, scatter: ScatterChart }[c.chart as string];
-        const kinds: any = { Bar, Line, Area, Scatter, Tooltip, Legend, ReferenceLine, ReferenceArea, ReferenceDot };
+        const kinds: any = { Bar, Line, Area, Scatter, Tooltip, Legend, Brush, ReferenceLine, ReferenceArea, ReferenceDot };
         render(
           <Chart width={c.width} height={c.height} data={c.data} layout={c.layout} margin={c.margin}>
             <XAxis {...c.xAxis} />
             <YAxis {...c.yAxis} />
             {c.parts.map(({ is, errorBars, labelLists, ...inputs }: any, i: number) => {
               const Part = kinds[is];
-              const props = is.startsWith('Reference') || is === 'Legend' ? inputs : { isAnimationActive: false, ...inputs };
+              const props = is.startsWith('Reference') || is === 'Legend' || is === 'Brush' ? inputs : { isAnimationActive: false, ...inputs };
               return errorBars || labelLists
                 ? <Part key={i} {...props}>
                     {errorBars?.map((bar: any, j: number) => <ErrorBar key={'e' + j} isAnimationActive={false} {...bar} />)}
@@ -95,7 +95,7 @@ const { outputFiles } = await esbuild.build({
           </Chart>);
       };
       // Everything visible of the parts in drawing order: what it is, its box, colors and strokes
-      const partKinds = { referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area-rect', referenceDot: '.recharts-reference-dot-dot', errorBar: '.recharts-errorBar line', cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
+      const partKinds = { brushSlide: '.recharts-brush-slide', brushTraveller: '.recharts-brush-traveller rect', brushGrip: '.recharts-brush-traveller line', brush: '.recharts-brush > rect', referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area-rect', referenceDot: '.recharts-reference-dot-dot', errorBar: '.recharts-errorBar line', cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
       const parts = () => {
         const svg = document.querySelector('.recharts-wrapper > .recharts-surface')!;
         const origin = svg.getBoundingClientRect();
@@ -120,7 +120,7 @@ const { outputFiles } = await esbuild.build({
           const icon = item.querySelector('svg path, svg line, svg circle, svg rect');
           return { text: text.textContent!.trim(), color: getComputedStyle(text).color, textBox: boxOf(text), icon: boxOf(icon), fill: icon && getComputedStyle(icon).fill, stroke: icon && getComputedStyle(icon).stroke };
         });
-        const labels = Array.from(document.querySelectorAll<SVGTextElement>('.recharts-wrapper > .recharts-surface text.recharts-label')).map(text => {
+        const labels = Array.from(document.querySelectorAll<SVGTextElement>('.recharts-wrapper > .recharts-surface text.recharts-label, .recharts-wrapper > .recharts-surface .recharts-brush-texts text')).map(text => {
           const origin = document.querySelector('.recharts-wrapper > .recharts-surface')!.getBoundingClientRect();
           const box = text.getBoundingClientRect();
           return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };
@@ -128,6 +128,7 @@ const { outputFiles } = await esbuild.build({
         return { parts: parts(), ...(labels.length ? { labels } : {}), ...(legend.length ? { legend } : {}), tooltip: visible ? { label: wrapper!.querySelector('.recharts-tooltip-label')?.textContent ?? '', items: Array.from(wrapper!.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(i => [i.textContent, getComputedStyle(i).color]) } : null };
       };
       (window as any).hoverOf = (name: string) => PARTS_CASES[name].hover;
+      (window as any).dragsOf = (name: string) => PARTS_CASES[name].drags ?? [];
       const showLine = (c: any) => render(
           <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
             {axes(c)}
@@ -254,7 +255,19 @@ try {
         await page.waitForTimeout(80);
         hover.push(await page.evaluate(() => window.measureParts()));
       }
-      return { plot, xAxes, yAxes, parts: still.parts, ...(still.labels ? { labels: still.labels } : {}), ...(still.legend ? { legend: still.legend } : {}), hover };
+      const drags = [];
+      for (const [x, y, dx] of await page.evaluate(n => window.dragsOf(n), name)) {
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + dx / 2, y);
+        await page.mouse.move(x + dx, y);
+        await page.waitForTimeout(80);
+        await page.mouse.up();
+        await page.mouse.move(2, 2);
+        await page.waitForTimeout(80);
+        drags.push(await page.evaluate(() => window.measureParts()));
+      }
+      return { ...(drags.length ? { drags } : {}), plot, xAxes, yAxes, parts: still.parts, ...(still.labels ? { labels: still.labels } : {}), ...(still.legend ? { legend: still.legend } : {}), hover };
     }
     const { bars, lines, dots, areas, curves, areaDots, symbols, scatterLines, grid, texts, ...still } = await page.evaluate(() => window.measure());
     if (kind === 'axis') return { ...still, texts, grid, bars, lines };
