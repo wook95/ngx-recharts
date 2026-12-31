@@ -50,28 +50,15 @@ import { TooltipService } from '../services/tooltip.service';
   `,
 })
 export class FunnelChartComponent {
-  private responsiveService = inject(ResponsiveContainerService, {
-    optional: true,
-  });
+  /** Size given by a surrounding ngx-responsive-container, if there is one */
+  private container = inject(ResponsiveContainerService, { optional: true, skipSelf: true });
+  private layout = inject(ResponsiveContainerService);
   private chartDataService = inject(ChartDataService);
 
   constructor() {
-    if (this.responsiveService) {
-      this.responsiveService.resetOffsets();
-    }
-
-    effect(() => {
-      if (this.responsiveService) {
-        this.responsiveService.setMargin(this.margin());
-      }
-    });
-
-    // Set dimensions so child components share consistent plotWidth/plotHeight
-    effect(() => {
-      if (this.responsiveService) {
-        this.responsiveService.setDimensions(this.actualWidth(), this.actualHeight());
-      }
-    });
+    this.layout.resetOffsets();
+    effect(() => this.layout.setMargin(this.margin()));
+    effect(() => this.layout.setDimensions(this.actualWidth(), this.actualHeight()));
 
     this.chartDataService.setChartType('funnel');
 
@@ -94,13 +81,6 @@ export class FunnelChartComponent {
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
   tooltip = input<TooltipConfig>({});
 
-  actualWidth = computed(() => {
-    const responsiveWidth = this.responsiveService?.width() ?? 0;
-    return responsiveWidth > 0 ? responsiveWidth : this.width();
-  });
-
-  actualHeight = computed(() => {
-    const responsiveHeight = this.responsiveService?.height() ?? 0;
-    return responsiveHeight > 0 ? responsiveHeight : this.height();
-  });
+  actualWidth = computed(() => this.container?.width() || this.width());
+  actualHeight = computed(() => this.container?.height() || this.height());
 }

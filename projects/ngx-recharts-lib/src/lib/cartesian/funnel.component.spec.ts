@@ -41,7 +41,7 @@ describe('FunnelComponent', () => {
       const emitted: ChartMouseEvent[] = [];
       comp.funnelClick.subscribe((e: ChartMouseEvent) => emitted.push(e));
 
-      const segment = { x: 0, y: 0, upperWidth: 100, lowerWidth: 80, height: 50, fill: '#8884d8', value: 500, name: 'Step 1' };
+      const segment = { x: 0, y: 0, upperWidth: 100, lowerWidth: 80, height: 50, fill: '#8884d8', stroke: '#fff', payload: {}, value: 500, name: 'Step 1' };
       comp.handleFunnelClick(new MouseEvent('click'), segment, 0);
 
       expect(emitted.length).toBe(1);
@@ -60,7 +60,7 @@ describe('FunnelComponent', () => {
       const emitted: ChartMouseEvent[] = [];
       comp.funnelMouseEnter.subscribe((e: ChartMouseEvent) => emitted.push(e));
 
-      const segment = { x: 0, y: 50, upperWidth: 80, lowerWidth: 60, height: 50, fill: '#8884d8', value: 300, name: 'Step 2' };
+      const segment = { x: 0, y: 50, upperWidth: 80, lowerWidth: 60, height: 50, fill: '#8884d8', stroke: '#fff', payload: {}, value: 300, name: 'Step 2' };
       comp.handleFunnelMouseEnter(new MouseEvent('mouseenter'), segment, 1);
 
       expect(emitted.length).toBe(1);
@@ -98,7 +98,7 @@ describe('FunnelComponent', () => {
       });
     });
 
-    it('should sort segments descending by value (largest first)', () => {
+    it('should keep the order of the rows', () => {
       const fixture = TestBed.createComponent(FunnelComponent);
       fixture.componentRef.setInput('dataKey', 'value');
       fixture.componentRef.setInput('data', [
@@ -110,9 +110,9 @@ describe('FunnelComponent', () => {
       fixture.componentRef.setInput('chartHeight', 300);
       fixture.detectChanges();
       const segments = fixture.componentInstance.segments();
-      expect(segments[0].value).toBe(500);
-      expect(segments[1].value).toBe(300);
-      expect(segments[2].value).toBe(100);
+      expect(segments[0].value).toBe(100);
+      expect(segments[1].value).toBe(500);
+      expect(segments[2].value).toBe(300);
     });
   });
 
@@ -135,19 +135,19 @@ describe('FunnelComponent', () => {
   });
 
   describe('lastShapeType input', () => {
-    it('should default lastShapeType to rectangle', () => {
+    it('should default lastShapeType to triangle', () => {
       const fixture = TestBed.createComponent(FunnelComponent);
       fixture.componentRef.setInput('dataKey', 'value');
       fixture.detectChanges();
-      expect(fixture.componentInstance.lastShapeType()).toBe('rectangle');
+      expect(fixture.componentInstance.lastShapeType()).toBe('triangle');
     });
 
-    it('should accept trapezoid as lastShapeType', () => {
+    it('should accept rectangle as lastShapeType', () => {
       const fixture = TestBed.createComponent(FunnelComponent);
       fixture.componentRef.setInput('dataKey', 'value');
-      fixture.componentRef.setInput('lastShapeType', 'trapezoid');
+      fixture.componentRef.setInput('lastShapeType', 'rectangle');
       fixture.detectChanges();
-      expect(fixture.componentInstance.lastShapeType()).toBe('trapezoid');
+      expect(fixture.componentInstance.lastShapeType()).toBe('rectangle');
     });
   });
 

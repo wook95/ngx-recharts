@@ -177,6 +177,8 @@ export class ChartContainerComponent {
   width = input<number>(400);
   height = input<number>(400);
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
+  /** Charts whose tooltip belongs to the shape under the pointer instead of a row */
+  private readonly hasShapeTooltip = computed(() => ['pie', 'funnel'].includes(this.chartType()));
   chartType = input<'line' | 'bar' | 'area' | 'composed' | 'pie' | 'radar' | 'radialBar' | string>('line');
   categoryKey = input<string>('name');
 
@@ -240,7 +242,7 @@ export class ChartContainerComponent {
     const coordinate = this._tooltipService!.coordinate();
     const [x, y] = [coordinate.x - offset.left, coordinate.y - offset.top];
     const [width, height] = [this.plotWidth(), this.plotHeight()];
-    if (this.chartType() === 'pie') return null;
+    if (this.hasShapeTooltip()) return null;
     if (this.polarAxes) {
       const path = this.polarAxes.cursorPath(this.hover()?.index ?? -1);
       return path ? { path, isSector: this.polarAxes.categoryAxis() === 'radius' } : null;
@@ -360,8 +362,8 @@ export class ChartContainerComponent {
     };
   });
 
-  /** Pies show the sector under the pointer, which tells its place and content itself */
-  private readonly sectorTooltip = computed<TooltipState | null>(() => {
+  /** Pies and funnels show the shape under the pointer, which tells its place and content itself */
+  private readonly shapeTooltip = computed<TooltipState | null>(() => {
     const hovered = this._tooltipService?.hoveredPoint?.();
     const center = hovered?.center?.();
     if (!hovered || !center) return null;
@@ -377,7 +379,7 @@ export class ChartContainerComponent {
 
   private readonly cartesianTooltip = computed<TooltipState | null>(() => {
     if (this.polarAxes) return this.polarTooltip();
-    if (this.chartType() === 'pie') return this.sectorTooltip();
+    if (this.hasShapeTooltip()) return this.shapeTooltip();
     if (this.chartType() === 'scatter') return this.pointTooltip();
     if (this.chartType() === 'bar' && this.tooltipConfig().shared === false) return this.barTooltip();
     const hover = this.hover();
@@ -492,7 +494,7 @@ export class ChartContainerComponent {
       return;
     }
 
-    if (this.chartType() === 'scatter' || this.chartType() === 'pie') return;
+    if (this.chartType() === 'scatter' || this.hasShapeTooltip()) return;
 
     if (this.polarAxes) {
       const index = this.polarAxes.rowAt(x, y);

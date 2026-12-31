@@ -9,13 +9,16 @@ import {
   OnDestroy,
   output,
 } from '@angular/core';
+import { LABEL_LIST_HOST, labelEntry, LabelListHost } from '../component/label-list-host';
+import { OwnLabelsComponent } from '../component/own-label.component';
+import { LabelListEntry } from '../context/label-list-context.service';
+import { TooltipService } from '../services/tooltip.service';
 import { ChartMouseEvent } from '../core/event-types';
 import { ChartDataService } from '../services/chart-data.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 import { createChartDimensions } from '../shared/chart-dimensions';
 import { TrapezoidComponent } from '../shape/trapezoid.component';
-import { RectangleComponent } from '../shape/rectangle.component';
 import { CellComponent } from '../component/cell.component';
 
 export interface FunnelSegment {
@@ -25,50 +28,48 @@ export interface FunnelSegment {
   lowerWidth: number;
   height: number;
   fill: string;
+  stroke: string;
   value: number;
   name: string;
+  /** Row of the segment */
+  payload: any;
+  /** Color of a cell or row, the labels take it but not the color of the whole funnel */
+  labelFill?: string;
 }
 
 @Component({
   selector: 'svg:g[ngx-funnel]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TrapezoidComponent, RectangleComponent],
+  imports: [OwnLabelsComponent, TrapezoidComponent],
+  providers: [{ provide: LABEL_LIST_HOST, useExisting: FunnelComponent }],
   template: `
     @if (!hide()) {
-      @for (segment of segments(); track $index) {
-        @if ($last && lastShapeType() === 'rectangle') {
-          <svg:g
-            (click)="handleFunnelClick($event, segment, $index)"
-            (mousedown)="handleFunnelMouseDown($event, segment, $index)"
-            (mouseup)="handleFunnelMouseUp($event, segment, $index)"
-            (mousemove)="handleFunnelMouseMove($event, segment, $index)"
-            (mouseover)="handleFunnelMouseOver($event, segment, $index)"
-            (mouseout)="handleFunnelMouseOut($event, segment, $index)"
-            (mouseenter)="handleFunnelMouseEnter($event, segment, $index)"
-            (mouseleave)="handleFunnelMouseLeave($event, segment, $index)"
-          >
-            <svg:g ngx-rectangle [x]="segment.x" [y]="segment.y" [width]="segment.lowerWidth" [height]="segment.height" [fill]="segment.fill" [stroke]="stroke()" [isAnimationActive]="isAnimationActive()" [animationBegin]="animationBegin()" [animationDuration]="animationDuration()" [animationEasing]="animationEasing()" />
-          </svg:g>
-        } @else {
-          <svg:g
-            (click)="handleFunnelClick($event, segment, $index)"
-            (mousedown)="handleFunnelMouseDown($event, segment, $index)"
-            (mouseup)="handleFunnelMouseUp($event, segment, $index)"
-            (mousemove)="handleFunnelMouseMove($event, segment, $index)"
-            (mouseover)="handleFunnelMouseOver($event, segment, $index)"
-            (mouseout)="handleFunnelMouseOut($event, segment, $index)"
-            (mouseenter)="handleFunnelMouseEnter($event, segment, $index)"
-            (mouseleave)="handleFunnelMouseLeave($event, segment, $index)"
-          >
-            <svg:g ngx-trapezoid [x]="segment.x" [y]="segment.y" [upperWidth]="segment.upperWidth" [lowerWidth]="segment.lowerWidth" [height]="segment.height" [fill]="segment.fill" [stroke]="stroke()" [isAnimationActive]="isAnimationActive()" [animationBegin]="animationBegin()" [animationDuration]="animationDuration()" [animationEasing]="animationEasing()" />
+      <svg:g class="recharts-trapezoids">
+        @for (segment of segments(); track $index) {
+          <svg:g class="recharts-funnel-trapezoid">
+            <svg:g ngx-trapezoid className="recharts-trapezoid" [x]="segment.x" [y]="segment.y" [upperWidth]="segment.upperWidth" [lowerWidth]="segment.lowerWidth" [height]="segment.height"
+              [fill]="segment.fill" [stroke]="segment.stroke" [isAnimationActive]="isAnimationActive()" [animationBegin]="animationBegin()" [animationDuration]="animationDuration()" [animationEasing]="animationEasing()"
+              (trapezoidClick)="handleFunnelClick($event, segment, $index)"
+              (trapezoidMouseDown)="handleFunnelMouseDown($event, segment, $index)"
+              (trapezoidMouseUp)="handleFunnelMouseUp($event, segment, $index)"
+              (trapezoidMouseMove)="handleFunnelMouseMove($event, segment, $index)"
+              (trapezoidMouseOver)="handleFunnelMouseOver($event, segment, $index)"
+              (trapezoidMouseOut)="handleFunnelMouseOut($event, segment, $index)"
+              (trapezoidMouseEnter)="handleFunnelMouseEnter($event, segment, $index)"
+              (trapezoidMouseLeave)="handleFunnelMouseLeave($event, segment, $index)" />
           </svg:g>
         }
+      </svg:g>
+      @if (label(); as look) {
+        <svg:g ngx-own-labels [label]="look"></svg:g>
       }
+      <ng-content select="[ngx-label-list]" />
     }
   `,
 })
-export class FunnelComponent implements OnDestroy {
+export class FunnelComponent implements OnDestroy, LabelListHost {
+  private readonly tooltipService = inject(TooltipService, { optional: true });
   private chartDataService = inject(ChartDataService, { optional: true });
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private responsiveService = inject(ResponsiveContainerService, { optional: true });
@@ -77,14 +78,19 @@ export class FunnelComponent implements OnDestroy {
   private readonly itemId = `funnel-${FunnelComponent.nextId++}`;
 
   // Inputs
-  data = input<any[]>([]);
+  data = input<any[] | undefined>([]);
   dataKey = input.required<string>();
   nameKey = input<string>('name');
-  fill = input<string>('#8884d8');
+  fill = input<string>('#808080');
   stroke = input<string>('#fff');
-  legendType = input<string>('rect');
-  label = input<boolean>(false);
-  lastShapeType = input<'rectangle' | 'trapezoid'>('rectangle');
+  /** Names on the segments, an object gives the inputs of a label */
+  label = input<boolean | Record<string, any>>(false);
+  /** A triangle runs to a point, a rectangle keeps its width */
+  lastShapeType = input<'rectangle' | 'triangle'>('triangle');
+  /** Puts the first row at the bottom */
+  reversed = input<boolean>(false);
+  /** Width in pixels or percent, the whole plot area by default */
+  width = input<number | string | undefined>(undefined);
   hide = input<boolean>(false);
   name = input<string>('');
 
@@ -114,7 +120,21 @@ export class FunnelComponent implements OnDestroy {
     });
   }
 
+  private hover(index: number): void {
+    const segment = () => this.segments()[index];
+    this.tooltipService?.hoveredPoint.set({
+      itemId: this.itemId,
+      index,
+      center: () => {
+        const it = segment();
+        return !it || this.hide() ? null : { x: it.x + it.upperWidth / 2, y: it.y + it.height / 2 };
+      },
+      payload: () => (segment() ? [{ name: segment().name, value: segment().value, dataKey: this.dataKey(), color: this.fill(), payload: segment().payload }] : []),
+    });
+  }
+
   handleFunnelMouseEnter(event: MouseEvent, segment: FunnelSegment, index: number) {
+    this.hover(index);
     this.funnelMouseEnter.emit({
       nativeEvent: event,
       dataKey: this.dataKey(),
@@ -175,6 +195,7 @@ export class FunnelComponent implements OnDestroy {
   }
 
   handleFunnelMouseLeave(event: MouseEvent, segment: FunnelSegment, index: number) {
+    this.tooltipService?.hoveredPoint.set(null);
     this.funnelMouseLeave.emit({
       nativeEvent: event,
       dataKey: this.dataKey(),
@@ -210,68 +231,64 @@ export class FunnelComponent implements OnDestroy {
         name: this.name() || this.dataKey(),
         fill: this.fill(),
         hide: this.hide(),
+        // recharts has no legend entries for funnels
+        legendType: 'none',
       });
     });
   }
 
   ngOnDestroy(): void {
     this.registryService?.unregister(this.itemId);
+    if (this.tooltipService?.hoveredPoint()?.itemId === this.itemId) this.tooltipService.hoveredPoint.set(null);
   }
 
   resolvedData = computed(() => {
     const explicit = this.data();
-    return explicit.length > 0 ? explicit : (this.chartDataService?.data() ?? []);
+    return explicit?.length ? explicit : (this.chartDataService?.data() ?? []);
   });
 
+  /** One segment for every row, as wide as its value at the top and as the next value at the bottom */
   segments = computed((): FunnelSegment[] => {
-    const rawData = this.resolvedData();
-    const dataKey = this.dataKey();
-    const nameKey = this.nameKey();
-    const plotArea = this.dims.plotArea();
-    const defaultFill = this.fill();
+    const rows = this.resolvedData();
+    const { width: plotWidth, height: plotHeight } = this.dims.plotArea();
+    if (!rows.length || plotWidth <= 0 || plotHeight <= 0) return [];
+
+    const { top, right, bottom, left } = this.responsiveService?.totalOffset() ?? this.margin();
+    const given = this.width();
+    const wide = given === undefined ? plotWidth : typeof given === 'number' ? given : (plotWidth * parseFloat(given)) / 100;
+    const fullWidth = wide - left - right - 50;
+    const height = plotHeight - bottom - top;
+    const values = rows.map(row => row[this.dataKey()] ?? 0);
+    const max = Math.max(...values.map(Number));
+    if (!(max > 0) || fullWidth <= 0) return [];
+
     const cells = this.cells();
-
-    if (!rawData.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
-
-    // Sort descending by value (largest on top)
-    const sorted = [...rawData].sort((a, b) => {
-      const aVal = Number(a[dataKey] ?? 0);
-      const bVal = Number(b[dataKey] ?? 0);
-      return bVal - aVal;
-    });
-
-    const maxValue = Number(sorted[0][dataKey] ?? 0);
-    if (maxValue <= 0) return [];
-
-    const count = sorted.length;
-    const segmentHeight = plotArea.height / count;
-    const plotWidth = plotArea.width;
-
-    return sorted.map((item, index) => {
-      const value = Number(item[dataKey] ?? 0);
-      const nextValue = index + 1 < count ? Number(sorted[index + 1][dataKey] ?? 0) : value;
-
-      const upperWidth = (value / maxValue) * plotWidth;
-      const lowerWidth = (nextValue / maxValue) * plotWidth;
-
-      // Center-align on the top edge (Recharts-compatible): x anchors upperWidth
-      const x = (plotWidth - upperWidth) / 2;
-      const y = index * segmentHeight;
-
-      // Per-cell fill override
-      const cellFill = cells[index]?.fill();
-      const segFill = cellFill ?? defaultFill;
-
+    const last = rows.length - 1;
+    const rowHeight = height / rows.length;
+    return rows.map((row, index) => {
+      const value = Number(values[index]);
+      const next = index < last ? Number(values[index + 1]) : this.lastShapeType() === 'rectangle' ? value : 0;
+      const [upper, lower] = [(value / max) * fullWidth, (next / max) * fullWidth];
+      const isReversed = this.reversed();
+      const place = isReversed ? last - index : index;
+      // recharts adds the top margin to x and the left one to y, plus 25 pixels on both sides
+      const x = (fullWidth - upper) / 2 + top + 25 + (plotWidth - wide) / 2 - left;
       return {
-        x: Number(x.toFixed(1)),
-        y: Number(y.toFixed(1)),
-        upperWidth: Number(upperWidth.toFixed(1)),
-        lowerWidth: Number(lowerWidth.toFixed(1)),
-        height: Number(segmentHeight.toFixed(1)),
-        fill: segFill,
+        x: isReversed ? x - (lower - upper) / 2 : x,
+        y: rowHeight * place + left - top,
+        upperWidth: isReversed ? lower : upper,
+        lowerWidth: isReversed ? upper : lower,
+        height: rowHeight,
+        fill: String(cells[index]?.fill() ?? row.fill ?? this.fill()),
+        stroke: String(cells[index]?.stroke() ?? row.stroke ?? this.stroke()),
+        labelFill: cells[index]?.fill() ?? row.fill,
         value,
-        name: String(item[nameKey] ?? ''),
+        name: String(row[this.nameKey()] ?? index),
+        payload: row,
       };
     });
   });
+
+  readonly labelEntries = computed<LabelListEntry[]>(() => this.segments().map(({ x, y, upperWidth, height, name, payload, labelFill }) =>
+    ({ ...labelEntry(name, payload, { x, y, width: upperWidth, height }), fill: labelFill })));
 }
