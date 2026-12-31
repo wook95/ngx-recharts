@@ -78,7 +78,7 @@ const { outputFiles } = await esbuild.build({
         const Chart: any = { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart, scatter: ScatterChart }[c.chart as string];
         const kinds: any = { Bar, Line, Area, Scatter, Tooltip, Legend, Brush, ReferenceLine, ReferenceArea, ReferenceDot };
         render(
-          <Chart width={c.width} height={c.height} data={c.data} layout={c.layout} margin={c.margin}>
+          <Chart width={c.width} height={c.height} data={c.data} layout={c.layout} margin={c.margin} accessibilityLayer={!c.drags}>
             <XAxis {...c.xAxis} />
             <YAxis {...c.yAxis} />
             {c.parts.map(({ is, errorBars, labelLists, ...inputs }: any, i: number) => {
@@ -263,7 +263,7 @@ try {
         await page.mouse.move(x + dx, y);
         await page.waitForTimeout(80);
         await page.mouse.up();
-        await page.mouse.move(2, 2);
+        await page.mouse.move(700, 550);
         await page.waitForTimeout(80);
         drags.push(await page.evaluate(() => window.measureParts()));
       }

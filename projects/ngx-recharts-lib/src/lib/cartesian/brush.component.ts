@@ -1,14 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  OnDestroy,
-  output,
-  signal,
-} from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, OnDestroy, output, signal, untracked } from '@angular/core';
+import { TextComponent } from '../component/text.component';
 import { ChartDataService } from '../services/chart-data.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 
@@ -17,232 +9,209 @@ export interface BrushChangeEvent {
   endIndex: number;
 }
 
-type DragType = 'start' | 'end' | 'slide';
+type Traveller = 'start' | 'end';
 
+/** Selects the rows the chart shows. Takes its room below the axes unless it gets a place of its own. */
 @Component({
   selector: 'svg:g[ngx-brush]',
   standalone: true,
+  imports: [TextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg:g [attr.transform]="'translate(' + resolvedX() + ',' + resolvedY() + ')'">
-      <!-- Background -->
-      <svg:rect
-        [attr.x]="0"
-        [attr.y]="0"
-        [attr.width]="resolvedWidth()"
-        [attr.height]="height()"
-        [attr.fill]="fill()"
-        [attr.stroke]="stroke()"
-        stroke-width="1"
-      />
-
-      <!-- Selected slide area -->
-      <svg:rect
-        [attr.x]="slideX()"
-        [attr.y]="0"
-        [attr.width]="slideWidth()"
-        [attr.height]="height()"
-        fill="rgba(0,0,0,0.1)"
-        stroke="none"
-        style="cursor: move"
-        (mousedown)="onSlideMouseDown($event)"
-      />
-
-      <!-- Left traveller -->
-      <svg:rect
-        [attr.x]="slideX() - travellerWidth()"
-        [attr.y]="0"
-        [attr.width]="travellerWidth()"
-        [attr.height]="height()"
-        fill="#666"
-        stroke="#333"
-        stroke-width="1"
-        rx="1"
-        style="cursor: col-resize"
-        (mousedown)="onTravellerMouseDown($event, 'start')"
-      />
-
-      <!-- Right traveller -->
-      <svg:rect
-        [attr.x]="slideX() + slideWidth()"
-        [attr.y]="0"
-        [attr.width]="travellerWidth()"
-        [attr.height]="height()"
-        fill="#666"
-        stroke="#333"
-        stroke-width="1"
-        rx="1"
-        style="cursor: col-resize"
-        (mousedown)="onTravellerMouseDown($event, 'end')"
-      />
-
-      <!-- Start/End text labels -->
-      @if (alwaysShowText()) {
-        <svg:text [attr.x]="slideX()" [attr.y]="height() + 14" text-anchor="middle" font-size="11">
-          {{ currentStartIndex() }}
-        </svg:text>
-        <svg:text [attr.x]="slideX() + slideWidth()" [attr.y]="height() + 14" text-anchor="middle" font-size="11">
-          {{ currentEndIndex() }}
-        </svg:text>
-      }
-    </svg:g>
+    @if (rows().length > 0 && box().width > 0 && box().height > 0) {
+      @let frame = box();
+      <svg:g class="recharts-brush" style="user-select: none" (mouseleave)="leave()">
+        <svg:rect [attr.x]="frame.x" [attr.y]="frame.y" [attr.width]="frame.width" [attr.height]="frame.height" [attr.fill]="fill()" [attr.stroke]="stroke()" />
+        <svg:rect class="recharts-brush-slide" style="cursor: move" stroke="none" fill-opacity="0.2" [attr.fill]="stroke()"
+          [attr.x]="slide().x" [attr.y]="frame.y" [attr.width]="slide().width" [attr.height]="frame.height"
+          (mouseenter)="enter()" (mousedown)="grab($event, 'slide')" (touchstart)="grab($event, 'slide')" />
+        @for (id of travellers; track id) {
+          @let x = frame.x + positions()[id];
+          <svg:g class="recharts-brush-traveller" role="slider" tabindex="0" style="cursor: col-resize"
+            [attr.aria-label]="'Min value: ' + textOf(range().startIndex) + ', Max value: ' + textOf(range().endIndex)" [attr.aria-valuenow]="x"
+            (mouseenter)="enter()" (mousedown)="grab($event, id)" (touchstart)="grab($event, id)"
+            (focus)="focused.set(true)" (blur)="focused.set(false)" (keydown)="pressKey($event, id)">
+            <svg:rect stroke="none" [attr.fill]="stroke()" [attr.x]="x" [attr.y]="frame.y" [attr.width]="travellerWidth()" [attr.height]="frame.height" />
+            @for (gripY of [middle() - 1, middle() + 1]; track $index) {
+              <svg:line fill="none" stroke="#fff" [attr.x1]="x + 1" [attr.x2]="x + travellerWidth() - 1" [attr.y1]="gripY" [attr.y2]="gripY" />
+            }
+          </svg:g>
+        }
+        @if (alwaysShowText() || hovered() || focused() || grabbed()) {
+          <svg:g class="recharts-brush-texts" pointer-events="none">
+            <svg:text ngx-text textAnchor="end" verticalAnchor="middle" [fill]="stroke()" [x]="slide().x - travellerWidth() - 5" [y]="frame.y + frame.height / 2" [children]="textOf(range().startIndex)"></svg:text>
+            <svg:text ngx-text textAnchor="start" verticalAnchor="middle" [fill]="stroke()" [x]="slide().end + travellerWidth() + 5" [y]="frame.y + frame.height / 2" [children]="textOf(range().endIndex)"></svg:text>
+          </svg:g>
+        }
+      </svg:g>
+    }
   `,
 })
 export class BrushComponent implements OnDestroy {
-  private document = inject(DOCUMENT);
-  private chartDataService = inject(ChartDataService, { optional: true });
-  private responsiveService = inject(ResponsiveContainerService, { optional: true });
+  private static nextId = 0;
 
-  // Inputs
+  private readonly id = `brush-${BrushComponent.nextId++}`;
+  private readonly document = inject(DOCUMENT);
+  private readonly chartData = inject(ChartDataService, { optional: true });
+  private readonly container = inject(ResponsiveContainerService, { optional: true });
+
+  /** Key of the texts at both ends, the row number without it */
   dataKey = input<string | undefined>(undefined);
-  x = input<number>(0);
+  /** Place inside the chart, below the axes and as wide as the plot area by default */
+  x = input<number | undefined>(undefined);
   y = input<number | undefined>(undefined);
   width = input<number | undefined>(undefined);
   height = input<number>(40);
+  /** Rows to choose from when used without a chart */
   data = input<any[] | undefined>(undefined);
   travellerWidth = input<number>(5);
+  /** Only every n-th row can be chosen */
   gap = input<number>(1);
-  startIndex = input<number>(0);
+  startIndex = input<number | undefined>(undefined);
   endIndex = input<number | undefined>(undefined);
-  fill = input<string>('#eee');
-  stroke = input<string>('#999');
-  padding = input<{ top: number; bottom: number }>({ top: 1, bottom: 1 });
+  fill = input<string>('#fff');
+  stroke = input<string>('#666');
   alwaysShowText = input<boolean>(false);
+  /** Time in milliseconds the texts stay after the mouse left */
+  leaveTimeOut = input<number>(1000);
+  tickFormatter = input<((value: any, index: number) => string | number) | undefined>(undefined);
 
-  // Outputs
   onChange = output<BrushChangeEvent>();
 
-  // Internal mutable state for drag-updated indices
-  private _startIndex = signal<number | null>(null);
-  private _endIndex = signal<number | null>(null);
+  protected readonly travellers: Traveller[] = ['start', 'end'];
+  protected readonly hovered = signal(false);
+  protected readonly focused = signal(false);
+  protected readonly grabbed = signal<{ what: Traveller | 'slide'; at: number } | null>(null);
+  private leaveTimer: ReturnType<typeof setTimeout> | undefined;
+  private release: (() => void) | undefined;
 
-  // Resolved data
-  resolvedData = computed(() => {
-    const explicit = this.data();
-    if (explicit !== undefined) return explicit;
-    return this.chartDataService?.data() ?? [];
+  protected readonly rows = computed(() => this.data() ?? this.chartData?.allData() ?? []);
+
+  /** Place inside the plot area, where its parent group starts */
+  protected readonly box = computed(() => {
+    const offset = this.container?.totalOffset() ?? { left: 0, top: 0 };
+    const below = (this.container?.plotHeight() ?? 0) + (this.container?.axisOffset().bottom ?? 0);
+    const [x, y] = [this.x(), this.y()];
+    return {
+      x: x === undefined ? 0 : x - offset.left,
+      y: y === undefined ? below : y - offset.top,
+      width: this.width() ?? this.container?.plotWidth() ?? 0,
+      height: this.height(),
+    };
+  });
+  protected readonly middle = computed(() => this.box().y + Math.floor(this.box().height / 2));
+
+  /** Way the travellers can go */
+  private readonly way = computed(() => Math.max(this.box().width - this.travellerWidth(), 0));
+
+  /** Distances of the travellers from the left end. They can pass each other. */
+  protected readonly positions = linkedSignal<Record<Traveller, number>>(() => {
+    const last = this.rows().length - 1;
+    const at = (index: number) => (last > 0 ? (Math.min(Math.max(index, 0), last) / last) * this.way() : 0);
+    return { start: at(this.startIndex() ?? 0), end: at(this.endIndex() ?? last) };
   });
 
-  resolvedWidth = computed(() => {
-    const w = this.width();
-    if (w !== undefined) return w;
-    return this.responsiveService?.plotWidth() ?? 400;
+  protected readonly slide = computed(() => {
+    const { start, end } = this.positions();
+    const left = this.box().x;
+    return {
+      x: left + Math.min(start, end) + this.travellerWidth(),
+      end: left + Math.max(start, end),
+      width: Math.max(Math.abs(end - start) - this.travellerWidth(), 0),
+    };
   });
 
-  resolvedX = computed(() => this.x());
-
-  resolvedY = computed(() => {
-    const y = this.y();
-    if (y !== undefined) return y;
-    const plotHeight = this.responsiveService?.plotHeight() ?? 300;
-    const totalOffset = this.responsiveService?.totalOffset();
-    const topOffset = totalOffset?.top ?? 0;
-    return topOffset + plotHeight + 10;
+  protected readonly range = computed(() => this.rangeOf(this.positions()), {
+    equal: (a, b) => a.startIndex === b.startIndex && a.endIndex === b.endIndex,
   });
 
-  currentStartIndex = computed(() => {
-    const override = this._startIndex();
-    return override !== null ? override : this.startIndex();
-  });
-
-  currentEndIndex = computed(() => {
-    const override = this._endIndex();
-    if (override !== null) return override;
-    const ei = this.endIndex();
-    if (ei !== undefined) return ei;
-    const len = this.resolvedData().length;
-    return len > 0 ? len - 1 : 0;
-  });
-
-  slideX = computed(() => {
-    const total = this.resolvedWidth();
-    const dataLen = this.resolvedData().length;
-    if (dataLen <= 1) return 0;
-    const tw = this.travellerWidth();
-    const usable = total - tw * 2;
-    return tw + (this.currentStartIndex() / (dataLen - 1)) * usable;
-  });
-
-  slideWidth = computed(() => {
-    const total = this.resolvedWidth();
-    const dataLen = this.resolvedData().length;
-    if (dataLen <= 1) return total;
-    const tw = this.travellerWidth();
-    const usable = total - tw * 2;
-    const startX = (this.currentStartIndex() / (dataLen - 1)) * usable;
-    const endX = (this.currentEndIndex() / (dataLen - 1)) * usable;
-    return Math.max(0, endX - startX);
-  });
-
-  // Drag state
-  private dragType: DragType | null = null;
-  private dragStartMouseX = 0;
-  private dragStartStartIndex = 0;
-  private dragStartEndIndex = 0;
-
-  private boundMouseMove = this.onDocumentMouseMove.bind(this);
-  private boundMouseUp = this.onDocumentMouseUp.bind(this);
-
-  onTravellerMouseDown(event: MouseEvent, type: 'start' | 'end'): void {
-    event.preventDefault();
-    this.dragType = type;
-    this.dragStartMouseX = event.clientX;
-    this.dragStartStartIndex = this.currentStartIndex();
-    this.dragStartEndIndex = this.currentEndIndex();
-    this.document.addEventListener('mousemove', this.boundMouseMove);
-    this.document.addEventListener('mouseup', this.boundMouseUp);
-  }
-
-  onSlideMouseDown(event: MouseEvent): void {
-    event.preventDefault();
-    this.dragType = 'slide';
-    this.dragStartMouseX = event.clientX;
-    this.dragStartStartIndex = this.currentStartIndex();
-    this.dragStartEndIndex = this.currentEndIndex();
-    this.document.addEventListener('mousemove', this.boundMouseMove);
-    this.document.addEventListener('mouseup', this.boundMouseUp);
-  }
-
-  private onDocumentMouseMove(event: MouseEvent): void {
-    if (this.dragType === null) return;
-
-    const dx = event.clientX - this.dragStartMouseX;
-    const dataLen = this.resolvedData().length;
-    if (dataLen <= 1) return;
-
-    const total = this.resolvedWidth();
-    const tw = this.travellerWidth();
-    const usable = total - tw * 2;
-    const indexPerPixel = (dataLen - 1) / usable;
-    const deltaIndex = Math.round(dx * indexPerPixel);
-
-    let newStart = this.dragStartStartIndex;
-    let newEnd = this.dragStartEndIndex;
-
-    if (this.dragType === 'start') {
-      newStart = Math.max(0, Math.min(this.dragStartStartIndex + deltaIndex, newEnd));
-    } else if (this.dragType === 'end') {
-      newEnd = Math.min(dataLen - 1, Math.max(this.dragStartEndIndex + deltaIndex, newStart));
-    } else {
-      // slide: move both
-      const span = this.dragStartEndIndex - this.dragStartStartIndex;
-      newStart = Math.max(0, Math.min(this.dragStartStartIndex + deltaIndex, dataLen - 1 - span));
-      newEnd = newStart + span;
-    }
-
-    this._startIndex.set(newStart);
-    this._endIndex.set(newEnd);
-    this.onChange.emit({ startIndex: newStart, endIndex: newEnd });
-  }
-
-  private onDocumentMouseUp(_event: MouseEvent): void {
-    this.dragType = null;
-    this.document.removeEventListener('mousemove', this.boundMouseMove);
-    this.document.removeEventListener('mouseup', this.boundMouseUp);
+  constructor() {
+    effect(() => {
+      const range = this.range();
+      if (this.rows().length > 0) this.chartData?.setRange(range);
+    });
+    effect(() => this.container?.reserveSpace(this.id, { side: 'bottom', size: this.height() }));
   }
 
   ngOnDestroy(): void {
-    this.document.removeEventListener('mousemove', this.boundMouseMove);
-    this.document.removeEventListener('mouseup', this.boundMouseUp);
+    clearTimeout(this.leaveTimer);
+    this.release?.();
+    this.chartData?.setRange(null);
+    this.container?.reserveSpace(this.id);
+  }
+
+  private rangeOf({ start, end }: Record<Traveller, number>): BrushChangeEvent {
+    const last = this.rows().length - 1;
+    const gap = Math.max(1, this.gap());
+    // Rows count from their place on, half a pixel off is rounding
+    const rowAt = (position: number) => (this.way() > 0 ? Math.floor((position / this.way()) * last + 1e-6) : 0);
+    const [first, final] = [rowAt(Math.min(start, end)), rowAt(Math.max(start, end))];
+    return { startIndex: first - (first % gap), endIndex: final === last ? last : final - (final % gap) };
+  }
+
+  protected textOf(index: number): string {
+    const key = this.dataKey();
+    const text = key ? this.rows()[index]?.[key] : index;
+    return String(this.tickFormatter()?.(text, index) ?? text ?? '');
+  }
+
+  protected enter(): void {
+    clearTimeout(this.leaveTimer);
+    this.hovered.set(true);
+  }
+
+  protected leave(): void {
+    clearTimeout(this.leaveTimer);
+    this.leaveTimer = setTimeout(() => this.hovered.set(false), this.leaveTimeOut());
+  }
+
+  protected grab(event: MouseEvent | TouchEvent, what: Traveller | 'slide'): void {
+    event.preventDefault();
+    this.release?.();
+    this.grabbed.set({ what, at: pageX(event) });
+
+    const move = (moved: MouseEvent | TouchEvent) => this.drag(pageX(moved));
+    const stop = () => this.release?.();
+    const events: [string, (event: any) => void][] = [['mousemove', move], ['touchmove', move], ['mouseup', stop], ['touchend', stop]];
+    for (const [name, listener] of events) this.document.addEventListener(name, listener);
+    this.release = () => {
+      for (const [name, listener] of events) this.document.removeEventListener(name, listener);
+      this.release = undefined;
+      this.grabbed.set(null);
+    };
+  }
+
+  private drag(at: number): void {
+    const grabbed = this.grabbed();
+    if (!grabbed) return;
+    const { start, end } = this.positions();
+    const moving = grabbed.what === 'slide' ? [start, end] : [grabbed.what === 'start' ? start : end];
+    const delta = Math.max(-Math.min(...moving), Math.min(this.way() - Math.max(...moving), at - grabbed.at));
+    this.grabbed.set({ ...grabbed, at });
+    this.moveTo({ start: grabbed.what === 'end' ? start : start + delta, end: grabbed.what === 'start' ? end : end + delta });
+  }
+
+  /** Arrow keys move a traveller by one row */
+  protected pressKey(event: KeyboardEvent, id: Traveller): void {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const last = this.rows().length - 1;
+    if (!step || last < 1) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const { start, end } = this.positions();
+    const index = Math.round(((id === 'start' ? start : end) / this.way()) * last) + step;
+    const position = (index / last) * this.way();
+    // With the keyboard the travellers do not pass each other
+    if (index < 0 || index > last || (id === 'start' ? position >= end : position <= start)) return;
+    this.moveTo({ start, end, [id]: position });
+  }
+
+  private moveTo(positions: Record<Traveller, number>): void {
+    const before = untracked(this.range);
+    this.positions.set(positions);
+    const after = untracked(this.range);
+    if (before !== after) this.onChange.emit(after);
   }
 }
+
+const pageX = (event: MouseEvent | TouchEvent) => ('changedTouches' in event ? event.changedTouches[0].pageX : event.pageX);

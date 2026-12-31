@@ -18,8 +18,8 @@ export interface LegendOffset {
   height: number;
 }
 
-/** Side of the plot area a legend takes its space from */
-export interface LegendSpace {
+/** Room a legend or brush takes from a side of the plot area */
+export interface ReservedSpace {
   side: 'left' | 'right' | 'top' | 'bottom';
   size: number;
 }
@@ -51,7 +51,7 @@ export class ResponsiveContainerService {
     height: 40, // Default legend space
   });
   
-  private _legendSpaces = signal<ReadonlyMap<string, LegendSpace>>(new Map());
+  private _reservedSpaces = signal<ReadonlyMap<string, ReservedSpace>>(new Map());
 
   readonly width = this._width.asReadonly();
   readonly height = this._height.asReadonly();
@@ -69,7 +69,7 @@ export class ResponsiveContainerService {
     const axisOffset = this.axisOffset();
     const legendOffset = this._legendOffset();
     const legend = { left: 0, right: 0, top: 0, bottom: legendOffset.height };
-    for (const { side, size } of this._legendSpaces().values()) legend[side] += size;
+    for (const { side, size } of this._reservedSpaces().values()) legend[side] += size;
     
     return {
       left: margin.left + axisOffset.left + legend.left,
@@ -125,11 +125,11 @@ export class ResponsiveContainerService {
     return distance;
   }
 
-  /** Without a space the legend no longer takes any */
-  setLegendSpace(instanceId: string, space?: LegendSpace): void {
-    const { side, size } = this._legendSpaces().get(instanceId) ?? {};
+  /** Without a space the instance no longer takes any */
+  reserveSpace(instanceId: string, space?: ReservedSpace): void {
+    const { side, size } = this._reservedSpaces().get(instanceId) ?? {};
     if (side === space?.side && size === space?.size) return;
-    this._legendSpaces.update(all => {
+    this._reservedSpaces.update(all => {
       const rest = new Map(all);
       if (space) rest.set(instanceId, space);
       else rest.delete(instanceId);

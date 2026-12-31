@@ -50,6 +50,8 @@ export class ChartDataService {
   private readonly registryService = inject(GraphicalItemRegistryService, { optional: true });
 
   private readonly _data = signal<ChartData[]>([]);
+  /** Rows a brush leaves visible */
+  private readonly _range = signal<{ startIndex: number; endIndex: number } | null>(null);
   private readonly _chartType = signal<ChartType>('line');
   private readonly _margin = signal<ChartMargin>({ top: 10, right: 5, bottom: 5, left: 5 });
   private readonly _yDomainMode = signal<YDomainMode>('unified');
@@ -60,7 +62,14 @@ export class ChartDataService {
   private readonly _stackOffset = signal<StackOffsetType>('none');
 
   /** Chart data array distributed from parent chart component */
-  readonly data = this._data.asReadonly();
+  readonly data = computed(() => {
+    const range = this._range();
+    const data = this._data();
+    return range ? data.slice(range.startIndex, range.endIndex + 1) : data;
+  });
+
+  /** All rows, also those outside of the range of a brush */
+  readonly allData = this._data.asReadonly();
 
   /** Chart type distributed from parent chart component */
   readonly chartType = this._chartType.asReadonly();
@@ -91,7 +100,7 @@ export class ChartDataService {
   readonly unifiedYDomain = computed<[number, number] | null>(() => {
     if (this._yDomainMode() === 'independent') return null;
 
-    const data = this._data();
+    const data = this.data();
     const items = this.registryService?.visibleItems() ?? [];
 
     if (!data.length || !items.length) return null;
@@ -115,6 +124,11 @@ export class ChartDataService {
 
     return [domainMin, domainMax];
   });
+
+  setRange(range: { startIndex: number; endIndex: number } | null): void {
+    const old = this._range();
+    if (old?.startIndex !== range?.startIndex || old?.endIndex !== range?.endIndex) this._range.set(range);
+  }
 
   setData(data: ChartData[]): void {
     this._data.set(data);

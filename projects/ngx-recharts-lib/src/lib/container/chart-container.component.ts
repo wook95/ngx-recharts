@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ChartDataService } from '../services/chart-data.service';
 import { TooltipComponent, TooltipPayload } from '../component/tooltip.component';
 import { DEFAULT_TOOLTIP_CONFIG, TooltipConfig } from '../core/tooltip-types';
 import { ChartMouseEvent } from '../core/event-types';
@@ -149,6 +150,12 @@ export class ChartContainerComponent {
     return this._tooltipService;
   }
   private elementRef = inject(ElementRef);
+  private readonly chartData = inject(ChartDataService, { optional: true });
+  /** The rows a brush leaves visible, or all of them */
+  private readonly rows = computed(() => {
+    const [data, all] = [this.data(), this.chartData?.allData?.()];
+    return all && all === data ? this.chartData!.data() : data;
+  });
   private responsiveService = inject(ResponsiveContainerService, {
     optional: true,
   });
@@ -281,7 +288,7 @@ export class ChartContainerComponent {
     const hasBars = this.registryService.getItemsByType('bar').length > 0;
     if (!hasBars) return null;
 
-    const data = this.data();
+    const data = this.rows();
     if (!data.length) return null;
 
     const categories = this.scaleService.getCategoryDomain(data, this.categoryKey());
@@ -296,7 +303,7 @@ export class ChartContainerComponent {
     const hovered = this._tooltipService?.hoveredPoint?.();
     const items = this.registryService?.visibleItems() ?? [];
     const item = hovered && items.find(({ id }) => id === hovered.itemId);
-    const row = item && (item.data ?? this.data())[hovered.index];
+    const row = item && (item.data ?? this.rows())[hovered.index];
     if (!row || !this.axes) return null;
 
     const { x, y } = this.axes.pointPosition(item, row, hovered.index);
@@ -307,7 +314,7 @@ export class ChartContainerComponent {
       coordinate: { x: x + left, y: y + top },
       // recharts also lists the points with the same number in other scatters of the same data key
       payload: items.filter(({ type, dataKey }) => type === 'scatter' && dataKey === item.dataKey).flatMap(other => {
-        const otherRow = (other.data ?? this.data())[hovered.index];
+        const otherRow = (other.data ?? this.rows())[hovered.index];
         return otherRow ? this.pointPayload(other, otherRow) : [];
       }),
       label: '',
@@ -449,7 +456,7 @@ export class ChartContainerComponent {
     if (this.chartType() === 'scatter') return;
 
     // Find closest data point
-    const data = this.hitTestStrategy ? this.data() : (this.axes?.rows(this.axes.categoryAxis(), this.tooltipAxisId()) ?? []);
+    const data = this.hitTestStrategy ? this.rows() : (this.axes?.rows(this.axes.categoryAxis(), this.tooltipAxisId()) ?? []);
     if (data.length === 0) {
       return;
     }
@@ -522,7 +529,7 @@ export class ChartContainerComponent {
   private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number, index: number, only?: GraphicalItemInfo[]): TooltipPayload[] {
     if (this.registryService?.items().length) {
       return (only ?? this.registryService.visibleItems()).flatMap(graphicalItem => {
-        const rows = graphicalItem.data ?? this.data();
+        const rows = graphicalItem.data ?? this.rows();
         // Points go by their number, everything else by its label
         if (graphicalItem.type === 'scatter' && this.axes) return rows[index] ? this.pointPayload(graphicalItem, rows[index]) : [];
         const row = rows[indexIn(rows)];

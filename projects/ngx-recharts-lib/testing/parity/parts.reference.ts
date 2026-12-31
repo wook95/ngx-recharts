@@ -1070,6 +1070,20 @@ export const PARTS_REFERENCE = {
    {
     "parts": [
      {
+      "kind": "cursor",
+      "box": [
+       64.99999237060547,
+       5.5,
+       71.66666412353516,
+       219
+      ],
+      "fill": "rgb(204, 204, 204)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
       "kind": "bar",
       "box": [
        72.16666412353516,
@@ -1372,7 +1386,19 @@ export const PARTS_REFERENCE = {
       "fill": "rgb(102, 102, 102)"
      }
     ],
-    "tooltip": null
+    "tooltip": {
+     "label": "W2",
+     "items": [
+      [
+       "a : 44",
+       "rgb(136, 132, 216)"
+      ],
+      [
+       "b : 27",
+       "rgb(130, 202, 157)"
+      ]
+     ]
+    }
    }
   ]
  },
@@ -3182,20 +3208,6 @@ export const PARTS_REFERENCE = {
       "opacity": 1
      },
      {
-      "kind": "activeDot",
-      "box": [
-       61,
-       59.66666793823242,
-       8,
-       8.000003814697266
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
       "kind": "brush",
       "box": [
        65,
@@ -3846,20 +3858,6 @@ export const PARTS_REFERENCE = {
       "opacity": 1
      },
      {
-      "kind": "activeDot",
-      "box": [
-       61,
-       184.3333282470703,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
       "kind": "brush",
       "box": [
        65,
@@ -4121,20 +4119,6 @@ export const PARTS_REFERENCE = {
       "fill": "rgb(255, 255, 255)",
       "stroke": "rgb(255, 115, 0)",
       "strokeWidth": "1px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
-      "kind": "activeDot",
-      "box": [
-       61,
-       184.3333282470703,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
       "strokeDasharray": "none",
       "opacity": 1
      },
@@ -4789,20 +4773,6 @@ export const PARTS_REFERENCE = {
       "opacity": 1
      },
      {
-      "kind": "activeDot",
-      "box": [
-       61,
-       184.3333282470703,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
       "kind": "brush",
       "box": [
        65,
@@ -5050,20 +5020,6 @@ export const PARTS_REFERENCE = {
       "fill": "rgb(255, 255, 255)",
       "stroke": "rgb(255, 115, 0)",
       "strokeWidth": "1px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
-      "kind": "activeDot",
-      "box": [
-       61,
-       122,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
       "strokeDasharray": "none",
       "opacity": 1
      },
@@ -5333,20 +5289,6 @@ export const PARTS_REFERENCE = {
       "opacity": 1
      },
      {
-      "kind": "activeDot",
-      "box": [
-       61,
-       144,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
       "kind": "brush",
       "box": [
        65,
@@ -5594,20 +5536,6 @@ export const PARTS_REFERENCE = {
       "fill": "rgb(255, 255, 255)",
       "stroke": "rgb(255, 115, 0)",
       "strokeWidth": "1px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
-      "kind": "activeDot",
-      "box": [
-       61,
-       184.3333282470703,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
       "strokeDasharray": "none",
       "opacity": 1
      },
@@ -6262,20 +6190,6 @@ export const PARTS_REFERENCE = {
       "opacity": 1
      },
      {
-      "kind": "activeDot",
-      "box": [
-       61,
-       184.3333282470703,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
       "kind": "brush",
       "box": [
        65,
@@ -6453,20 +6367,6 @@ export const PARTS_REFERENCE = {
       "fill": "rgb(255, 255, 255)",
       "stroke": "rgb(255, 115, 0)",
       "strokeWidth": "1px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
-      "kind": "activeDot",
-      "box": [
-       61,
-       103.66666412353516,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
       "strokeDasharray": "none",
       "opacity": 1
      },
@@ -7177,20 +7077,6 @@ export const PARTS_REFERENCE = {
       "opacity": 1
      },
      {
-      "kind": "activeDot",
-      "box": [
-       61,
-       184.3333282470703,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
       "kind": "brush",
       "box": [
        65,
@@ -7494,20 +7380,6 @@ export const PARTS_REFERENCE = {
       "fill": "rgb(255, 255, 255)",
       "stroke": "rgb(255, 115, 0)",
       "strokeWidth": "1px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
-      "kind": "activeDot",
-      "box": [
-       61,
-       184.3333282470703,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
       "strokeDasharray": "none",
       "opacity": 1
      },
@@ -8218,20 +8090,6 @@ export const PARTS_REFERENCE = {
       "opacity": 1
      },
      {
-      "kind": "activeDot",
-      "box": [
-       61,
-       184.3333282470703,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
       "kind": "brush",
       "box": [
        65,
@@ -8479,20 +8337,6 @@ export const PARTS_REFERENCE = {
       "fill": "rgb(255, 255, 255)",
       "stroke": "rgb(255, 115, 0)",
       "strokeWidth": "1px",
-      "strokeDasharray": "none",
-      "opacity": 1
-     },
-     {
-      "kind": "activeDot",
-      "box": [
-       61,
-       184.3333282470703,
-       8,
-       8
-      ],
-      "fill": "rgb(255, 115, 0)",
-      "stroke": "rgb(255, 255, 255)",
-      "strokeWidth": "2px",
       "strokeDasharray": "none",
       "opacity": 1
      },

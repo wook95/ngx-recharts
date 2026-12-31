@@ -111,7 +111,7 @@ export class LegendComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.container?.setLegendSpace(this.id);
+    this.container?.reserveSpace(this.id);
     this.element.nativeElement.remove();
   }
 
@@ -126,11 +126,11 @@ export class LegendComponent implements OnDestroy {
     const [layout, align, verticalAlign] = [this.layout(), this.align(), this.verticalAlign()];
     const size = this.size();
     if ((layout === 'vertical' || verticalAlign === 'middle') && align !== 'center') {
-      this.container.setLegendSpace(this.id, { side: align, size: size.width });
+      this.container.reserveSpace(this.id, { side: align, size: size.width });
     } else if ((layout === 'horizontal' || align === 'center') && verticalAlign !== 'middle') {
-      this.container.setLegendSpace(this.id, { side: verticalAlign, size: size.height });
+      this.container.reserveSpace(this.id, { side: verticalAlign, size: size.height });
     } else {
-      this.container.setLegendSpace(this.id);
+      this.container.reserveSpace(this.id);
     }
   }
 

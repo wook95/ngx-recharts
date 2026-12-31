@@ -143,19 +143,19 @@ const partly = { startIndex: 2, endIndex: 7, alwaysShowText: true, dataKey: 'nam
 const BRUSH_CASES: Record<string, PartsParityCase> = {
   brush: { ...onWeeks, parts: [line, brush()] },
   brushPart: { ...onWeeks, parts: [line, brush(partly)] },
-  brushOnBar: { ...onWeeks, chart: 'bar', parts: [a, b, brush(partly)], hover: [[0.1, 0.5]] },
+  brushOnBar: { ...onWeeks, chart: 'bar', parts: [TOOLTIP, a, b, brush(partly)], hover: [[0.1, 0.5]] },
   brushStyled: { ...onWeeks, parts: [line, brush({ ...partly, height: 20, travellerWidth: 12, stroke: 'red', fill: 'gold' })] },
   brushPlaced: { ...onWeeks, parts: [line, brush({ x: 100, y: 20, width: 200, height: 30, alwaysShowText: true })] },
   brushWithLegend: { ...onWeeks, parts: [line, brush(partly), legend()] },
   brushMargin: { ...onWeeks, margin: { top: 10, right: 30, bottom: 20, left: 20 }, parts: [line, brush(partly)] },
   brushTopAxis: { ...onWeeks, xAxis: { dataKey: 'name', orientation: 'top' }, parts: [line, brush(partly)] },
-  brushDragStart: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[67, 275, 100]] },
-  brushDragEnd: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [342, 275, 60]] },
+  brushDragStart: { ...onWeeks, parts: [TOOLTIP, line, brush({ alwaysShowText: true })], drags: [[67, 275, 100]] },
+  brushDragEnd: { ...onWeeks, parts: [TOOLTIP, line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [342, 275, 60]] },
   // Not with startIndex and endIndex: recharts moves the travellers back to them after the first drag, but not the data
-  brushDragSlide: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [200, 275, 60], [250, 275, 400], [400, 275, -700]] },
-  brushDragAcross: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [67, 275, 330]] },
-  brushDragBeyond: { ...onWeeks, parts: [line, brush({ alwaysShowText: true })], drags: [[67, 275, -80], [492, 275, 90]] },
-  brushGap: { ...onWeeks, parts: [line, brush({ gap: 3, alwaysShowText: true })], drags: [[67, 275, 120], [492, 275, -110]] },
+  brushDragSlide: { ...onWeeks, parts: [TOOLTIP, line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [200, 275, 60], [250, 275, 400], [400, 275, -700]] },
+  brushDragAcross: { ...onWeeks, parts: [TOOLTIP, line, brush({ alwaysShowText: true })], drags: [[492, 275, -150], [67, 275, 330]] },
+  brushDragBeyond: { ...onWeeks, parts: [TOOLTIP, line, brush({ alwaysShowText: true })], drags: [[67, 275, -80], [492, 275, 90]] },
+  brushGap: { ...onWeeks, parts: [TOOLTIP, line, brush({ gap: 3, alwaysShowText: true })], drags: [[67, 275, 120], [492, 275, -110]] },
 };
 
 export const PARTS_CASES: Record<string, PartsParityCase> = {
