@@ -95,22 +95,19 @@ export class TextComponent {
 
     // Calculate word widths
     const wordsWithWidth = this.calculateWordWidths(text, breakAll);
-    const spaceWidth = breakAll ? 0 : this.measureText('\u00A0');
+    const spaceWidth = breakAll ? 0 : createTextMeasure()?.('\u00A0').width ?? 0;
 
     // Calculate lines
     return this.calculateWordsByLines(wordsWithWidth, spaceWidth, width!, scaleToFit, maxLines);
   });
 
-  // recharts measures texts in the font of the page as well
-  private measureText(text: string): number {
-    return createTextMeasure()?.(text).width ?? 0;
-  }
-
   private calculateWordWidths(text: string, breakAll: boolean): WordWithComputedWidth[] {
+    // recharts measures texts in the font of the page as well
+    const measure = createTextMeasure();
     const words = breakAll ? text.split('') : text.split(/[ \f\n\r\t\v\u2028\u2029]+/);
     return words.map(word => ({
       word,
-      width: this.measureText(word)
+      width: measure?.(word).width ?? 0
     }));
   }
 
