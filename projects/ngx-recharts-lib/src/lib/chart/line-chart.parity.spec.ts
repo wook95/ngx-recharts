@@ -4,8 +4,7 @@ import { By } from '@angular/platform-browser';
 import { HOVER_FRACTIONS, LINE_CHART_CASES, ParityCase } from '../../../testing/parity/line-chart.cases';
 import { LINE_CHART_REFERENCE } from '../../../testing/parity/line-chart.reference';
 import {
-  absolute, attr, expectClose, expectPlotAndAxes, expectTooltipMatches, moveTo, query, segments, settle, svgOf, useParityEnvironment,
-} from '../../../testing/parity/measure';
+  absolute, attr, expectClose, expectPlotAndAxes, expectTooltipMatches, moveTo, query, segments, settle, svgOf, useParityEnvironment, cursorEnds } from '../../../testing/parity/measure';
 import { LineComponent } from '../cartesian/line.component';
 import { XAxisComponent } from '../cartesian/x-axis.component';
 import { YAxisComponent } from '../cartesian/y-axis.component';
@@ -75,9 +74,9 @@ function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step:
 
   expectTooltipMatches(svg, tooltip, reference, what);
 
-  const cursor = query(svg, '.recharts-cursor')[0];
+  const cursor = cursorEnds(query(svg, '.recharts-cursor')[0]);
   expectClose(
-    cursor && [[attr(cursor, 'x1'), attr(cursor, 'y1')], [attr(cursor, 'x2'), attr(cursor, 'y2')]],
+    cursor && [cursor.slice(0, 2), cursor.slice(2)],
     segments(reference.cursor)[0],
     `${what} cursor`,
   );

@@ -89,9 +89,9 @@ const isDrawn = (point: AreaPoint) => point.x !== null && point.y !== null;
             [attr.cx]="point.x"
             [attr.cy]="point.y"
             [attr.r]="dotSize()"
-            [attr.fill]="stroke()"
-            [attr.stroke]="'#fff'"
-            [attr.stroke-width]="1" />
+            [attr.fill]="'#fff'"
+            [attr.stroke]="stroke()"
+            [attr.stroke-width]="strokeWidth()" />
           }
         }
       }
@@ -106,9 +106,9 @@ const isDrawn = (point: AreaPoint) => point.x !== null && point.y !== null;
             class="recharts-area-active-dot"
             [attr.cx]="end[0]"
             [attr.cy]="end[1]"
-            [attr.r]="activeDotProps().r || 6"
-            [attr.fill]="activeDotProps().fill || '#fff'"
-            [attr.stroke]="activeDotProps().stroke || stroke()"
+            [attr.r]="activeDotProps().r || 4"
+            [attr.fill]="activeDotProps().fill || stroke()"
+            [attr.stroke]="activeDotProps().stroke || '#fff'"
             [attr.stroke-width]="activeDotProps().strokeWidth || 2" />
           }
         }
@@ -155,9 +155,9 @@ export class AreaComponent implements OnDestroy {
 
   dataKey = input.required<string>();
   data = input<ChartData[]>([]);
-  fill = input<string>('#8884d8');
+  fill = input<string>('#3182bd');
   fillOpacity = input<number>(0.6);
-  stroke = input<string>('#8884d8');
+  stroke = input<string>('#3182bd');
   strokeWidth = input<number>(1);
   dot = input<boolean>(false);
   dotSize = input<number>(3);
@@ -295,7 +295,7 @@ export class AreaComponent implements OnDestroy {
     if (typeof config === 'object' && config !== null) {
       return config;
     }
-    return { r: 6, stroke: this.stroke(), strokeWidth: 2, fill: '#fff' };
+    return { r: 4, stroke: '#fff', strokeWidth: 2, fill: this.stroke() };
   });
 
   // Active point index from tooltip service

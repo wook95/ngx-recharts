@@ -6,8 +6,7 @@ import { VERTICAL_LAYOUT_REFERENCE } from '../../../testing/parity/vertical-layo
 import { HOVER_FRACTIONS } from '../../../testing/parity/line-chart.cases';
 import {
   absolute, attr, expectClose, expectPlotAndAxes, expectTooltipMatches, hoveredRow, measureSymbols, moveDown, pathPoints, query, settle, svgOf,
-  useParityEnvironment,
-} from '../../../testing/parity/measure';
+  useParityEnvironment, cursorEnds } from '../../../testing/parity/measure';
 import { AreaComponent } from '../cartesian/area.component';
 import { BarComponent } from '../cartesian/bar.component';
 import { LineComponent } from '../cartesian/line.component';
@@ -114,17 +113,19 @@ function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step:
   expectTooltipMatches(svg, tooltip, reference, what, REFERENCE[name].plot.x + 50);
 
   // recharts draws a box around the category in bar charts, ngx-recharts always a line through its center
-  const cursor = query(svg, '.recharts-cursor')[0];
+  const cursor = cursorEnds(query(svg, '.recharts-cursor')[0], true);
   const { plot } = REFERENCE[name];
+  const c = VERTICAL_LAYOUT_CASES[name];
   // Without a cursor in recharts the tooltip tells the row, it opens 10px below or above it
   const { box } = reference;
-  const drawnAt = cursor ? attr(cursor, 'y1') : NaN;
+  const drawnAt = cursor?.[1] ?? NaN;
   const at = reference.cursor
     ? hoveredRow(reference.cursor)
     : [box.y - 10, box.y + box.height + 10].sort((a, b) => Math.abs(a - drawnAt) - Math.abs(b - drawnAt))[0];
   expectClose(
-    cursor && [attr(cursor, 'x1'), attr(cursor, 'y1'), attr(cursor, 'x2'), attr(cursor, 'y2')],
-    [plot.x, at, plot.x + plot.width, at],
+    cursor,
+    // A band without room has no cursor
+    c.chart === 'bar' && !reference.cursor ? undefined : [plot.x, at, plot.x + plot.width, at],
     `${what} cursor`,
   );
   expectClose(

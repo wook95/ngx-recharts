@@ -6,8 +6,7 @@ import { COMPOSED_CHART_REFERENCE } from '../../../testing/parity/composed-chart
 import { HOVER_FRACTIONS } from '../../../testing/parity/line-chart.cases';
 import {
   absolute, attr, expectClose, expectPlotAndAxes, expectTooltipMatches, measureSymbols, moveTo, pathPoints, query, segments, settle, svgOf,
-  useParityEnvironment,
-} from '../../../testing/parity/measure';
+  useParityEnvironment, cursorEnds } from '../../../testing/parity/measure';
 import { AreaComponent } from '../cartesian/area.component';
 import { BarComponent } from '../cartesian/bar.component';
 import { LineComponent } from '../cartesian/line.component';
@@ -95,9 +94,9 @@ function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step:
   const tooltip = fixture.debugElement.query(By.directive(TooltipComponent)).componentInstance as TooltipComponent;
   expectTooltipMatches(svg, tooltip, reference, what);
 
-  const cursor = query(svg, '.recharts-cursor')[0];
+  const cursor = cursorEnds(query(svg, '.recharts-cursor')[0]);
   expectClose(
-    cursor && [[attr(cursor, 'x1'), attr(cursor, 'y1')], [attr(cursor, 'x2'), attr(cursor, 'y2')]],
+    cursor && [cursor.slice(0, 2), cursor.slice(2)],
     segments(reference.cursor)[0],
     `${what} cursor`,
   );

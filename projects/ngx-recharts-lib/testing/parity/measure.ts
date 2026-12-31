@@ -186,3 +186,14 @@ export function useParityEnvironment() {
   beforeAll(() => document.head.append(noTransitions));
   afterAll(() => noTransitions.remove());
 }
+
+/** Ends of the cursor line. The box of bar charts counts as the line through its center. */
+export function cursorEnds(cursor: SVGGraphicsElement | undefined, vertical = false): number[] | undefined {
+  if (!cursor) return undefined;
+  if (cursor.tagName !== 'rect') {
+    return [...absolute(cursor, attr(cursor, 'x1'), attr(cursor, 'y1')), ...absolute(cursor, attr(cursor, 'x2'), attr(cursor, 'y2'))];
+  }
+  const [x, y] = absolute(cursor, attr(cursor, 'x'), attr(cursor, 'y'));
+  const [width, height] = [attr(cursor, 'width'), attr(cursor, 'height')];
+  return vertical ? [x, y + height / 2, x + width, y + height / 2] : [x + width / 2, y, x + width / 2, y + height];
+}

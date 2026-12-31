@@ -7759,6 +7759,62 @@ export const PARTS_REFERENCE = {
   ],
   "parts": [
    {
+    "kind": "background",
+    "box": [
+     75.75,
+     5,
+     41,
+     260
+    ],
+    "fill": "rgb(238, 238, 238)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "background",
+    "box": [
+     183.25,
+     5,
+     41,
+     260
+    ],
+    "fill": "rgb(238, 238, 238)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "background",
+    "box": [
+     290.75,
+     5,
+     41,
+     260
+    ],
+    "fill": "rgb(238, 238, 238)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "background",
+    "box": [
+     398.25,
+     5,
+     41,
+     260
+    ],
+    "fill": "rgb(238, 238, 238)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
     "kind": "bar",
     "box": [
      75.75,
@@ -7942,6 +7998,62 @@ export const PARTS_REFERENCE = {
   ],
   "parts": [
    {
+    "kind": "background",
+    "box": [
+     75.75,
+     5,
+     86,
+     260
+    ],
+    "fill": "rgb(221, 238, 255)",
+    "stroke": "rgb(0, 0, 128)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "background",
+    "box": [
+     183.25,
+     5,
+     86,
+     260
+    ],
+    "fill": "rgb(221, 238, 255)",
+    "stroke": "rgb(0, 0, 128)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "background",
+    "box": [
+     290.75,
+     5,
+     86,
+     260
+    ],
+    "fill": "rgb(221, 238, 255)",
+    "stroke": "rgb(0, 0, 128)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "background",
+    "box": [
+     398.25,
+     5,
+     86,
+     260
+    ],
+    "fill": "rgb(221, 238, 255)",
+    "stroke": "rgb(0, 0, 128)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
     "kind": "bar",
     "box": [
      75.75,
@@ -8068,6 +8180,62 @@ export const PARTS_REFERENCE = {
    }
   ],
   "parts": [
+   {
+    "kind": "background",
+    "box": [
+     65,
+     11.5,
+     430,
+     24
+    ],
+    "fill": "rgb(238, 238, 238)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "background",
+    "box": [
+     65,
+     76.5,
+     430,
+     24
+    ],
+    "fill": "rgb(238, 238, 238)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "background",
+    "box": [
+     65,
+     141.5,
+     430,
+     24
+    ],
+    "fill": "rgb(238, 238, 238)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "background",
+    "box": [
+     65,
+     206.5,
+     430,
+     24
+    ],
+    "fill": "rgb(238, 238, 238)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
    {
     "kind": "bar",
     "box": [
@@ -8597,7 +8765,7 @@ export const PARTS_REFERENCE = {
      86,
      86.66666412353516
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -8611,7 +8779,7 @@ export const PARTS_REFERENCE = {
      86,
      65
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -8625,7 +8793,7 @@ export const PARTS_REFERENCE = {
      86,
      43.33332824707031
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",
@@ -8639,7 +8807,7 @@ export const PARTS_REFERENCE = {
      86,
      58.5
     ],
-    "fill": "rgb(0, 0, 0)",
+    "fill": "rgb(136, 132, 216)",
     "stroke": "none",
     "strokeWidth": "",
     "strokeDasharray": "",

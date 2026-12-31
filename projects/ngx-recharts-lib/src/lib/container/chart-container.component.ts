@@ -1,14 +1,15 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
-  contentChild,
   effect,
   ElementRef,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { TooltipComponent, TooltipPayload } from '../component/tooltip.component';
 import { DEFAULT_TOOLTIP_CONFIG, TooltipConfig } from '../core/tooltip-types';
@@ -62,37 +63,30 @@ const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>
             fill="white"
             stroke="#ccc"
           />
+          <!-- Moves to the place of the tooltip among the items, which decides what it covers -->
+          <svg:g #cursorLayer pointer-events="none">
+            @if (shouldShowCursor() && cursorShape(); as shape) {
+              @let box = shape.box;
+              @let line = shape.line;
+              @if (shape.path) {
+                <svg:path [attr.d]="shape.path" stroke="#ccc" [style]="cursorStyle()" class="recharts-cursor recharts-tooltip-cursor" />
+              } @else if (box) {
+                <svg:rect [attr.x]="box.x" [attr.y]="box.y" [attr.width]="box.width" [attr.height]="box.height"
+                  fill="#ccc" stroke="none" [style]="cursorStyle()" class="recharts-cursor recharts-tooltip-cursor" />
+              } @else if (line) {
+                <svg:line [attr.x1]="line.x1" [attr.y1]="line.y1" [attr.x2]="line.x2" [attr.y2]="line.y2"
+                  stroke="#ccc" [style]="cursorStyle()" class="recharts-cursor recharts-tooltip-cursor" />
+              }
+            }
+          </svg:g>
           <ng-content></ng-content>
         </svg:g>
-        @if (shouldShowCursor() && chartType() === 'scatter') {
-          <svg:path
-            [attr.d]="crossPath()"
-            fill="none"
-            pointer-events="none"
-            [attr.stroke]="cursorStroke()"
-            [attr.stroke-width]="cursorStrokeWidth()"
-            [attr.stroke-dasharray]="cursorStrokeDasharray()"
-            class="recharts-cursor"
-          />
-        } @else if (shouldShowCursor()) {
-          <svg:line
-            pointer-events="none"
-            [attr.x1]="cursorLine().x1"
-            [attr.y1]="cursorLine().y1"
-            [attr.x2]="cursorLine().x2"
-            [attr.y2]="cursorLine().y2"
-            [attr.stroke]="cursorStroke()"
-            [attr.stroke-width]="cursorStrokeWidth()"
-            [attr.stroke-dasharray]="cursorStrokeDasharray()"
-            class="recharts-cursor"
-          />
-        }
       </ngx-recharts-surface>
 
       <!-- Tooltip with service binding -->
       <div class="tooltip-container">
         @if (_tooltipService) {
-          <ngx-tooltip
+          <ngx-tooltip data-chart-tooltip
             [active]="_tooltipService.active()"
             [payload]="_tooltipService.payload()"
             [label]="_tooltipService.label()"
@@ -167,7 +161,8 @@ export class ChartContainerComponent {
   containerMouseEnter = output<ChartMouseEvent>();
   containerMouseLeave = output<ChartMouseEvent>();
 
-  tooltipComponent = contentChild(TooltipComponent);
+  tooltipComponent = computed(() => this._tooltipService?.placed?.()?.component);
+  private readonly cursorLayer = viewChild<ElementRef<SVGGElement>>('cursorLayer');
 
   data = input.required<ChartData[]>();
   width = input<number>(400);
@@ -225,38 +220,31 @@ export class ChartContainerComponent {
 
   private readonly vertical = computed(() => this.axes?.categoryAxis() === 'y');
 
-  /** Line across the plot area at the hovered category */
-  protected cursorLine = computed(() => {
-    const { x, y } = this._tooltipService!.coordinate();
-    const { left, top } = this.plotOffset();
-    return this.vertical()
-      ? { x1: left, y1: y, x2: left + this.plotWidth(), y2: y }
-      : { x1: x, y1: top, x2: x, y2: top + this.plotHeight() };
+  /** What marks the hovered place: the band in bar charts, a cross in scatter charts, a line in all others */
+  protected cursorShape = computed((): {
+    path?: string;
+    box?: { x: number; y: number; width: number; height: number };
+    line?: { x1: number; y1: number; x2: number; y2: number };
+  } | null => {
+    const offset = this.plotOffset();
+    const coordinate = this._tooltipService!.coordinate();
+    const [x, y] = [coordinate.x - offset.left, coordinate.y - offset.top];
+    const [width, height] = [this.plotWidth(), this.plotHeight()];
+    if (this.chartType() === 'scatter') return { path: `M${x},0v${height}M0,${y}h${width}` };
+
+    if (this.chartType() === 'bar') {
+      const band = this.axes?.bandSize(this.tooltipAxisId());
+      if (!band || this._tooltipService!.activeItemId()) return null;
+      return { box: this.vertical()
+        ? { x: 0.5, y: y - band / 2, width: width - 1, height: band }
+        : { x: x - band / 2, y: 0.5, width: band, height: height - 1 } };
+    }
+    return { line: this.vertical() ? { x1: 0, y1: y, x2: width, y2: y } : { x1: x, y1: 0, x2: x, y2: height } };
   });
 
-  /** Scatter charts point at a value on both axes */
-  protected crossPath = computed(() => {
-    const { x, y } = this._tooltipService!.coordinate();
-    const { left, top } = this.plotOffset();
-    return `M${x},${top}v${this.plotHeight()}M${left},${y}h${this.plotWidth()}`;
-  });
-
-  cursorStroke = computed(() => {
-    const cursor = this.tooltipConfig().cursor;
-    if (typeof cursor === 'object' && cursor?.stroke) return cursor.stroke;
-    return '#ccc';
-  });
-
-  cursorStrokeWidth = computed(() => {
-    const cursor = this.tooltipConfig().cursor;
-    if (typeof cursor === 'object' && cursor?.strokeWidth) return cursor.strokeWidth;
-    return 1;
-  });
-
-  cursorStrokeDasharray = computed(() => {
-    const cursor = this.tooltipConfig().cursor;
-    if (typeof cursor === 'object' && cursor?.strokeDasharray) return cursor.strokeDasharray;
-    return '3 3';
+  protected cursorStyle = computed(() => {
+    const { cursor } = this.tooltipConfig();
+    return typeof cursor === 'object' && cursor ? cursor : null;
   });
 
   // Computed properties
@@ -326,8 +314,26 @@ export class ChartContainerComponent {
     };
   });
 
+  /** shared=false: only the bar under the pointer */
+  private readonly barTooltip = computed<TooltipState | null>(() => {
+    const hovered = this._tooltipService?.hoveredPoint?.();
+    const center = hovered?.center?.();
+    const item = this.registryService?.visibleItems().find(({ id }) => id === hovered?.itemId);
+    const row = item && hovered && (item.data ?? this.axes?.rows(this.axes.categoryAxis(), this.axes.categoryAxisId(item)))?.[hovered.index];
+    if (!center || !item || !row) return null;
+    const { left, top } = this.plotOffset();
+    return {
+      indexIn: () => hovered!.index,
+      itemId: item.id,
+      coordinate: { x: center.x + left, y: center.y + top },
+      payload: this.generateTooltipPayload(row, () => hovered!.index, hovered!.index, [item]),
+      label: '',
+    };
+  });
+
   private readonly cartesianTooltip = computed<TooltipState | null>(() => {
     if (this.chartType() === 'scatter') return this.pointTooltip();
+    if (this.chartType() === 'bar' && this.tooltipConfig().shared === false) return this.barTooltip();
     const hover = this.hover();
     const row = hover && this.axes?.rows(this.axes.categoryAxis(), this.tooltipAxisId())[hover.index];
     if (!hover || !row) return null;
@@ -354,13 +360,23 @@ export class ChartContainerComponent {
   });
 
   constructor() {
+    // recharts draws the cursor where the tooltip stands between the items
+    afterRenderEffect({
+      write: () => {
+        const layer = this.cursorLayer()?.nativeElement;
+        const tooltip = this._tooltipService?.placed?.()?.element;
+        if (layer && tooltip?.parentNode && tooltip.previousSibling !== layer) tooltip.parentNode.insertBefore(layer, tooltip);
+      },
+    });
+
     if (!this.hitTestStrategy) {
       this._tooltipService?.connect(this.cartesianTooltip);
     }
 
     // A point that is no longer drawn never reports that the pointer left it
     effect(() => {
-      if (this._tooltipService?.hoveredPoint?.() && !this.pointTooltip()) this._tooltipService.hoveredPoint.set(null);
+      const drawn = this.chartType() === 'scatter' ? this.pointTooltip() : this._tooltipService?.hoveredPoint?.()?.center?.();
+      if (this._tooltipService?.hoveredPoint?.() && !drawn) this._tooltipService.hoveredPoint.set(null);
     });
 
     // Push category key to registry for child components
@@ -503,9 +519,9 @@ export class ChartContainerComponent {
       .map(value => ({ ...value, payload: row }));
   }
 
-  private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number, index: number): TooltipPayload[] {
+  private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number, index: number, only?: GraphicalItemInfo[]): TooltipPayload[] {
     if (this.registryService?.items().length) {
-      return this.registryService.visibleItems().flatMap(graphicalItem => {
+      return (only ?? this.registryService.visibleItems()).flatMap(graphicalItem => {
         const rows = graphicalItem.data ?? this.data();
         // Points go by their number, everything else by its label
         if (graphicalItem.type === 'scatter' && this.axes) return rows[index] ? this.pointPayload(graphicalItem, rows[index]) : [];

@@ -81,7 +81,7 @@ const { outputFiles } = await esbuild.build({
           </Chart>);
       };
       // Everything visible of the parts in drawing order: what it is, its box, colors and strokes
-      const partKinds = { cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
+      const partKinds = { cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
       const parts = () => {
         const svg = document.querySelector('.recharts-surface')!;
         const origin = svg.getBoundingClientRect();

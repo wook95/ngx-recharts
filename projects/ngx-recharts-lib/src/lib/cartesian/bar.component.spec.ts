@@ -100,12 +100,14 @@ describe('BarComponent', () => {
     });
   });
 
-  it('should resolve radius to number when radius is array', () => {
+  it('should draw corners of their own when radius is array', () => {
     const fixture = TestBed.createComponent(BarComponent);
     fixture.componentRef.setInput('dataKey', 'value');
     fixture.componentRef.setInput('radius', [4, 4, 0, 0]);
+    fixture.componentRef.setInput('data', [{ name: 'A', value: 10 }]);
     fixture.detectChanges();
-    expect(fixture.componentInstance.resolvedRadius()).toBe(4);
+    const path = (fixture.nativeElement as Element).querySelector('path.recharts-bar-rectangle')!.getAttribute('d')!;
+    expect(path.match(/a4,4/g)!.length).toBe(2);
   });
 
   it('should resolve radius to number when radius is scalar', () => {

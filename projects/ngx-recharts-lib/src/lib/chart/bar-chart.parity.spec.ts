@@ -6,8 +6,7 @@ import { BAR_CHART_REFERENCE } from '../../../testing/parity/bar-chart.reference
 import { HOVER_FRACTIONS } from '../../../testing/parity/line-chart.cases';
 import {
   absolute, attr, expectClose, expectPlotAndAxes, expectTooltipMatches, hoverCenter, moveTo, query, settle, svgOf,
-  useParityEnvironment,
-} from '../../../testing/parity/measure';
+  useParityEnvironment, cursorEnds } from '../../../testing/parity/measure';
 import { BarComponent } from '../cartesian/bar.component';
 import { XAxisComponent } from '../cartesian/x-axis.component';
 import { YAxisComponent } from '../cartesian/y-axis.component';
@@ -75,9 +74,8 @@ function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step:
   const tooltip = fixture.debugElement.query(By.directive(TooltipComponent)).componentInstance as TooltipComponent;
   expectTooltipMatches(svg, tooltip, reference, what);
 
-  // recharts draws a box around the category here, ngx-recharts a line through its center
-  const cursor = query(svg, '.recharts-cursor')[0];
-  expectClose(cursor && attr(cursor, 'x1'), hoverCenter(svg, reference), `${what} cursor`);
+  const cursor = cursorEnds(query(svg, '.recharts-cursor')[0]);
+  expectClose(cursor?.[0], reference.cursor ? hoverCenter(svg, reference) : undefined, `${what} cursor`);
 }
 
 describe('BarChart parity with recharts 3.3.0', () => {

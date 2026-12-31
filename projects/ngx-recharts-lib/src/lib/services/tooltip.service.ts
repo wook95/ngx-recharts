@@ -1,6 +1,6 @@
 import { computed, Injectable, signal, Signal } from '@angular/core';
 import { ChartData } from '../core/types';
-import { TooltipPayload } from '../component/tooltip.component';
+import type { TooltipComponent, TooltipPayload } from '../component/tooltip.component';
 
 export interface TooltipState {
   /** Index of the hovered row within the rows of an item, -1 when it has no such row */
@@ -8,6 +8,8 @@ export interface TooltipState {
   coordinate: { x: number; y: number };
   payload: TooltipPayload[];
   label: string;
+  /** Set when the tooltip belongs to a single item instead of all items of the row */
+  itemId?: string;
 }
 
 @Injectable()
@@ -19,8 +21,8 @@ export class TooltipService {
   private _coordinate = signal({ x: 0, y: 0 });
 
 
-  /** The scatter point under the pointer */
-  readonly hoveredPoint = signal<{ itemId: string; index: number } | null>(null);
+  /** The scatter point or bar under the pointer. Bars also tell their center inside the plot area. */
+  readonly hoveredPoint = signal<{ itemId: string; index: number; center?: () => { x: number; y: number } | null } | null>(null);
 
   /** Derived state that replaces the imperative one, so it follows data and size changes */
   private _source = signal<Signal<TooltipState | null> | null>(null);
@@ -31,6 +33,11 @@ export class TooltipService {
   readonly payload = computed(() => this.derived()?.payload ?? this._payload());
   readonly label = computed(() => this.derived()?.label ?? this._label());
   readonly coordinate = computed(() => this.derived()?.coordinate ?? this._coordinate());
+
+  /** The tooltip a user placed inside the chart. Its inputs win over the tooltip input of the chart. */
+  readonly placed = signal<{ component: TooltipComponent; element: Element } | null>(null);
+
+  readonly activeItemId = computed(() => this.derived()?.itemId);
 
   /** Undefined when the tooltip was opened without a row, e.g. by showTooltip() */
   activeIndexIn(rows: ChartData[]): number | undefined {

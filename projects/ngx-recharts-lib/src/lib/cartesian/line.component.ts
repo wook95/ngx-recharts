@@ -69,9 +69,10 @@ export interface LinePoint {
             [attr.cx]="point.x"
             [attr.cy]="point.y"
             [attr.r]="dotProps().r || 3"
-            [attr.fill]="dotProps().fill || stroke()"
-            [attr.stroke]="dotProps().stroke || '#fff'"
-            [attr.stroke-width]="dotProps().strokeWidth || 1" />
+            [attr.fill]="dotProps().fill || '#fff'"
+            [attr.stroke]="dotProps().stroke || stroke()"
+            [attr.stroke-dasharray]="dotProps().strokeDasharray || strokeDasharray()"
+            [attr.stroke-width]="dotProps().strokeWidth || strokeWidth()" />
           }
         }
       }
@@ -84,9 +85,9 @@ export interface LinePoint {
             class="recharts-line-active-dot"
             [attr.cx]="activePoint.x"
             [attr.cy]="activePoint.y"
-            [attr.r]="activeDotProps().r || 6"
-            [attr.fill]="activeDotProps().fill || '#fff'"
-            [attr.stroke]="activeDotProps().stroke || stroke()"
+            [attr.r]="activeDotProps().r || 4"
+            [attr.fill]="activeDotProps().fill || stroke()"
+            [attr.stroke]="activeDotProps().stroke || '#fff'"
             [attr.stroke-width]="activeDotProps().strokeWidth || 2" />
         }
       }
@@ -330,7 +331,7 @@ export class LineComponent implements OnDestroy {
     if (typeof activeDotConfig === 'object' && activeDotConfig !== null) {
       return activeDotConfig;
     }
-    return { r: 6, stroke: this.stroke(), strokeWidth: 2, fill: '#fff' };
+    return { r: 4, stroke: '#fff', strokeWidth: 2, fill: this.stroke() };
   });
 
   // Active point index from tooltip service

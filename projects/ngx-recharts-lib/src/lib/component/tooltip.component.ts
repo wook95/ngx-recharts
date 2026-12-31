@@ -8,7 +8,10 @@ import {
   inject,
   input,
   signal,
+  DestroyRef,
+  HostAttributeToken,
 } from '@angular/core';
+import { TooltipService } from '../services/tooltip.service';
 import {
   AllowEscapeViewBox,
   ItemSorter,
@@ -111,9 +114,12 @@ export interface TooltipPayload {
   ],
 })
 export class TooltipComponent {
+  private readonly tooltipService = inject(TooltipService, { optional: true });
+
   private elementRef = inject(ElementRef);
 
   constructor() {
+    this.registerIfPlaced();
     afterRender(() => {
       const el = this.elementRef.nativeElement.querySelector('.recharts-default-tooltip');
       if (el) {
@@ -125,6 +131,16 @@ export class TooltipComponent {
           this.tooltipHeight.set(rect.height);
         }
       }
+    });
+  }
+
+  /** The chart draws one tooltip itself, any other is placed by a user to configure it */
+  private registerIfPlaced() {
+    if (inject(new HostAttributeToken('data-chart-tooltip'), { optional: true }) !== null) return;
+    const placed = { component: this, element: inject(ElementRef).nativeElement as Element };
+    this.tooltipService?.placed?.set(placed);
+    inject(DestroyRef).onDestroy(() => {
+      if (this.tooltipService?.placed?.() === placed) this.tooltipService.placed.set(null);
     });
   }
 

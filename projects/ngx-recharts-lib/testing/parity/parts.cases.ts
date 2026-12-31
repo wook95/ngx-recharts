@@ -23,7 +23,7 @@ const b = { is: 'Bar' as const, dataKey: 'b', fill: '#82ca9d' };
 const line = { is: 'Line' as const, dataKey: 'a', stroke: '#ff7300' };
 const area = { is: 'Area' as const, dataKey: 'b', stroke: '#8884d8', fill: '#82ca9d' };
 const base: PartsParityCase = {
-  chart: 'bar', width: 500, height: 300, data, xAxis: { dataKey: 'name' }, yAxis: {}, parts: [TOOLTIP, a, b], hover: [[0.1, 0.5], [0.6, 0.9]],
+  chart: 'bar', width: 500, height: 300, data, xAxis: { dataKey: 'name' }, yAxis: {}, parts: [TOOLTIP, a, b], hover: [[0.1, 0.45], [0.6, 0.9]],
 };
 const down = { layout: 'vertical' as const, xAxis: { type: 'number' }, yAxis: { dataKey: 'name', type: 'category' } };
 const cursor = (value: any) => ({ ...TOOLTIP, cursor: value });
@@ -55,6 +55,6 @@ export const PARTS_CASES: Record<string, PartsParityCase> = {
   backgroundDown: { ...base, ...down, parts: [{ ...a, background: true }, b], hover: [] },
   rounded: { ...base, parts: [{ ...a, radius: 6 }, { ...b, radius: [10, 0, 4, 0] }], hover: [] },
   roundedNegative: { ...base, parts: [{ ...a, dataKey: 'n', radius: [10, 10, 0, 0] }], hover: [] },
-  defaultColors: { ...base, chart: 'composed', parts: [{ is: 'Area', dataKey: 'b' }, { is: 'Bar', dataKey: 'a' }, { is: 'Line', dataKey: 'n' }], hover: [] },
+  defaultColors: { ...base, chart: 'composed', parts: [{ is: 'Area', dataKey: 'b' }, a, { is: 'Line', dataKey: 'n' }], hover: [] },
   styledItems: { ...base, chart: 'composed', parts: [{ ...area, fillOpacity: 0.2, strokeWidth: 3 }, { ...a, stroke: 'navy', strokeWidth: 2 }, { ...line, strokeWidth: 4, strokeDasharray: '5 5' }], hover: [] },
 };

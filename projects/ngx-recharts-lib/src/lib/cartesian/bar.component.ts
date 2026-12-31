@@ -9,6 +9,7 @@ import {
   output,
 } from '@angular/core';
 import { ChartData, getValueRange } from '../core/types';
+import { TooltipService } from '../services/tooltip.service';
 import { ChartMouseEvent } from '../core/event-types';
 import { ScaleService } from '../services/scale.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
@@ -20,6 +21,8 @@ import { ClipPathService } from '../services/clip-path.service';
 import { getBarSlot } from '../util/bar-slots';
 
 export interface BarRect {
+  /** Number of the row the bar belongs to */
+  index: number;
   x: number;
   y: number;
   width: number;
@@ -37,18 +40,37 @@ export interface BarRect {
   },
   template: `
     @if (!hide() && bars().length > 0) {
-      @for (bar of bars(); track $index) {
-        @if (background()) {
-          <svg:rect
-            class="recharts-bar-background-rectangle"
-            [attr.x]="bar.x"
-            [attr.y]="0"
-            [attr.width]="bar.width"
-            [attr.height]="dims.plotArea().height"
-            [attr.fill]="'#eee'"
-            [attr.opacity]="0.5" />
+      @if (background(); as look) {
+        @for (box of backgrounds(); track $index) {
+          <svg:rect class="recharts-bar-background-rectangle" fill="#eee"
+            [attr.x]="box.x" [attr.y]="box.y" [attr.width]="box.width" [attr.height]="box.height"
+            [attr.rx]="resolvedRadius()" [attr.ry]="resolvedRadius()" [style]="styleOf(look)" />
         }
+      }
+      @for (bar of bars(); track $index) {
         @if (bar.width > 0 && bar.height > 0) {
+@if (hasOwnCorners()) {
+        <svg:path
+          [attr.d]="roundedPath(bar)"
+          class="recharts-bar-rectangle"
+          [attr.x]="bar.x"
+          [attr.y]="bar.y"
+          [attr.width]="bar.width"
+          [attr.height]="bar.height"
+          [attr.fill]="fill()"
+          [attr.stroke]="stroke()"
+          [attr.stroke-width]="strokeWidth()"
+          [style]="bar.index === activeRow() ? styleOf(activeBar()) : null"
+          [style.transition]="isAnimationActive() ? 'all ' + animationDuration() + 'ms ' + animationEasing() + ' ' + animationBegin() + 'ms' : null"
+          (click)="handleBarClick($event, bar.payload, $index)"
+          (mousedown)="handleBarMouseDown($event, bar.payload, $index)"
+          (mouseup)="handleBarMouseUp($event, bar.payload, $index)"
+          (mousemove)="handleBarMouseMove($event, bar.payload, $index)"
+          (mouseover)="handleBarMouseOver($event, bar.payload, $index)"
+          (mouseout)="handleBarMouseOut($event, bar.payload, $index)"
+          (mouseenter)="hover(bar); handleBarMouseEnter($event, bar.payload, $index)"
+          (mouseleave)="hover(null); handleBarMouseLeave($event, bar.payload, $index)" />
+        } @else {
         <svg:rect
           class="recharts-bar-rectangle"
           [attr.x]="bar.x"
@@ -60,6 +82,7 @@ export interface BarRect {
           [attr.stroke-width]="strokeWidth()"
           [attr.rx]="resolvedRadius()"
           [attr.ry]="resolvedRadius()"
+          [style]="bar.index === activeRow() ? styleOf(activeBar()) : null"
           [style.transition]="isAnimationActive() ? 'all ' + animationDuration() + 'ms ' + animationEasing() + ' ' + animationBegin() + 'ms' : null"
           (click)="handleBarClick($event, bar.payload, $index)"
           (mousedown)="handleBarMouseDown($event, bar.payload, $index)"
@@ -67,8 +90,9 @@ export interface BarRect {
           (mousemove)="handleBarMouseMove($event, bar.payload, $index)"
           (mouseover)="handleBarMouseOver($event, bar.payload, $index)"
           (mouseout)="handleBarMouseOut($event, bar.payload, $index)"
-          (mouseenter)="handleBarMouseEnter($event, bar.payload, $index)"
-          (mouseleave)="handleBarMouseLeave($event, bar.payload, $index)" />
+          (mouseenter)="hover(bar); handleBarMouseEnter($event, bar.payload, $index)"
+          (mouseleave)="hover(null); handleBarMouseLeave($event, bar.payload, $index)" />
+        }
         }
         @if (label()) {
           <svg:text
@@ -89,6 +113,7 @@ export class BarComponent implements OnDestroy {
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private chartDataService = inject(ChartDataService, { optional: true });
   private axisService = inject(CartesianAxisService, { optional: true });
+  private readonly tooltipService = inject(TooltipService, { optional: true });
   clipPathService = inject(ClipPathService, { optional: true });
 
   private static nextId = 0;
@@ -134,7 +159,8 @@ export class BarComponent implements OnDestroy {
   // New inputs
   barSize = input<number | undefined>(undefined);
   maxBarSize = input<number | undefined>(undefined);
-  minPointSize = input<number>(0);
+  /** Smallest length of a bar in pixels, so tiny values stay visible */
+  minPointSize = input<number | ((value: number | null, index: number) => number)>(0);
   background = input<boolean | Record<string, any>>(false);
   radius = input<number | [number, number, number, number]>(0);
   label = input<boolean | Record<string, any>>(false);
@@ -170,12 +196,57 @@ export class BarComponent implements OnDestroy {
 
   // Resolve radius to a single number for SVG rx/ry
   resolvedRadius = computed(() => {
-    const r = this.radius();
-    if (Array.isArray(r)) {
-      return r[0];
-    }
-    return r;
+    const radius = this.radius();
+    return Array.isArray(radius) ? 0 : radius;
   });
+
+  protected hasOwnCorners = computed(() => Array.isArray(this.radius()));
+
+  /** Corners start at the end of the value, so they turn with negative bars */
+  protected roundedPath({ x, y, width, height, value }: BarRect): string {
+    const [topLeft, topRight, bottomRight, bottomLeft] = this.radius() as number[];
+    const negative = (Array.isArray(value) ? value[1] - value[0] : value) < 0;
+    const [a, b, c, d] = !negative ? [topLeft, topRight, bottomRight, bottomLeft]
+      : this.vertical() ? [topRight, topLeft, bottomLeft, bottomRight] : [bottomLeft, bottomRight, topRight, topLeft];
+    const limit = Math.min(width, height) / 2;
+    const [r1, r2, r3, r4] = [a, b, c, d].map(radius => Math.min(radius ?? 0, limit));
+    const corner = (radius: number, dx: number, dy: number) => (radius ? `a${radius},${radius},0,0,1,${dx},${dy}` : '');
+    return `M${x},${y + r1}${corner(r1, r1, -r1)}H${x + width - r2}${corner(r2, r2, r2)}`
+      + `V${y + height - r3}${corner(r3, -r3, r3)}H${x + r4}${corner(r4, -r4, -r4)}Z`;
+  }
+
+  private readonly vertical = computed(() => this.chartDataService?.layout() === 'vertical');
+
+  /** The whole length of the plot area behind every bar */
+  protected backgrounds = computed(() => {
+    const { width, height } = this.dims.plotArea();
+    return this.bars().map(bar => this.vertical()
+      ? { x: 0, y: bar.y, width, height: bar.height }
+      : { x: bar.x, y: 0, width: bar.width, height });
+  });
+
+  /** Row whose bar takes the look of activeBar */
+  protected activeRow = computed(() => {
+    if (!this.activeBar() || !this.tooltipService?.active()) return -1;
+    const itemId = this.tooltipService.activeItemId();
+    if (itemId !== undefined && itemId !== this.itemId) return -1;
+    return this.tooltipService.activeIndexIn(this.resolvedData()) ?? -1;
+  });
+
+  protected styleOf(look: unknown) {
+    return typeof look === 'object' ? look as Record<string, any> : null;
+  }
+
+  protected hover(bar: BarRect | null) {
+    this.tooltipService?.hoveredPoint?.set(bar && {
+      itemId: this.itemId,
+      index: bar.index,
+      center: () => {
+        const drawn = this.bars().find(({ index }) => index === bar.index);
+        return drawn ? { x: drawn.x + drawn.width / 2, y: drawn.y + drawn.height / 2 } : null;
+      },
+    });
+  }
 
   resolvedData = computed(() => {
     const explicit = this.data();
@@ -303,6 +374,7 @@ export class BarComponent implements OnDestroy {
     const [low, high] = [...valueScale.domain()].sort((a, b) => a - b);
     const clamp = (value: number) => Math.max(low, Math.min(high, value));
 
+    const minPointSize = this.minPointSize();
     return data.flatMap((item, index): BarRect[] => {
       const start = bandStart(item, index);
       if (start === null) return [];
@@ -312,13 +384,20 @@ export class BarComponent implements OnDestroy {
       const base = clamp(0);
       // Ranges float, plain bars grow from zero, or from the end of the axis that is closest to it
       const [from, to] = values?.[index]?.map(clamp) ?? range ?? [base, own?.[1] ?? base];
-      const [valueStart, valueEnd] = [valueScale(from), valueScale(to)];
+      const valueStart = valueScale(from);
+      let valueEnd = valueScale(to);
+      // As in recharts, a missing value gets the smallest bar only in upright charts
+      const least = vertical && own === null ? 0 : Math.abs(typeof minPointSize === 'function' ? minPointSize(own?.[1] ?? null, index) : minPointSize);
+      // Values without a length grow in the direction of positive ones
+      const direction = Math.sign(valueEnd - valueStart) || (vertical ? 1 : -1);
+      if (Math.abs(valueEnd - valueStart) < least) valueEnd = valueStart + direction * least;
       // Some scales have no place for a value, like zero on a log scale
       if (!Number.isFinite(valueStart) || !Number.isFinite(valueEnd)) return [];
       const along = { at: start + slot.offset + Math.min(0, slot.size), size: Math.abs(slot.size) };
       const across = { at: Math.min(valueStart, valueEnd), size: Math.abs(valueStart - valueEnd) };
       const [horizontal, upright] = vertical ? [across, along] : [along, across];
       return [{
+        index,
         x: Number(horizontal.at.toFixed(1)),
         y: Number(upright.at.toFixed(1)),
         width: Number(horizontal.size.toFixed(1)),

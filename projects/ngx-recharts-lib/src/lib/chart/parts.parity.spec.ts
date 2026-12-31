@@ -30,7 +30,7 @@ function hostOf(c: PartsParityCase): Type<unknown> {
   const bind = (path: string, inputs: Record<string, any>) => Object.keys(inputs).filter(key => key !== 'is').map(key => `[${key}]="${path}['${key}']"`).join(' ');
   const parts = c.parts.map((part, i) => part.is === 'Tooltip'
     ? `<ngx-tooltip [isAnimationActive]="false" ${bind(`c.parts[${i}]`, part)}></ngx-tooltip>`
-    : `<svg:g ngx-${part.is.toLowerCase()} ${bind(`$any(c.parts[${i}])`, part)}></svg:g>`);
+    : `<svg:g ngx-${part.is.toLowerCase()} ${part.is === 'Scatter' ? '' : '[isAnimationActive]="false"'} ${bind(`$any(c.parts[${i}])`, part)}></svg:g>`);
 
   @Component({
     standalone: true,
@@ -85,10 +85,16 @@ describe('Parts parity with recharts 3.3.0', () => {
       const { plot, parts, hover } = REFERENCE[name];
       expectParts(fixture, parts, name);
 
+      let last: Element | undefined;
       for (const [step, [fx, fy]] of c.hover.entries()) {
         const box = svgOf(fixture).getBoundingClientRect();
         const at = { bubbles: true, clientX: box.left + plot.x + plot.width * fx, clientY: box.top + plot.y + plot.height * fy };
         const target = document.elementsFromPoint(at.clientX, at.clientY).find(element => svgOf(fixture).contains(element)) ?? svgOf(fixture);
+        if (last && last !== target) {
+          last.dispatchEvent(new MouseEvent('mouseout', at));
+          last.dispatchEvent(new MouseEvent('mouseleave', { ...at, bubbles: false }));
+        }
+        last = target;
         target.dispatchEvent(new MouseEvent('mouseover', at));
         target.dispatchEvent(new MouseEvent('mouseenter', { ...at, bubbles: false }));
         target.dispatchEvent(new MouseEvent('mousemove', at));
@@ -97,7 +103,7 @@ describe('Parts parity with recharts 3.3.0', () => {
         expectParts(fixture, hover[step].parts, what);
 
         const wrapper = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.tooltip-container .recharts-tooltip-wrapper');
-        const shown = wrapper && getComputedStyle(wrapper).visibility === 'visible' ? {
+        const shown = wrapper && getComputedStyle(wrapper).display !== 'none' ? {
           label: wrapper.querySelector('.recharts-tooltip-label')?.textContent?.trim() ?? '',
           items: Array.from(wrapper.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(item => [item.textContent!.replace(/\s+/g, ' ').trim(), getComputedStyle(item).color]),
         } : null;
