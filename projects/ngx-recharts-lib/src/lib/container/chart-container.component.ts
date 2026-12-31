@@ -178,7 +178,7 @@ export class ChartContainerComponent {
   height = input<number>(400);
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
   /** Charts whose tooltip belongs to the shape under the pointer instead of a row */
-  private readonly hasShapeTooltip = computed(() => ['pie', 'funnel', 'treemap'].includes(this.chartType()));
+  private readonly hasShapeTooltip = computed(() => ['pie', 'funnel', 'treemap', 'sankey'].includes(this.chartType()));
   chartType = input<'line' | 'bar' | 'area' | 'composed' | 'pie' | 'radar' | 'radialBar' | string>('line');
   categoryKey = input<string>('name');
 

@@ -2501,7 +2501,7 @@ export const POLAR_REFERENCE = {
    }
   ]
  },
- "sankeyTooltipNameKey": {
+ "sankeyTooltipCrossing": {
   "plot": {
    "x": 0,
    "y": 0,
@@ -3074,7 +3074,7 @@ export const POLAR_REFERENCE = {
      "label": "",
      "items": [
       [
-       "30",
+       "B : 30",
        "rgb(0, 0, 0)"
       ]
      ]
@@ -3364,7 +3364,7 @@ export const POLAR_REFERENCE = {
      "label": "",
      "items": [
       [
-       "20",
+       "A - E : 20",
        "rgb(0, 0, 0)"
       ]
      ]

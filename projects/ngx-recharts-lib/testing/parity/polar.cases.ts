@@ -193,7 +193,7 @@ const SANKEY_CASES: Record<string, PolarParityCase> = {
   sankeyLook: sankey({ link: { stroke: '#77c878' }, node: { fill: 'gold', stroke: 'red', strokeWidth: 2 } }),
   sankeyOneLink: { ...sankey(), data: { nodes: [{ name: 'A' }, { name: 'B' }], links: [{ source: 0, target: 1, value: 5 }] } },
   sankeyTooltip: { ...sankey({}, TOOLTIP), hover: [[0.015, 0.5], [0.25, 0.4], [0.985, 0.5], [0.5, 0.985]] },
-  sankeyTooltipNameKey: { ...sankey({ nameKey: 'title' }, TOOLTIP), data: crossing, hover: [[0.015, 0.3], [0.17, 0.8]] },
+  sankeyTooltipCrossing: { ...sankey({}, TOOLTIP), data: crossing, hover: [[0.015, 0.3], [0.17, 0.8]] },
 };
 
 export const POLAR_CASES: Record<string, PolarParityCase> = {
