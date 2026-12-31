@@ -330,7 +330,7 @@ export class ChartContainerComponent {
     if (x == null) return null;
 
     const indexIn = (rows: ChartData[]) => this.axes!.findRow(rows, row, hover.index, xAxisId);
-    const payload = this.generateTooltipPayload(row, indexIn);
+    const payload = this.generateTooltipPayload(row, indexIn, hover.index);
     const offset = this.plotOffset();
     const labelKey = xAxis?.settings.dataKey;
     return {
@@ -346,6 +346,11 @@ export class ChartContainerComponent {
     if (!this.hitTestStrategy) {
       this._tooltipService?.connect(this.cartesianTooltip);
     }
+
+    // A point that is no longer drawn never reports that the pointer left it
+    effect(() => {
+      if (this._tooltipService?.hoveredPoint?.() && !this.pointTooltip()) this._tooltipService.hoveredPoint.set(null);
+    });
 
     // Push category key to registry for child components
     effect(() => {
@@ -448,7 +453,7 @@ export class ChartContainerComponent {
         const item = data[result.dataIndex];
         if (item && this.currentDataIndex !== result.dataIndex) {
           this.currentDataIndex = result.dataIndex;
-          const payload = this.generateTooltipPayload(item, () => result.dataIndex);
+          const payload = this.generateTooltipPayload(item, () => result.dataIndex, result.dataIndex);
           if (this._tooltipService) {
             this._tooltipService.showTooltip(
               result.coordinate,
@@ -490,15 +495,16 @@ export class ChartContainerComponent {
 
   private pointPayload(item: GraphicalItemInfo, row: ChartData): TooltipPayload[] {
     return this.axes!.pointValues(item, row)
-      .map(value => ({ ...value, color: item.fill || '#8884d8', payload: row }));
+      .map(value => ({ ...value, payload: row }));
   }
 
-  private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number): TooltipPayload[] {
+  private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number, index: number): TooltipPayload[] {
     if (this.registryService?.items().length) {
       return this.registryService.visibleItems().flatMap(graphicalItem => {
         const rows = graphicalItem.data ?? this.data();
+        // Points go by their number, everything else by its label
+        if (graphicalItem.type === 'scatter' && this.axes) return rows[index] ? this.pointPayload(graphicalItem, rows[index]) : [];
         const row = rows[indexIn(rows)];
-        if (graphicalItem.type === 'scatter' && this.axes) return row ? this.pointPayload(graphicalItem, row) : [];
         return {
           dataKey: graphicalItem.dataKey,
           value: row ? tooltipValue(row, graphicalItem.dataKey) : null,
@@ -541,6 +547,7 @@ export class ChartContainerComponent {
   onMouseLeave(event: MouseEvent) {
     this.currentDataIndex = -1; // Reset data index
     this.hover.set(null);
+    this._tooltipService?.hoveredPoint?.set(null);
     if (this._tooltipService) {
       this._tooltipService.hideTooltip();
     }

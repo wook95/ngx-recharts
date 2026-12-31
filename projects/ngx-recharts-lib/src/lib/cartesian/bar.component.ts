@@ -273,10 +273,12 @@ export class BarComponent implements OnDestroy {
     const xAxis = this.axisService?.axis('x', this.xAxisId());
     const ck = this.axisService?.categoryKey(this.xAxisId()) ?? this.registryService?.categoryKey() ?? this.categoryKey();
     const xScale = this.scaleService.createBandScale(this.scaleService.getCategoryDomain(data, ck), [0, plotArea.width]);
-    const bandwidth = xAxis?.bandwidth ?? xScale.bandwidth();
+    const bandwidth = xAxis
+      ? this.axisService!.bandSize(this.xAxisId()) ?? this.maxBarSize() ?? 0
+      : xScale.bandwidth();
     // Rows beyond the end of the axis have no place, recharts skips them too
     const bandStart = (item: ChartData, index: number) => {
-      if (xAxis?.bandwidth === undefined) return xScale(String(item[ck] ?? '')) ?? 0;
+      if (!xAxis) return xScale(String(item[ck] ?? '')) ?? 0;
       const center = xAxis.position(item, index);
       return center === null ? null : center - bandwidth / 2;
     };

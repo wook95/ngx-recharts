@@ -41,6 +41,9 @@ const grouped: BarParityCase = { ...base, bars: [{ dataKey: 'a' }, { dataKey: 'b
 const stacked: BarParityCase = { ...base, bars: [{ dataKey: 'a', stackId: 's' }, { dataKey: 'b', stackId: 's' }] };
 const signed = [{ dataKey: 'a', stackId: 's' }, { dataKey: 'n', stackId: 's' }, { dataKey: 'c', stackId: 's' }];
 
+/** Rows at these places of a number x axis */
+const placed = (places: number[]) => places.map((v, i) => ({ name: 'ABCDE'[i], a: [40, 30, 20, 27, 18][i], b: [24, 13, 58, 39, 48][i], v }));
+
 export const BAR_CHART_CASES: Record<string, BarParityCase> = {
   single: base,
   grouped,
@@ -101,6 +104,11 @@ export const BAR_CHART_CASES: Record<string, BarParityCase> = {
   duplicateNames: { ...stacked, data: data.map((d, i) => ({ ...d, name: i === 3 ? 'A' : d.name })) },
   noAxes: { ...stacked, xAxes: [], yAxes: [] },
   singleRow: { ...stacked, data: data.slice(0, 1) },
+  numberX: { ...base, data: placed([2, 5, 6, 11, 14]), xAxes: [{ dataKey: 'v', type: 'number' }], bars: [{ dataKey: 'a' }, { dataKey: 'b' }] },
+  numberXUnsorted: { ...base, data: placed([11, 2, 14, 5, 8]), xAxes: [{ dataKey: 'v', type: 'number' }], bars: [{ dataKey: 'a' }] },
+  numberXRepeated: { ...base, data: placed([2, 5, 5, 11, 14]), xAxes: [{ dataKey: 'v', type: 'number' }], bars: [{ dataKey: 'a' }] },
+  numberXSingle: { ...base, data: placed([5]), xAxes: [{ dataKey: 'v', type: 'number' }], bars: [{ dataKey: 'a', maxBarSize: 30 }] },
+  numberXStacked: { ...base, data: placed([1, 2, 3, 4, 5]), xAxes: [{ dataKey: 'v', type: 'number', reversed: true }], bars: [{ dataKey: 'a', stackId: 's' }, { dataKey: 'b', stackId: 's' }] },
   resized: { ...stacked, width: 450, height: 300 },
   newData: { ...stacked, data: data.slice(0, 4).map(d => ({ ...d, a: d.a * 3 })) },
 };

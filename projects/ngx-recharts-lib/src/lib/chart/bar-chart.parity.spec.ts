@@ -19,7 +19,7 @@ const CHART = `
   <ngx-bar-chart [data]="c().data" [width]="c().width" [height]="c().height" [margin]="c().margin"
     [stackOffset]="c().stackOffset ?? 'none'" [barSize]="c().barSize" [barGap]="c().barGap ?? 4" [barCategoryGap]="c().barCategoryGap ?? '10%'">
     @for (a of c().xAxes; track $index) {
-      <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [reversed]="a.reversed ?? false"
+      <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'" [reversed]="a.reversed ?? false"
         [padding]="a.padding ?? { left: 0, right: 0 }"></svg:g>
     }
     @for (a of c().yAxes; track $index) {
@@ -65,7 +65,7 @@ function expectMatchesReference(fixture: ComponentFixture<Host>, name: string) {
     .map(group => query(group, '.recharts-bar-rectangle').map(rect =>
       [...absolute(rect, attr(rect, 'x'), attr(rect, 'y')), attr(rect, 'width'), attr(rect, 'height')]))
     .filter(rects => rects.length > 0);
-  expectClose(bars, REFERENCE[name].bars, `${name} bars`);
+  expectClose(bars, REFERENCE[name].bars.filter((rects: unknown[]) => rects.length > 0), `${name} bars`);
 }
 
 function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step: number) {
@@ -76,6 +76,7 @@ function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step:
   expectTooltipMatches(svg, tooltip, reference, what);
 
   // recharts draws a box around the category here, ngx-recharts a line through its center
+  if (!reference.cursor) return;
   const cursor = query(svg, '.recharts-cursor')[0];
   expectClose(cursor && attr(cursor, 'x1'), cursorCenter(reference.cursor), `${what} cursor`);
 }

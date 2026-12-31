@@ -46,6 +46,12 @@ class AreaHost { data = DATA; }
 class ComposedHost { data = DATA; }
 
 @Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-x-axis dataKey="at" type="number"></svg:g><svg:g ngx-bar dataKey="v"></svg:g>
+  </ngx-bar-chart>` })
+class NumberXBarHost { data = [{ at: 1, v: 5 }, { at: null, v: 6 }, { at: 2, v: 7 }, { at: 4, v: 8 }]; }
+
+@Component({ standalone: true, imports, template: `
   <ngx-scatter-chart [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="v" type="number"></svg:g><svg:g ngx-y-axis dataKey="w" type="number"></svg:g>
     <svg:g ngx-scatter [data]="data" [dataKey]="{ x: 'v', y: 'w' }"></svg:g>
@@ -346,6 +352,16 @@ describe('Cartesian charts place values where their axes say', () => {
     expect(num(top, 'y')).toBeCloseTo(valueAt(y, 125), 0);
     expect(num(top, 'y')).toBeGreaterThanOrEqual(0);
     expect(num(all('.recharts-line-dot')[1], 'cy')).toBeCloseTo(num(bars(all)[1], 'y'), 0);
+  });
+
+  it('bars on a number axis keep their places when a row has none', async () => {
+    // recharts 3.3.0 draws bars as wide as the chart here
+    const { all, x } = await render(NumberXBarHost);
+    const rects = bars(all);
+    expect(rects.length).toBe(3);
+    const step = (x.get('4')! - x.get('0')!) / 4;
+    expect(num(rects[0], 'width')).toBe(Math.trunc(step * 0.8));
+    expect(num(rects[2], 'x') - num(rects[0], 'x')).toBeCloseTo(3 * step, 0);
   });
 
   it('tooltip rows have the color of their item', async () => {

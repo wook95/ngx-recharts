@@ -118,7 +118,9 @@ export class TooltipComponent {
       const el = this.elementRef.nativeElement.querySelector('.recharts-default-tooltip');
       if (el) {
         const rect = el.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
+        // Sizes change by fractions when the box moves, following those would never end
+        const changed = Math.abs(rect.width - this.tooltipWidth()) > 1 || Math.abs(rect.height - this.tooltipHeight()) > 1;
+        if (rect.width > 0 && rect.height > 0 && changed) {
           this.tooltipWidth.set(rect.width);
           this.tooltipHeight.set(rect.height);
         }

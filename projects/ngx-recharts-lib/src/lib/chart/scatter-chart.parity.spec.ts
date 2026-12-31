@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { ApplicationRef, Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SCATTER_CHART_CASES, STALE_RECHARTS_HOVERS, ScatterParityCase } from '../../../testing/parity/scatter-chart.cases';
@@ -16,7 +16,7 @@ import { TooltipComponent } from '../component/tooltip.component';
 import { ScatterChartComponent } from './scatter-chart.component';
 
 const CHART = `
-  <ngx-scatter-chart [data]="c().data ?? []" [width]="c().width" [height]="c().height" [margin]="c().margin">
+  <ngx-scatter-chart [data]="c().data ?? []" [width]="c().width" [height]="c().height" [margin]="c().margin" [tooltip]="tooltip()">
     @for (a of c().xAxes; track $index) {
       <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'" [domain]="a.domain"
         [reversed]="a.reversed ?? false" [unit]="a.unit" [name]="a.name"></svg:g>
@@ -41,7 +41,13 @@ const IMPORTS = [ScatterChartComponent, ScatterComponent, XAxisComponent, YAxisC
 @Component({ standalone: true, imports: IMPORTS, template: CHART })
 class FixedHost {
   name = signal('ownData');
-  c = computed<ScatterParityCase>(() => SCATTER_CHART_CASES[this.name()]);
+  tooltip = signal({});
+  /** Replaces the points of the case */
+  points = signal<{ x: number; y: number }[] | undefined>(undefined);
+  c = computed<ScatterParityCase>(() => {
+    const [parityCase, data] = [SCATTER_CHART_CASES[this.name()], this.points()];
+    return data ? { ...parityCase, scatters: [{ data }] } : parityCase;
+  });
 }
 
 @Component({
@@ -134,6 +140,34 @@ describe('ScatterChart parity with recharts 3.3.0', () => {
         hoverSymbol(fixture, 'mixedData', 2);
         hoverSymbol(fixture, 'mixedData', 3);
         expect(tooltipOf(fixture).filteredPayload().map(p => p.value)).toEqual([140, 250]);
+      });
+
+      it('hiding the hovered scatter ends the hover for good', async () => {
+        const fixture = await render(host, 'twoSeries');
+        hoverSymbol(fixture, 'twoSeries', 5);
+        expect(tooltipOf(fixture).shouldShow()).toBeTrue();
+        fixture.componentInstance.name.set('hidden');
+        await settle(fixture);
+        expect(tooltipOf(fixture).shouldShow()).toBeFalse();
+        fixture.componentInstance.name.set('twoSeries');
+        await settle(fixture);
+        expect(tooltipOf(fixture).shouldShow()).toBeFalse();
+      });
+
+      it('places the tooltip without endless change detection when it is not animated', async () => {
+        const fixture = await render(host, 'ownData');
+        fixture.componentInstance.tooltip.set({ isAnimationActive: false });
+        fixture.componentInstance.points.set(Array.from({ length: 25 }, (_, k) => ({ x: (k * 37) % 101, y: (k * 53) % 97 })));
+        await settle(fixture);
+        fixture.autoDetectChanges();
+        const app = TestBed.inject(ApplicationRef);
+        const symbols = query(svgOf(fixture), 'g[ngx-symbols] path');
+        expect(symbols.length).toBe(25);
+        for (const symbol of symbols) {
+          symbol.dispatchEvent(new MouseEvent('mouseenter'));
+          expect(() => app.tick()).not.toThrow();
+          symbol.dispatchEvent(new MouseEvent('mouseleave'));
+        }
       });
 
       it('shows no tooltip next to the symbols', async () => {

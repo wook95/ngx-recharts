@@ -133,7 +133,8 @@ export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipCompone
     // Fonts differ, so compare the edges that face the pointer.
     const chart = svg.getBoundingClientRect();
     const rect = box.getBoundingClientRect();
-    const pointer = cursorCenter(reference.cursor);
+    // recharts has no visible cursor where bars have no room, its box is 10px away from the pointer
+    const pointer = reference.cursor ? cursorCenter(reference.cursor) : reference.box.x - 10;
     const facing = (left: number, right: number) => (left > pointer ? left : right);
     expectClose(
       [facing(rect.left - chart.left, rect.right - chart.left), rect.top - chart.top],

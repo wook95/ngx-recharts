@@ -41,7 +41,7 @@ const CHART = `
           <svg:g ngx-area [dataKey]="i.dataKey" [stackId]="i.stackId" [xAxisId]="i.xAxisId ?? 0" [yAxisId]="i.yAxisId ?? 0" [type]="'linear'" [hide]="i.hide ?? false"></svg:g>
         }
         @case ('scatter') {
-          <svg:g ngx-scatter [dataKey]="i.dataKey" [xAxisId]="$any(i.xAxisId ?? 0)" [yAxisId]="$any(i.yAxisId ?? 0)" [hide]="i.hide ?? false"></svg:g>
+          <svg:g ngx-scatter [dataKey]="i.dataKey" [data]="$any(i.data ?? [])" [xAxisId]="$any(i.xAxisId ?? 0)" [yAxisId]="$any(i.yAxisId ?? 0)" [hide]="i.hide ?? false"></svg:g>
         }
       }
     }

@@ -252,6 +252,17 @@ export class CartesianAxisService {
     return totals.reduce<NumberDomain>(([min, max], total) => [Math.min(min, total), Math.max(max, total)], [0, 0]);
   }
 
+  /** Room for the bars of one row: a band, or on a number axis the smallest distance between two rows */
+  bandSize(xAxisId?: AxisId): number | undefined {
+    const axis = this.axis('x', xAxisId);
+    if (!axis || axis.bandwidth !== undefined) return axis?.bandwidth;
+    const places = this.rows('x', xAxisId)
+      .map((row, index) => axis.position(row, index))
+      .filter(place => place !== null)
+      .sort((a, b) => a - b);
+    return places.length < 2 ? undefined : Math.min(...places.slice(1).map((place, i) => place - places[i]));
+  }
+
   /** Where a scatter draws a row inside the plot area, null on an axis the row has no value for */
   pointPosition(item: GraphicalItemInfo, row: ChartData, index: number): { x: number | null; y: number | null } {
     const place = (axis: 'x' | 'y') => {
