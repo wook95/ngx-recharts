@@ -128,6 +128,8 @@ const { outputFiles } = await esbuild.build({
       });
       (window as any).measure = () => ({
         plot: (window as any).plot,
+        // What one sees of every tick text, turned ones included
+        texts: all('.recharts-cartesian-axis-tick-value').map(t => { const r = t.getBoundingClientRect(); const s = t.closest('svg')!.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }),
         grid: ['horizontal', 'vertical'].map(d => all(\`.recharts-cartesian-grid-\${d} line\`).map(l => num(l, d === 'vertical' ? 'x1' : 'y1')).sort((a, b) => a - b)),
         xAxes: axis('.recharts-xAxis', 'x2'),
         yAxes: axis('.recharts-yAxis', 'y2'),
@@ -181,8 +183,8 @@ try {
     await page.mouse.move(890, 690);
     await page.evaluate(([k, n]) => window.show(k, n), [kind, name]);
     await page.waitForTimeout(80);
-    const { bars, lines, dots, areas, curves, areaDots, symbols, scatterLines, grid, ...still } = await page.evaluate(() => window.measure());
-    if (kind === 'axis') return { ...still, grid, bars, lines };
+    const { bars, lines, dots, areas, curves, areaDots, symbols, scatterLines, grid, texts, ...still } = await page.evaluate(() => window.measure());
+    if (kind === 'axis') return { ...still, texts, grid, bars, lines };
     const hover = [];
     // Scatter charts react to their points, all others to the place on their category axis
     const targets = kind === 'scatter' ? symbols.flat()

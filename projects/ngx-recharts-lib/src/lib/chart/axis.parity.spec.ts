@@ -15,7 +15,9 @@ const axis = (name: 'x' | 'y', type: string, orientation: string) => `
   <svg:g ngx-${name}-axis [dataKey]="${name}().dataKey ?? ''" [type]="${name}().type ?? '${type}'" [orientation]="${name}().orientation ?? '${orientation}'"
     [hide]="${name}().hide ?? false" [reversed]="${name}().reversed ?? false" [domain]="${name}().domain" [scale]="${name}().scale ?? 'auto'"
     [ticks]="${name}().ticks" [tickCount]="${name}().tickCount ?? 5" [tickFormatter]="${name}().tickFormatter" [unit]="${name}().unit"
-    [interval]="${name}().interval ?? 'preserveEnd'" [minTickGap]="${name}().minTickGap ?? 5" [angle]="${name}().angle ?? 0"></svg:g>`;
+    [interval]="${name}().interval ?? 'preserveEnd'" [minTickGap]="${name}().minTickGap ?? 5" [angle]="${name}().angle ?? 0"
+    [mirror]="${name}().mirror ?? false" [tickSize]="${name}().tickSize ?? 6" [tickMargin]="${name}().tickMargin ?? 2" [tick]="${name}().tick ?? true"
+    [tickLine]="${name}().tickLine ?? true"></svg:g>`;
 const COMMON = '[data]="c().data" [width]="c().width" [height]="c().height" [layout]="c().layout ?? \'horizontal\'"';
 const PARTS = `
   <svg:g ngx-cartesian-grid [horizontal]="c().grid?.['horizontal'] ?? true" [vertical]="c().grid?.['vertical'] ?? true"
@@ -54,6 +56,13 @@ async function render(name: string) {
 function expectMatchesReference(svg: SVGSVGElement, name: string) {
   const reference = REFERENCE[name];
   expectPlotAndAxes(svg, reference, name);
+
+  const box = svg.getBoundingClientRect();
+  const texts = query(svg, '.recharts-cartesian-axis-tick-value').map(text => {
+    const { left, top, right, bottom } = text.getBoundingClientRect();
+    return [left - box.left, top - box.top, right - box.left, bottom - box.top];
+  });
+  expectClose(texts, reference.texts, `${name} texts`);
 
   const grid = (['horizontal', 'vertical'] as const).map(direction =>
     query(svg, `line.recharts-cartesian-grid-${direction}`)

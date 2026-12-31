@@ -14,8 +14,18 @@ interface Tick { value: any; coordinate: number }
 
 const everyNth = <T>(ticks: T[], n: number) => ticks.filter((_, index) => index % n === 0);
 
+export interface VisibleTick extends Tick {
+  /** Center of the text, which moves inwards when it would cross the end of the axis */
+  textCoordinate: number;
+}
+
 /** Leaves out ticks whose texts would overlap, by the same rules as recharts */
-export function getVisibleTicks<T extends Tick>(ticks: T[], { interval, minTickGap, start, end, sizeOf }: TickOptions): T[] {
+export function getVisibleTicks(ticks: Tick[], options: TickOptions): VisibleTick[] {
+  const texts = new Map<Tick, number>();
+  return chooseTicks(ticks, options, texts).map(tick => ({ ...tick, textCoordinate: texts.get(tick) ?? tick.coordinate }));
+}
+
+function chooseTicks(ticks: Tick[], { interval, minTickGap, start, end, sizeOf }: TickOptions, texts: Map<Tick, number>): Tick[] {
   if (!ticks.length) return [];
   if (typeof interval === 'number') return everyNth(ticks, interval + 1);
 
@@ -49,12 +59,14 @@ export function getVisibleTicks<T extends Tick>(ticks: T[], { interval, minTickG
     const at = index === last ? Math.min(places[index], high - half(index)) : places[index];
     if (!fits(index, at, from, to)) return;
     shown.add(index);
+    texts.set(ticks[index], sign * at);
     to = at - half(index) - minTickGap;
   };
   const showFromStart = (index: number) => {
     const at = index === 0 ? Math.max(places[index], low + half(index)) : places[index];
     if (!fits(index, at, from, to)) return;
     shown.add(index);
+    texts.set(ticks[index], sign * at);
     from = at + half(index) + minTickGap;
   };
 

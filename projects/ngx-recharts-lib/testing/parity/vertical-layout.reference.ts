@@ -3516,7 +3516,7 @@ export const VERTICAL_LAYOUT_REFERENCE = {
     "box": {
      "x": 135,
      "y": 163.60000610351562,
-     "width": 86.3125,
+     "width": 86.328125,
      "height": 92
     },
     "label": "D",
@@ -10303,7 +10303,7 @@ export const VERTICAL_LAYOUT_REFERENCE = {
     "box": {
      "x": 135,
      "y": 163.60000610351562,
-     "width": 86.3125,
+     "width": 86.328125,
      "height": 92
     },
     "label": "D",

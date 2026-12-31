@@ -62,17 +62,16 @@ export interface ViewBox {
           fill="none"
         />
         } @if (showTick()) {
+        @let at = textPosition(tick);
         <svg:text
           class="recharts-cartesian-axis-tick-value"
-          [attr.x]="textPosition().x + dx()"
-          [attr.y]="textPosition().y + dy()"
+          [attr.x]="at.x"
+          [attr.y]="at.y"
+          [attr.dy]="textShift()"
           [attr.text-anchor]="textAnchor()"
-          [attr.dominant-baseline]="textBaseline()"
           [attr.fill]="textStyle().fill"
-          [attr.transform]="angle() !== 0 ? 'rotate(' + angle() + ', ' + (textPosition().x + dx()) + ', ' + (textPosition().y + dy()) + ')' : null"
-        >
-          {{ formatTick(tick.value, $index) }}
-        </svg:text>
+          [attr.transform]="angle() !== 0 ? 'rotate(' + angle() + ', ' + at.x + ', ' + at.y + ')' : null"
+        >{{ formatTick(tick.value, $index) }}</svg:text>
         }
       </svg:g>
       }
@@ -303,7 +302,7 @@ export class CartesianAxisComponent implements OnDestroy {
   });
 
   // Filtered ticks based on interval
-  filteredTicks = computed(() => {
+  filteredTicks = computed((): { value: any; coordinate: number; textCoordinate?: number }[] => {
     if (this.axisService) return this.axisService.visibleTicks(this.axisDirection(), this.axisId(), this.element);
 
     const allTicks = this.ticks();
@@ -381,37 +380,24 @@ export class CartesianAxisComponent implements OnDestroy {
     }
   });
 
-  textPosition = computed(() => {
+  textPosition(tick: { coordinate: number; textCoordinate?: number }) {
+    const along = (tick.textCoordinate ?? tick.coordinate) - tick.coordinate;
     const orientation = this.orientation();
-    const tickSize = this.tickSize();
-    const tickMargin = this.tickMargin();
-    const mirror = this.mirror();
-    const multiplier = mirror ? -1 : 1;
-
-    if (orientation === 'top') {
-      return { x: 0, y: -(tickSize + tickMargin) * multiplier };
-    } else if (orientation === 'bottom') {
-      return { x: 0, y: (tickSize + tickMargin) * multiplier };
-    } else if (orientation === 'left') {
-      return { x: -(tickSize + tickMargin) * multiplier, y: 0 };
-    } else {
-      // right
-      return { x: (tickSize + tickMargin) * multiplier, y: 0 };
-    }
-  });
+    const outwards = orientation === 'top' || orientation === 'left' ? -1 : 1;
+    const away = (this.tickSize() + this.tickMargin()) * outwards * (this.mirror() ? -1 : 1);
+    const [x, y] = this.axisDirection() === 'x' ? [along, away] : [away, along];
+    return { x: x + this.dx(), y: y + this.dy() };
+  }
 
   textAnchor = computed(() => {
-    const orientation = this.orientation();
-    if (orientation === 'left') return 'end';
-    if (orientation === 'right') return 'start';
-    return 'middle';
+    if (this.axisDirection() === 'x') return 'middle';
+    return (this.orientation() === 'left') !== this.mirror() ? 'end' : 'start';
   });
 
-  textBaseline = computed(() => {
-    const orientation = this.orientation();
-    if (orientation === 'top') return 'text-after-edge';
-    if (orientation === 'bottom') return 'hanging';
-    return 'central';
+  /** Moves the text below, above or beside its place, in the font of the text */
+  textShift = computed(() => {
+    if (this.axisDirection() === 'y') return '0.355em';
+    return (this.orientation() === 'bottom') !== this.mirror() ? '0.71em' : '0em';
   });
 
   /** Labels sit at the outer edge of the axis box, next to the tick texts */

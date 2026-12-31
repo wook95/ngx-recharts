@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { createTextMeasure, getAngledWidth, getVisibleTicks } from '../util/visible-ticks';
+import { createTextMeasure, getAngledWidth, getVisibleTicks, VisibleTick } from '../util/visible-ticks';
 import { ScaleLinear } from 'd3-scale';
 import { stack as d3Stack } from 'd3-shape';
 import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
@@ -220,7 +220,7 @@ export class CartesianAxisService {
   }
 
   /** Ticks whose texts have room, measured in the font of an element. The axis and the grid lines share them. */
-  visibleTicks(type: 'x' | 'y', id: AxisId | undefined, element: Element): ResolvedAxis['ticks'] {
+  visibleTicks(type: 'x' | 'y', id: AxisId | undefined, element: Element): VisibleTick[] {
     const axis = this.axis(type, id);
     if (!axis?.settings.tick) return [];
     const { interval, minTickGap, tickFormatter, unit, angle } = axis.settings;
