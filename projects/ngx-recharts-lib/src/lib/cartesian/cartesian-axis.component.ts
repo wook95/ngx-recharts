@@ -10,6 +10,7 @@ import {
   input,
   OnDestroy,
 } from '@angular/core';
+import { TextComponent } from '../component/text.component';
 import { TickTextStyle } from '../util/visible-ticks';
 import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
 import { ChartData } from '../core/types';
@@ -29,10 +30,11 @@ export interface ViewBox {
 @Component({
   selector: 'svg:g[ngx-cartesian-axis]',
   standalone: true,
+  imports: [TextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg:g class="recharts-cartesian-axis" [attr.transform]="axisTransform()">
-      @if (!hide()) {
+      @if (!hide() && axisSize() !== 0) {
       <!-- Axis line -->
       @if (axisLine()) {
       <svg:line
@@ -66,15 +68,17 @@ export interface ViewBox {
         />
         } @if (showTick()) {
         @let at = textPosition(tick);
-        <svg:text
-          class="recharts-cartesian-axis-tick-value"
-          [attr.x]="at.x"
-          [attr.y]="at.y"
-          [attr.dy]="textShift()"
-          [attr.text-anchor]="textAnchor()"
-          [attr.fill]="textStyle().fill"
-          [attr.transform]="angle() !== 0 ? 'rotate(' + angle() + ', ' + at.x + ', ' + at.y + ')' : null"
-        >{{ formatTick(tick.value, $index) }}</svg:text>
+        <svg:text ngx-text
+          className="recharts-cartesian-axis-tick-value"
+          [x]="at.x"
+          [y]="at.y"
+          [width]="textWidth()"
+          [textAnchor]="textAnchor()"
+          [verticalAnchor]="verticalAnchor()"
+          [fill]="textStyle().fill"
+          [angle]="angle()"
+          [children]="formatTick(tick.value, $index)"
+        ></svg:text>
         }
       </svg:g>
       }
@@ -412,11 +416,13 @@ export class CartesianAxisComponent implements OnDestroy {
     return (this.orientation() === 'left') !== this.mirror() ? 'end' : 'start';
   });
 
-  /** Moves the text below, above or beside its place, in the font of the text */
-  textShift = computed(() => {
-    if (this.axisDirection() === 'y') return '0.355em';
-    return (this.orientation() === 'bottom') !== this.mirror() ? '0.71em' : '0em';
+  verticalAnchor = computed(() => {
+    if (this.axisDirection() === 'y') return 'middle';
+    return (this.orientation() === 'bottom') !== this.mirror() ? 'start' : 'end';
   });
+
+  /** Texts that are wider than this continue on the next line */
+  textWidth = computed(() => (this.axisDirection() === 'y' ? this.axisSize() : this.actualWidth()));
 
   /** Labels sit at the outer edge of the axis box, next to the tick texts */
   labelPosition = computed(() => {

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, computed, ElementRef, inject, PLATFORM_ID } from '@angular/core';
+import { createTextMeasure } from '../util/visible-ticks';
 import { isPlatformBrowser } from '@angular/common';
 
 export type TextAnchor = 'start' | 'middle' | 'end' | 'inherit';
@@ -23,9 +24,7 @@ interface WordLine {
       <svg:tspan
         [attr.x]="finalX()"
         [attr.dy]="i === 0 ? startDy() : lineHeight()"
-        [attr.key]="line.words.join(breakAll() ? '' : ' ') + '-' + i">
-        {{ line.words.join(breakAll() ? '' : ' ') }}
-      </svg:tspan>
+        [attr.key]="line.words.join(breakAll() ? '' : ' ') + '-' + i">{{ line.words.join(breakAll() ? '' : ' ') }}</svg:tspan>
     }
   `,
   host: {
@@ -102,16 +101,9 @@ export class TextComponent {
     return this.calculateWordsByLines(wordsWithWidth, spaceWidth, width!, scaleToFit, maxLines);
   });
 
+  // recharts measures texts in the font of the page as well
   private measureText(text: string): number {
-    if (!this.isBrowser) return text.length * 8;
-
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d');
-    if (!context) return text.length * 8;
-
-    // Use default font or get from element
-    context.font = '12px sans-serif';
-    return context.measureText(text).width;
+    return createTextMeasure()?.(text).width ?? 0;
   }
 
   private calculateWordWidths(text: string, breakAll: boolean): WordWithComputedWidth[] {
@@ -194,26 +186,15 @@ export class TextComponent {
     return trimmedResult || originalResult;
   }
 
+  /** Moves the first line, so that all lines together sit below, around or above the place of the text */
   startDy = computed(() => {
-    const verticalAnchor = this.verticalAnchor();
-    const wordLines = this.wordsByLines();
-    const lineHeight = this.lineHeight();
-    const capHeight = this.capHeight();
-
-    switch (verticalAnchor) {
-      case 'start':
-        return capHeight;
-      case 'middle': {
-        const offset = (wordLines.length - 1) / 2;
-        if (offset === 0) return `calc(${capHeight} / 2)`;
-        return `calc(${offset} * -${lineHeight} + (${capHeight} / 2))`;
-      }
-      default: {
-        const lines = wordLines.length - 1;
-        if (lines === 0) return '0';
-        return `calc(${lines} * -${lineHeight})`;
-      }
-    }
+    const moreLines = this.wordsByLines().length - 1;
+    const [lineHeight, capHeight] = [String(this.lineHeight()), this.capHeight()];
+    const [lines, caps] = { start: [0, 1], middle: [-moreLines / 2, 0.5], end: [-moreLines, 0] }[this.verticalAnchor()];
+    const inEm = (length: string) => /^-?[\d.]+em$/.test(length);
+    return inEm(lineHeight) && inEm(capHeight)
+      ? `${Number((lines * parseFloat(lineHeight) + caps * parseFloat(capHeight)).toFixed(4))}em`
+      : `calc(${lines} * ${lineHeight} + ${caps} * ${capHeight})`;
   });
 
   transform = computed(() => {
