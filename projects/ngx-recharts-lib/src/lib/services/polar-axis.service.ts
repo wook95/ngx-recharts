@@ -1,0 +1,201 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { AxisScale, AxisTick } from '../core/axis-types';
+import { ChartData, getNullableNumericValue } from '../core/types';
+import { AxisDomainInput, DEFAULT_NUMBER_DOMAIN, NumberDomain, resolveNumberDomain } from '../util/axis-domain';
+import { getNiceTickValues, getTickValuesFixedDomain } from '../util/get-nice-tick-values';
+import { polarToCartesian } from '../util/polar-utils';
+import { ChartDataService } from './chart-data.service';
+import { GraphicalItemRegistryService } from './graphical-item-registry.service';
+import { PolarCoordinateService } from './polar-coordinate.service';
+import { ScaleService } from './scale.service';
+
+export type PolarAxisType = 'angle' | 'radius';
+
+export interface PolarAxisSettings {
+  axis: PolarAxisType;
+  axisId: string | number;
+  type: 'number' | 'category';
+  dataKey?: string;
+  domain?: AxisDomainInput;
+  tickCount?: number;
+  allowDataOverflow: boolean;
+  reversed: boolean;
+  scale: AxisScale;
+  ticks?: (string | number)[];
+}
+
+export interface ResolvedPolarAxis {
+  settings: PolarAxisSettings;
+  /** Degrees or distances from the center */
+  range: [number, number];
+  /** Place of a value, or of a category by its name or row index */
+  scale: (value: any) => number | undefined;
+  ticks: AxisTick[];
+  /** Room of a category, 0 on number axes */
+  bandwidth: number;
+  /** Place of a row, on the tick of its category */
+  position: (row: ChartData, index: number) => number | undefined;
+}
+
+/**
+ * Angle and radius axes of a polar chart. Everything that needs a place asks here, so items, axes, grid and tooltip agree.
+ * Radial bars run around the center with a category for every distance, the other charts have a category for every angle.
+ */
+@Injectable()
+export class PolarAxisService {
+  private readonly view = inject(PolarCoordinateService);
+  private readonly chartData = inject(ChartDataService);
+  private readonly registry = inject(GraphicalItemRegistryService);
+  private readonly scales = inject(ScaleService);
+
+  private readonly settings = signal<ReadonlyMap<string, PolarAxisSettings>>(new Map());
+
+  readonly categoryAxis = computed<PolarAxisType>(() => (this.chartData.chartType() === 'radialBar' ? 'radius' : 'angle'));
+
+  private readonly axes = computed(() => {
+    const axes = new Map<string, ResolvedPolarAxis>();
+    for (const settings of this.settings().values()) {
+      const axis = this.resolve(settings);
+      if (axis) axes.set(keyOf(settings.axis, settings.axisId), axis);
+    }
+    for (const type of ['angle', 'radius'] as const) {
+      const key = keyOf(type, 0);
+      const given = Array.from(this.settings().values()).some(({ axis, axisId }) => keyOf(axis, axisId) === key);
+      const axis = given ? undefined : this.resolve({
+        axis: type, axisId: 0, type: type === this.categoryAxis() ? 'category' : 'number', scale: 'auto',
+        tickCount: type === 'radius' ? 5 : undefined, allowDataOverflow: false, reversed: false,
+      });
+      if (axis) axes.set(key, axis);
+    }
+    return axes;
+  });
+
+  register(instanceId: string, settings: PolarAxisSettings): void {
+    this.settings.update(all => new Map(all).set(instanceId, settings));
+  }
+
+  unregister(instanceId: string): void {
+    this.settings.update(all => {
+      const rest = new Map(all);
+      rest.delete(instanceId);
+      return rest;
+    });
+  }
+
+  axis(type: PolarAxisType, id: string | number = 0): ResolvedPolarAxis | undefined {
+    return this.axes().get(keyOf(type, id));
+  }
+
+  /** Row whose category is closest to a place in the plot area, null outside of the circle or sector */
+  rowAt(x: number, y: number): number | null {
+    const axis = this.axis(this.categoryAxis());
+    const [dx, dy] = [x - this.view.cx(), this.view.cy() - y];
+    const radius = Math.hypot(dx, dy);
+    if (!axis?.ticks.length || !radius || radius < this.view.innerRadius() || radius > this.view.outerRadius()) return null;
+
+    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const [low, high] = [this.view.startAngle(), this.view.endAngle()].sort((a, b) => a - b);
+    if (low + turn(angle - low) > high && high - low < 360) return null;
+
+    const away = this.categoryAxis() === 'radius'
+      ? (coordinate: number) => Math.abs(coordinate - radius)
+      : (coordinate: number) => Math.min(turn(coordinate - angle), turn(angle - coordinate));
+    let nearest = 0;
+    this.chartData.data().forEach((row, index) => {
+      if (away(axis.position(row, index) ?? Infinity) < away(axis.position(this.chartData.data()[nearest], nearest) ?? Infinity)) nearest = index;
+    });
+    return nearest;
+  }
+
+  nameOf(row: ChartData, index: number): string {
+    const dataKey = this.axis(this.categoryAxis())?.settings.dataKey;
+    return String(dataKey ? row[dataKey] ?? '' : index);
+  }
+
+  /** Line from the inner to the outer radius through a row */
+  cursorPath(index: number): string | null {
+    const row = this.chartData.data()[index];
+    const angle = row && this.axis('angle')?.position(row, index);
+    if (angle === undefined) return null;
+    const at = (radius: number) => { const { x, y } = polarToCartesian(this.view.cx(), this.view.cy(), radius, angle); return `${x},${y}`; };
+    return `M${at(this.view.innerRadius())}L${at(this.view.outerRadius())}`;
+  }
+
+  private resolve(settings: PolarAxisSettings): ResolvedPolarAxis | undefined {
+    const view: [number, number] = settings.axis === 'angle'
+      ? [this.view.startAngle(), this.view.endAngle()]
+      : [this.view.innerRadius(), this.view.outerRadius()];
+    const range: [number, number] = settings.reversed ? [view[1], view[0]] : view;
+    return settings.type === 'category' ? this.resolveCategory(settings, range) : this.resolveNumber(settings, range);
+  }
+
+  private resolveCategory(settings: PolarAxisSettings, range: [number, number]): ResolvedPolarAxis | undefined {
+    const rows = this.chartData.data();
+    if (!rows.length) return undefined;
+    const { dataKey } = settings;
+    const names = rows.map((row, index) => (dataKey ? String(row[dataKey] ?? '') : index));
+    // One band per row, so repeated names keep their own place. Any other name is a point scale in recharts too.
+    const hasBands = settings.scale === 'auto' || settings.scale === 'band';
+    const step = (range[1] - range[0]) / (hasBands ? rows.length : Math.max(rows.length - 1, 1));
+    // recharts starts one band early where the angles grow
+    const first = !hasBands ? 0 : settings.axis === 'radius' ? 0.5 : step > 0 ? -1 : 0;
+    const at = (index: number) => range[0] + step * (index + first);
+    const scale = (value: any) => {
+      const index = names.indexOf(dataKey ? String(value) : value);
+      return index < 0 ? undefined : at(index);
+    };
+    return {
+      settings,
+      range,
+      scale,
+      bandwidth: hasBands ? Math.abs(step) : 0,
+      ticks: settings.ticks
+        ? settings.ticks.flatMap(value => { const coordinate = scale(value); return coordinate === undefined ? [] : [{ value, coordinate }]; })
+        : names.map((value, index) => ({ value, coordinate: at(index) })),
+      position: (_, index) => at(index),
+    };
+  }
+
+  private resolveNumber(settings: PolarAxisSettings, range: [number, number]): ResolvedPolarAxis | undefined {
+    const values = this.values(settings);
+    const dataDomain = values.length ? [Math.min(...values), Math.max(...values)] as NumberDomain : undefined;
+    const ownTicks = settings.ticks?.map(Number).filter(tick => !isNaN(tick)) ?? [];
+    const definition = settings.domain ?? (ownTicks.length ? [Math.min(...ownTicks), Math.max(...ownTicks)] as NumberDomain : DEFAULT_NUMBER_DOMAIN);
+    const domain = resolveNumberDomain(definition, dataDomain, settings.allowDataOverflow);
+    if (!domain) return undefined;
+
+    const hasAuto = Array.isArray(definition) && definition.includes('auto');
+    const nice = settings.scale !== 'auto' ? []
+      : (hasAuto ? getNiceTickValues : getTickValuesFixedDomain)(domain, settings.tickCount ?? 6, false);
+    const scale = this.scales.createNumberScale(settings.scale,
+      nice.length ? [Math.min(domain[0], nice[0]), Math.max(domain[1], nice[nice.length - 1])] : domain, range);
+    const shown: any[] = settings.ticks ?? (nice.length ? nice : scale.ticks?.(settings.tickCount) ?? scale.domain());
+    return {
+      settings,
+      range,
+      scale: value => { const place = scale(value); return isNaN(place) ? undefined : place; },
+      bandwidth: 0,
+      ticks: shown.map(value => ({ value, coordinate: scale(value) })).filter(({ coordinate }) => !isNaN(coordinate)),
+      position: row => {
+        const value = settings.dataKey ? getNullableNumericValue(row, settings.dataKey) : null;
+        return value === null ? undefined : scale(value);
+      },
+    };
+  }
+
+  private values(settings: PolarAxisSettings): number[] {
+    const id = settings.axis === 'angle' ? 'angleAxisId' : 'radiusAxisId';
+    const keys = settings.dataKey ? [settings.dataKey] : this.registry.visibleItems()
+      .filter(item => String(item[id] ?? 0) === String(settings.axisId)).map(({ dataKey }) => dataKey);
+    return keys.flatMap(key => this.chartData.data().flatMap(row => {
+      const value = row[key];
+      // A range counts with both of its ends
+      return (Array.isArray(value) ? value : [value]).filter(end => end !== null && end !== '' && !isNaN(Number(end))).map(Number);
+    })).filter(isFinite);
+  }
+}
+
+const keyOf = (type: PolarAxisType, id: string | number) => `${type}-${id}`;
+
+/** Angle from 0 up to 360 */
+const turn = (angle: number) => ((angle % 360) + 360) % 360;

@@ -77,6 +77,7 @@ export * from './lib/component/customized.component';
 export * from './lib/services/tooltip.service';
 export * from './lib/services/tooltip-state.service';
 export * from './lib/services/polar-coordinate.service';
+export * from './lib/services/polar-axis.service';
 export * from './lib/services/tooltip-hit-test-strategy';
 export * from './lib/services/cartesian-tooltip-strategy';
 export * from './lib/services/polar-tooltip-strategy';

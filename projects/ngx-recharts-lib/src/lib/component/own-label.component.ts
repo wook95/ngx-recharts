@@ -15,7 +15,7 @@ export type LabelInput = string | number | Record<string, any>;
   template: `
     @let look = options();
     @if ((look['value'] ?? '') !== '') {
-      <svg:g ngx-label [viewBox]="viewBox()" [value]="look['value']" [position]="look['position'] ?? 'center'" [offset]="look['offset'] ?? 5"
+      <svg:g ngx-label [viewBox]="viewBox()" [value]="look['value']" [position]="look['position'] ?? 'middle'" [offset]="look['offset'] ?? 5"
         [angle]="look['angle']" [fill]="look['fill'] ?? '#808080'" [width]="look['width']" [formatter]="look['formatter']"></svg:g>
     }
   `,
@@ -38,7 +38,7 @@ export class OwnLabelComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let look = options();
-    <svg:g ngx-label-list [dataKey]="look['dataKey']" [position]="look['position'] ?? 'center'" [offset]="look['offset'] ?? 5"
+    <svg:g ngx-label-list [dataKey]="look['dataKey']" [position]="look['position'] ?? 'middle'" [offset]="look['offset'] ?? 5"
       [angle]="look['angle']" [fill]="look['fill']" [formatter]="look['formatter']" [valueAccessor]="look['valueAccessor']"></svg:g>
   `,
 })

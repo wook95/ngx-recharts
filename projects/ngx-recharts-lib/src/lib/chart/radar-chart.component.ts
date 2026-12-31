@@ -7,6 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { resolvePercent } from '../util/polar-utils';
 import { ChartContainerComponent } from '../container/chart-container.component';
 import { RechartsWrapperComponent } from '../container/recharts-wrapper.component';
 import { ChartMouseEvent } from '../core/event-types';
@@ -15,11 +16,10 @@ import { TooltipConfig } from '../core/tooltip-types';
 import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
 import { ChartDataService } from '../services/chart-data.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
+import { PolarAxisService } from '../services/polar-axis.service';
 import { PolarCoordinateService } from '../services/polar-coordinate.service';
-import { PolarTooltipStrategy } from '../services/polar-tooltip-strategy';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 import { TooltipService } from '../services/tooltip.service';
-import { TOOLTIP_HIT_TEST_STRATEGY } from '../services/tooltip-hit-test-strategy';
 import { PolarLabelContextService } from '../context/label-context.service';
 import { PolarLabelListContextService } from '../context/label-list-context.service';
 
@@ -34,19 +34,19 @@ import { PolarLabelListContextService } from '../context/label-list-context.serv
     GraphicalItemRegistryService,
     ResponsiveContainerService,
     PolarCoordinateService,
+    PolarAxisService,
     PolarLabelContextService,
     PolarLabelListContextService,
-    { provide: TOOLTIP_HIT_TEST_STRATEGY, useClass: PolarTooltipStrategy },
     { provide: CHART_TOOLTIP_SERVICE, useExisting: TooltipService },
   ],
   template: `
-    <ngx-recharts-wrapper [width]="width()" [height]="height()">
+    <ngx-recharts-wrapper [width]="actualWidth()" [height]="actualHeight()">
       <ngx-chart-container
         [data]="data()"
         [chartType]="'radar'"
         [margin]="margin()"
-        [width]="width()"
-        [height]="height()"
+        [width]="actualWidth()"
+        [height]="actualHeight()"
         [tooltip]="tooltip()"
         (containerClick)="chartClick.emit($event)"
         (containerMouseMove)="chartMouseMove.emit($event)"
@@ -58,6 +58,9 @@ import { PolarLabelListContextService } from '../context/label-list-context.serv
   `,
 })
 export class RadarChartComponent {
+  /** Size given by a surrounding ngx-responsive-container, if there is one */
+  private container = inject(ResponsiveContainerService, { optional: true, skipSelf: true });
+  private layout = inject(ResponsiveContainerService);
   private chartDataService = inject(ChartDataService);
   private polarService = inject(PolarCoordinateService);
 
@@ -71,47 +74,24 @@ export class RadarChartComponent {
   data = input<any[]>([]);
   width = input<number>(400);
   height = input<number>(400);
-  margin = input<ChartMargin>({ top: 0, right: 0, bottom: 0, left: 0 });
+  margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
   tooltip = input<TooltipConfig>({});
   cx = input<number | string>('50%');
   cy = input<number | string>('50%');
-  innerRadius = input<number>(0);
+  innerRadius = input<number | string>(0);
   outerRadius = input<number | string>('80%');
+  /** Degrees, 0 points to the right and they grow counterclockwise */
   startAngle = input<number>(90);
-  endAngle = input<number>(450);
+  endAngle = input<number>(-270);
 
-  // Computed resolved cx/cy in pixels
-  resolvedCx = computed(() => {
-    const val = this.cx();
-    if (typeof val === 'string' && val.endsWith('%')) {
-      return this.width() * (parseFloat(val) / 100);
-    }
-    return typeof val === 'number' ? val : parseFloat(val);
-  });
-
-  resolvedCy = computed(() => {
-    const val = this.cy();
-    if (typeof val === 'string' && val.endsWith('%')) {
-      return this.height() * (parseFloat(val) / 100);
-    }
-    return typeof val === 'number' ? val : parseFloat(val);
-  });
-
-  // Computed resolved outerRadius (percentage is relative to half the min dimension)
-  resolvedOuterRadius = computed(() => {
-    const r = this.outerRadius();
-    const halfMin = Math.min(this.width(), this.height()) / 2;
-    if (typeof r === 'string' && r.endsWith('%')) {
-      return halfMin * (parseFloat(r) / 100);
-    }
-    const numR = typeof r === 'number' ? r : parseFloat(r);
-    if (numR < 1) {
-      return numR * halfMin;
-    }
-    return numR;
-  });
+  actualWidth = computed(() => this.container?.width() || this.width());
+  actualHeight = computed(() => this.container?.height() || this.height());
 
   constructor() {
+    this.layout.resetOffsets();
+    effect(() => this.layout.setMargin(this.margin()));
+    effect(() => this.layout.setDimensions(this.actualWidth(), this.actualHeight()));
+
     this.chartDataService.setChartType('radar' as any);
 
     effect(() => {
@@ -120,11 +100,14 @@ export class RadarChartComponent {
     });
 
     effect(() => {
+      const [width, height, { left, top }] = [this.actualWidth(), this.actualHeight(), this.layout.totalOffset()];
+      const maxRadius = Math.min(this.layout.plotWidth(), this.layout.plotHeight()) / 2;
       this.polarService.update({
-        cx: this.resolvedCx(),
-        cy: this.resolvedCy(),
-        innerRadius: this.innerRadius(),
-        outerRadius: this.resolvedOuterRadius(),
+        // The center is a place in the whole chart, the items are drawn inside the plot area
+        cx: resolvePercent(this.cx(), width, width / 2) - left,
+        cy: resolvePercent(this.cy(), height, height / 2) - top,
+        innerRadius: resolvePercent(this.innerRadius(), maxRadius, 0),
+        outerRadius: resolvePercent(this.outerRadius(), maxRadius, maxRadius * 0.8),
         startAngle: this.startAngle(),
         endAngle: this.endAngle(),
       });

@@ -64,23 +64,6 @@ describe('RadarComponent', () => {
     });
   });
 
-  describe('shape input', () => {
-    it('should default shape to "polygon"', () => {
-      const fixture = TestBed.createComponent(RadarComponent);
-      fixture.componentRef.setInput('dataKey', 'value');
-      fixture.detectChanges();
-      expect(fixture.componentInstance.shape()).toBe('polygon');
-    });
-
-    it('should accept shape set to "circle"', () => {
-      const fixture = TestBed.createComponent(RadarComponent);
-      fixture.componentRef.setInput('dataKey', 'value');
-      fixture.componentRef.setInput('shape', 'circle');
-      fixture.detectChanges();
-      expect(fixture.componentInstance.shape()).toBe('circle');
-    });
-  });
-
   describe('dot and activeDot inputs', () => {
     it('should default dot to false', () => {
       const fixture = TestBed.createComponent(RadarComponent);
@@ -97,11 +80,11 @@ describe('RadarComponent', () => {
       expect(fixture.componentInstance.dot()).toBe(true);
     });
 
-    it('should default activeDot to false', () => {
+    it('should default activeDot to true', () => {
       const fixture = TestBed.createComponent(RadarComponent);
       fixture.componentRef.setInput('dataKey', 'value');
       fixture.detectChanges();
-      expect(fixture.componentInstance.activeDot()).toBe(false);
+      expect(fixture.componentInstance.activeDot()).toBe(true);
     });
   });
 

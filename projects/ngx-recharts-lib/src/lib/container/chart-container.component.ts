@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { PolarAxisService } from '../services/polar-axis.service';
 import { ChartDataService } from '../services/chart-data.service';
 import { TooltipComponent, TooltipPayload } from '../component/tooltip.component';
 import { DEFAULT_TOOLTIP_CONFIG, TooltipConfig } from '../core/tooltip-types';
@@ -141,6 +142,7 @@ export class ChartContainerComponent {
   protected _tooltipService = inject(TooltipService, { optional: true }) || inject(CHART_TOOLTIP_SERVICE, { optional: true });
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private scaleService = inject(ScaleService);
+  private readonly polarAxes = inject(PolarAxisService, { optional: true });
   private hitTestStrategy = inject(TOOLTIP_HIT_TEST_STRATEGY, { optional: true }) as TooltipHitTestStrategy | null;
 
   protected get tooltipService(): TooltipService {
@@ -238,6 +240,10 @@ export class ChartContainerComponent {
     const [x, y] = [coordinate.x - offset.left, coordinate.y - offset.top];
     const [width, height] = [this.plotWidth(), this.plotHeight()];
     if (this.chartType() === 'pie') return null;
+    if (this.polarAxes) {
+      const path = this.polarAxes.cursorPath(this.hover()?.index ?? -1);
+      return path ? { path } : null;
+    }
     if (this.chartType() === 'scatter') return { path: `M${x},0v${height}M0,${y}h${width}` };
 
     if (this.chartType() === 'bar') {
@@ -297,7 +303,7 @@ export class ChartContainerComponent {
   });
 
   /** Hovered row and the pointer's place along the value axis. The tooltip content is derived from it. */
-  private readonly hover = signal<{ index: number; at: number } | null>(null);
+  private readonly hover = signal<{ index: number; at: number; point?: { x: number; y: number } } | null>(null);
 
   /** Scatter charts show the point under the pointer, not a place on the x axis */
   private readonly pointTooltip = computed<TooltipState | null>(() => {
@@ -339,6 +345,20 @@ export class ChartContainerComponent {
     };
   });
 
+  /** Radars and radial bars show the row whose category is closest to the pointer */
+  private readonly polarTooltip = computed<TooltipState | null>(() => {
+    const hover = this.hover();
+    const row = hover && this.rows()[hover.index];
+    if (!hover || !row || !this.polarAxes) return null;
+    const { x, y } = hover.point ?? { x: 0, y: 0 };
+    return {
+      indexIn: () => hover.index,
+      coordinate: { x: x + this.plotOffset().left, y: y + this.plotOffset().top },
+      payload: this.generateTooltipPayload(row, () => hover.index, hover.index),
+      label: this.polarAxes.nameOf(row, hover.index),
+    };
+  });
+
   /** Pies show the sector under the pointer, which tells its place and content itself */
   private readonly sectorTooltip = computed<TooltipState | null>(() => {
     const hovered = this._tooltipService?.hoveredPoint?.();
@@ -355,6 +375,7 @@ export class ChartContainerComponent {
   });
 
   private readonly cartesianTooltip = computed<TooltipState | null>(() => {
+    if (this.polarAxes) return this.polarTooltip();
     if (this.chartType() === 'pie') return this.sectorTooltip();
     if (this.chartType() === 'scatter') return this.pointTooltip();
     if (this.chartType() === 'bar' && this.tooltipConfig().shared === false) return this.barTooltip();
@@ -471,6 +492,12 @@ export class ChartContainerComponent {
     }
 
     if (this.chartType() === 'scatter' || this.chartType() === 'pie') return;
+
+    if (this.polarAxes) {
+      const index = this.polarAxes.rowAt(x, y);
+      this.hover.set(index === null ? null : { index, at: 0, point: { x, y } });
+      return;
+    }
 
     // Find closest data point
     const data = this.hitTestStrategy ? this.rows() : (this.axes?.rows(this.axes.categoryAxis(), this.tooltipAxisId()) ?? []);

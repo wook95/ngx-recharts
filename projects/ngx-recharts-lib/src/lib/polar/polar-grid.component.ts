@@ -1,149 +1,79 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { PolarAxisService } from '../services/polar-axis.service';
 import { PolarCoordinateService } from '../services/polar-coordinate.service';
+import { polarToCartesian } from '../util/polar-utils';
 
+/** Lines from the center to every tick of the angle axis and rings through the ticks of the radius axis */
 @Component({
   selector: 'svg:g[ngx-polar-grid]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- Radial lines from center to outerRadius -->
-    @for (line of radialLines(); track line.angle) {
-      <svg:line
-        class="recharts-polar-grid-angle"
-        [attr.x1]="actualCx()"
-        [attr.y1]="actualCy()"
-        [attr.x2]="line.x2"
-        [attr.y2]="line.y2"
-        [attr.stroke]="stroke()"
-        [attr.stroke-width]="strokeWidth()"
-        [attr.stroke-dasharray]="strokeDasharray()"
-        fill="none"
-      />
-    }
-
-    <!-- Concentric rings -->
-    @for (r of computedPolarRadius(); track r) {
-      @if (gridType() === 'circle') {
-        <svg:circle
-          class="recharts-polar-grid-concentric-circle"
-          [attr.cx]="actualCx()"
-          [attr.cy]="actualCy()"
-          [attr.r]="r"
-          [attr.stroke]="stroke()"
-          [attr.stroke-width]="strokeWidth()"
-          [attr.stroke-dasharray]="strokeDasharray()"
-          fill="none"
-        />
-      } @else {
-        <svg:polygon
-          class="recharts-polar-grid-concentric-polygon"
-          [attr.points]="polygonPoints(r)"
-          [attr.stroke]="stroke()"
-          [attr.stroke-width]="strokeWidth()"
-          [attr.stroke-dasharray]="strokeDasharray()"
-          fill="none"
-        />
-      }
+    @if (outer() > 0) {
+      <svg:g class="recharts-polar-grid">
+        <svg:g class="recharts-polar-grid-concentric">
+          @for (ring of rings(); track $index) {
+            @if (gridType() === 'circle') {
+              <svg:circle class="recharts-polar-grid-concentric-circle" [attr.cx]="centerX()" [attr.cy]="centerY()" [attr.r]="ring.radius"
+                [attr.fill]="fill()" [attr.stroke]="stroke()" [attr.stroke-width]="strokeWidth()" [attr.stroke-dasharray]="strokeDasharray()" />
+            } @else {
+              <svg:path class="recharts-polar-grid-concentric-polygon" [attr.d]="ring.path"
+                [attr.fill]="fill()" [attr.stroke]="stroke()" [attr.stroke-width]="strokeWidth()" [attr.stroke-dasharray]="strokeDasharray()" />
+            }
+          }
+        </svg:g>
+        @if (radialLines()) {
+          <svg:g class="recharts-polar-grid-angle">
+            @for (line of lines(); track $index) {
+              <svg:line [attr.x1]="line.from.x" [attr.y1]="line.from.y" [attr.x2]="line.to.x" [attr.y2]="line.to.y"
+                [attr.stroke]="stroke()" [attr.stroke-width]="strokeWidth()" [attr.stroke-dasharray]="strokeDasharray()" />
+            }
+          </svg:g>
+        }
+      </svg:g>
     }
   `,
 })
 export class PolarGridComponent {
-  private polarService = inject(PolarCoordinateService, { optional: true });
+  private readonly view = inject(PolarCoordinateService, { optional: true });
+  private readonly axes = inject(PolarAxisService, { optional: true });
 
-  // Inputs
-  cx = input<number | undefined>(undefined);
-  cy = input<number | undefined>(undefined);
-  innerRadius = input<number>(0);
-  outerRadius = input<number | undefined>(undefined);
-  polarAngles = input<number[]>([]);
-  polarRadius = input<number[]>([]);
+  angleAxisId = input<string | number>(0);
+  radiusAxisId = input<string | number>(0);
+  /** Angles in degrees, the ticks of the angle axis by default */
+  polarAngles = input<number[] | undefined>(undefined);
+  /** Distances from the center in pixels, the ticks of the radius axis by default */
+  polarRadius = input<number[] | undefined>(undefined);
   gridType = input<'polygon' | 'circle'>('polygon');
+  radialLines = input<boolean>(true);
+  fill = input<string>('none');
   stroke = input<string>('#ccc');
-  strokeWidth = input<number>(1);
-  strokeDasharray = input<string>('');
-  radialLineCount = input<number>(6);
-  concentricCount = input<number>(5);
+  strokeWidth = input<number | undefined>(undefined);
+  strokeDasharray = input<string | undefined>(undefined);
+  /** Used outside of a chart */
+  cx = input<number>(0);
+  cy = input<number>(0);
+  innerRadius = input<number>(0);
+  outerRadius = input<number>(0);
 
-  // Resolved center and radius from input or service
-  actualCx = computed(() => {
-    const val = this.cx();
-    if (val !== undefined) return val;
-    return this.polarService?.cx() ?? 0;
-  });
+  protected readonly centerX = computed(() => this.view?.cx() ?? this.cx());
+  protected readonly centerY = computed(() => this.view?.cy() ?? this.cy());
+  protected readonly outer = computed(() => this.view?.outerRadius() ?? this.outerRadius());
 
-  actualCy = computed(() => {
-    const val = this.cy();
-    if (val !== undefined) return val;
-    return this.polarService?.cy() ?? 0;
-  });
+  private readonly angles = computed(() =>
+    this.polarAngles() ?? this.axes?.axis('angle', this.angleAxisId())?.ticks.map(({ coordinate }) => coordinate) ?? []);
+  private readonly at = (radius: number, angle: number) => polarToCartesian(this.centerX(), this.centerY(), radius, angle);
 
-  actualOuterRadius = computed(() => {
-    const val = this.outerRadius();
-    if (val !== undefined) return val;
-    return this.polarService?.outerRadius() ?? 0;
-  });
+  protected readonly lines = computed(() => this.angles().map(angle => ({
+    from: this.at(this.view?.innerRadius() ?? this.innerRadius(), angle),
+    to: this.at(this.outer(), angle),
+  })));
 
-  // Computed angles: use polarAngles if provided, else generate evenly spaced
-  computedPolarAngles = computed(() => {
-    const angles = this.polarAngles();
-    if (angles.length > 0) return angles;
-    const count = this.radialLineCount();
-    const result: number[] = [];
-    for (let i = 0; i < count; i++) {
-      result.push((360 / count) * i);
-    }
-    return result;
-  });
-
-  // Computed radii: use polarRadius if provided, else generate evenly spaced
-  computedPolarRadius = computed(() => {
-    const radii = this.polarRadius();
-    if (radii.length > 0) return radii;
-    const count = this.concentricCount();
-    const inner = this.innerRadius();
-    const outer = this.actualOuterRadius();
-    if (outer <= 0) return [];
-    const step = (outer - inner) / count;
-    const result: number[] = [];
-    for (let i = 1; i <= count; i++) {
-      result.push(inner + step * i);
-    }
-    return result;
-  });
-
-  // Precomputed radial line endpoints
-  radialLines = computed(() => {
-    const cx = this.actualCx();
-    const cy = this.actualCy();
-    const outer = this.actualOuterRadius();
-    return this.computedPolarAngles().map((angle) => {
-      const radian = ((angle - 90) * Math.PI) / 180;
-      return {
-        angle,
-        x2: cx + outer * Math.cos(radian),
-        y2: cy + outer * Math.sin(radian),
-      };
+  protected readonly rings = computed(() => {
+    const radii = this.polarRadius() ?? this.axes?.axis('radius', this.radiusAxisId())?.ticks.map(({ coordinate }) => coordinate) ?? [];
+    return radii.map(radius => {
+      const points = this.angles().map(angle => { const { x, y } = this.at(radius, angle); return `${x},${y}`; });
+      return { radius, path: points.length ? `M${points.join('L')}Z` : null };
     });
   });
-
-  // Helper: compute SVG polygon points string for a given radius
-  polygonPoints(radius: number): string {
-    const cx = this.actualCx();
-    const cy = this.actualCy();
-    const angles = this.computedPolarAngles();
-    return angles
-      .map((angle) => {
-        const radian = ((angle - 90) * Math.PI) / 180;
-        const x = cx + radius * Math.cos(radian);
-        const y = cy + radius * Math.sin(radian);
-        return `${x},${y}`;
-      })
-      .join(' ');
-  }
 }

@@ -1,139 +1,100 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy } from '@angular/core';
+import { LabelInput, OwnLabelComponent } from '../component/own-label.component';
+import { TextComponent } from '../component/text.component';
+import { AxisScale } from '../core/axis-types';
+import { PolarAxisService } from '../services/polar-axis.service';
 import { PolarCoordinateService } from '../services/polar-coordinate.service';
-import { AxisType } from '../core/axis-types';
+import { AxisDomainInput } from '../util/axis-domain';
+import { polarToCartesian } from '../util/polar-utils';
+import { PolarTickLook } from './polar-angle-axis.component';
 
-export type PolarRadiusAxisOrientation = 'left' | 'right' | 'middle';
-export type PolarRadiusAxisScale = 'auto' | 'linear' | 'pow' | 'sqrt' | 'log';
-export type PolarRadiusDomain = [number, number] | 'auto';
-
+/** Ticks along a line from the center */
 @Component({
   selector: 'svg:g[ngx-polar-radius-axis]',
   standalone: true,
+  imports: [OwnLabelComponent, TextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (axisLine()) {
-      <svg:line
-        [attr.x1]="centerX()"
-        [attr.y1]="centerY()"
-        [attr.x2]="endPoint().x"
-        [attr.y2]="endPoint().y"
-        [attr.stroke]="stroke()"
-        stroke-width="1"
-        fill="none"
-      />
-    }
-
-    @if (tick()) {
-      @for (t of ticks(); track t.index) {
-        <svg:text
-          [attr.x]="t.x"
-          [attr.y]="t.y"
-          [attr.fill]="fill()"
-          [attr.font-size]="fontSize()"
-          [attr.text-anchor]="textAnchor()"
-          dominant-baseline="central"
-        >{{ t.label }}</svg:text>
-      }
-    }
-
-    @if (label()) {
-      <svg:text
-        [attr.x]="labelPoint().x"
-        [attr.y]="labelPoint().y"
-        [attr.fill]="fill()"
-        [attr.font-size]="fontSize()"
-        [attr.text-anchor]="textAnchor()"
-        dominant-baseline="central"
-      >{{ label() }}</svg:text>
+    @if (items().length > 0) {
+      <svg:g class="recharts-polar-radius-axis radiusAxis">
+        @if (axisLine()) {
+          <svg:line class="recharts-polar-radius-axis-line" fill="none" [attr.stroke]="stroke()" [attr.x1]="line().from.x" [attr.y1]="line().from.y" [attr.x2]="line().to.x" [attr.y2]="line().to.y" />
+        }
+        @if (tick()) {
+          <svg:g class="recharts-polar-radius-axis-ticks">
+            @for (item of items(); track $index) {
+              <svg:g class="recharts-polar-radius-axis-tick" [attr.transform]="'rotate(' + (90 - angle()) + ', ' + item.x + ', ' + item.y + ')'">
+                <svg:text ngx-text [x]="item.x" [y]="item.y" [textAnchor]="textAnchor()" [fill]="look().fill ?? stroke()"
+                  [attr.font-size]="look().fontSize" [children]="item.text"></svg:text>
+              </svg:g>
+            }
+          </svg:g>
+        }
+        @if (label(); as text) {
+          <svg:g ngx-own-label [label]="text" [viewBox]="$any(labelBox())"></svg:g>
+        }
+      </svg:g>
     }
   `,
 })
-export class PolarRadiusAxisComponent {
-  private readonly polarService = inject(PolarCoordinateService, { optional: true });
+export class PolarRadiusAxisComponent implements OnDestroy {
+  private static nextId = 0;
+  private readonly instanceId = `radius-${PolarRadiusAxisComponent.nextId++}`;
+  private readonly view = inject(PolarCoordinateService, { optional: true });
+  private readonly axes = inject(PolarAxisService, { optional: true });
 
-  // Inputs
-  angle = input<number>(90);
-  cx = input<number | undefined>(undefined);
-  cy = input<number | undefined>(undefined);
-  type = input<AxisType>('number');
-  domain = input<PolarRadiusDomain>('auto');
-  tickCount = input<number>(5);
-  tick = input<boolean>(true);
-  tickFormatter = input<((value: any, index: number) => string) | null>(null);
+  radiusAxisId = input<string | number>(0);
+  dataKey = input<string | undefined>(undefined);
+  type = input<'number' | 'category'>('number');
+  domain = input<AxisDomainInput | undefined>(undefined);
+  scale = input<AxisScale>('auto');
+  reversed = input<boolean>(false);
+  allowDataOverflow = input<boolean>(false);
+  tickCount = input<number | undefined>(5);
+  /** Values to show instead of calculated ones */
+  ticks = input<(string | number)[] | undefined>(undefined);
+  /** Direction of the axis in degrees, 0 points to the right and they grow counterclockwise */
+  angle = input<number>(0);
+  /** Side of the line the texts stand on */
+  orientation = input<'left' | 'right' | 'middle'>('right');
   axisLine = input<boolean>(true);
-  label = input<string | undefined>(undefined);
-  orientation = input<PolarRadiusAxisOrientation>('left');
+  /** false leaves out the texts, an object gives them attributes */
+  tick = input<boolean | PolarTickLook>(true);
+  tickFormatter = input<((value: any, index: number) => string) | undefined>(undefined);
+  label = input<LabelInput | undefined>(undefined);
+  /** Color of the line, and of the texts unless they have their own */
   stroke = input<string>('#ccc');
-  fill = input<string>('#666');
-  fontSize = input<number>(12);
-  scale = input<PolarRadiusAxisScale>('auto');
+  /** Used outside of a chart */
+  cx = input<number>(0);
+  cy = input<number>(0);
 
-  // Resolved center coordinates
-  readonly centerX = computed(() => this.cx() ?? this.polarService?.cx() ?? 0);
-  readonly centerY = computed(() => this.cy() ?? this.polarService?.cy() ?? 0);
+  constructor() {
+    effect(() => this.axes?.register(this.instanceId, {
+      axis: 'radius', axisId: this.radiusAxisId(), type: this.type(), dataKey: this.dataKey(), domain: this.domain(), tickCount: this.tickCount(),
+      allowDataOverflow: this.allowDataOverflow(), reversed: this.reversed(), scale: this.scale(), ticks: this.ticks(),
+    }));
+  }
 
-  // Radii from service
-  private readonly innerRadius = computed(() => this.polarService?.innerRadius() ?? 0);
-  private readonly outerRadius = computed(() => this.polarService?.outerRadius() ?? 100);
+  ngOnDestroy(): void {
+    this.axes?.unregister(this.instanceId);
+  }
 
-  // Angle in radians (recharts convention: angle=90 points downward, same as service)
-  private readonly angleRad = computed(() => (this.angle() - 90) * Math.PI / 180);
+  private readonly place = (radius: number) => polarToCartesian(this.view?.cx() ?? this.cx(), this.view?.cy() ?? this.cy(), radius, this.angle());
+  private readonly shownTicks = computed(() => this.axes?.axis('radius', this.radiusAxisId())?.ticks ?? []);
+  private readonly extent = computed(() => {
+    const places = this.shownTicks().map(({ coordinate }) => coordinate);
+    return [Math.min(...places), Math.max(...places)];
+  });
 
-  // Endpoint of the axis line (at outerRadius)
-  readonly endPoint = computed(() => ({
-    x: this.centerX() + this.outerRadius() * Math.cos(this.angleRad()),
-    y: this.centerY() + this.outerRadius() * Math.sin(this.angleRad()),
+  protected readonly look = computed<PolarTickLook>(() => { const tick = this.tick(); return typeof tick === 'object' ? tick : {}; });
+  protected readonly textAnchor = computed(() => ({ left: 'end', right: 'start', middle: 'middle' } as const)[this.orientation()] ?? 'middle');
+  protected readonly line = computed(() => ({ from: this.place(this.extent()[0]), to: this.place(this.extent()[1]) }));
+  protected readonly items = computed(() => this.shownTicks().map(({ value, coordinate }, index) => ({
+    ...this.place(coordinate),
+    text: String(this.tickFormatter()?.(value, index) ?? value),
+  })));
+  protected readonly labelBox = computed(() => ({
+    cx: this.view?.cx() ?? this.cx(), cy: this.view?.cy() ?? this.cy(),
+    innerRadius: this.extent()[0], outerRadius: this.extent()[1], startAngle: this.angle(), endAngle: this.angle(),
   }));
-
-  // Label position (slightly beyond outerRadius)
-  readonly labelPoint = computed(() => {
-    const offset = 16;
-    const r = this.outerRadius() + offset;
-    return {
-      x: this.centerX() + r * Math.cos(this.angleRad()),
-      y: this.centerY() + r * Math.sin(this.angleRad()),
-    };
-  });
-
-  // Text anchor based on orientation
-  readonly textAnchor = computed(() => {
-    const o = this.orientation();
-    if (o === 'left') return 'end';
-    if (o === 'right') return 'start';
-    return 'middle';
-  });
-
-  // Ticks along the radius axis
-  readonly ticks = computed(() => {
-    const count = this.tickCount();
-    const inner = this.innerRadius();
-    const outer = this.outerRadius();
-    const cx = this.centerX();
-    const cy = this.centerY();
-    const rad = this.angleRad();
-    const formatter = this.tickFormatter();
-
-    const result: Array<{ index: number; x: number; y: number; label: string }> = [];
-
-    for (let i = 0; i < count; i++) {
-      const fraction = count > 1 ? i / (count - 1) : 0;
-      const radius = inner + (outer - inner) * fraction;
-      const x = cx + radius * Math.cos(rad);
-      const y = cy + radius * Math.sin(rad);
-      const rawValue = radius;
-      const label = formatter
-        ? formatter(rawValue, i)
-        : String(Math.round(rawValue));
-
-      result.push({ index: i, x, y, label });
-    }
-
-    return result;
-  });
 }

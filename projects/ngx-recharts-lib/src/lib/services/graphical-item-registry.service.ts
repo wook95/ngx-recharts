@@ -27,6 +27,9 @@ export interface GraphicalItemInfo {
   xAxisId?: string | number;
   /** Y-axis ID this item is associated with */
   yAxisId?: string | number;
+  /** Axes of an item in a polar chart */
+  angleAxisId?: string | number;
+  radiusAxisId?: string | number;
   /** Z-axis ID that sizes the points of a scatter */
   zAxisId?: string | number;
   /** Whether this item is hidden */
