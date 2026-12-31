@@ -165,7 +165,8 @@ export class ChartContainerComponent {
   tooltipComponent = computed(() => this._tooltipService?.placed?.()?.component);
   private readonly cursorLayer = viewChild<ElementRef<SVGGElement>>('cursorLayer');
 
-  data = input.required<ChartData[]>();
+  // Not required: items under a condition read it before the chart has set it
+  data = input<ChartData[]>([]);
   width = input<number>(400);
   height = input<number>(400);
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
