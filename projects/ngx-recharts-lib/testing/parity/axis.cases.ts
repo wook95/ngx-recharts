@@ -1,3 +1,5 @@
+import { scaleBand, scaleLog } from 'd3-scale';
+
 /** Axes and grids: scales, ticks that make room for their texts, and grid lines. See line-chart.cases.ts. */
 export interface AxisParityCase {
   chart: 'line' | 'bar';
@@ -10,10 +12,12 @@ export interface AxisParityCase {
   yAxis: Record<string, any>;
   grid?: Record<string, any>;
   dataKey?: string;
+  /** CSS of the page, it changes how much room the texts need */
+  css?: string;
 }
 
 /** Text sizes decide which ticks are left out, so both sides use the same font */
-export const AXIS_FONT = '16px Arial, sans-serif';
+export const AXIS_CSS = 'body { font: 16px Arial, sans-serif; }';
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const data = months.map((name, i) => ({
@@ -59,6 +63,16 @@ export const AXIS_CASES: Record<string, AxisParityCase> = {
   spacedX: x({ tickSize: 12, tickMargin: 8 }),
   spacedY: y({ tickSize: 12, tickMargin: 8 }),
   withoutTicks: x({ tick: false }),
+  cssLineHeight: { ...base, ...down, chart: 'bar', height: 335, yAxis: { dataKey: 'name', type: 'category' }, css: 'body { line-height: 1.5; }' },
+  cssLineHeightY: y({ tickCount: 11, domain: [0, 100], interval: 'preserveStart' }, { css: 'body { line-height: 1.5; }' }),
+  cssLetterSpacing: x({}, { css: 'body { letter-spacing: 2px; }' }),
+  cssSmallText: x({}, { css: 'svg text { font-size: 10px; }' }),
+  cssLargeText: x({}, { css: 'svg text { font-size: 22px; letter-spacing: 1px; }' }),
+  timeY: y({ scale: 'time', domain: ['dataMin', 'dataMax'], tickFormatter: (value: Date) => String(value.getUTCFullYear()) }, { dataKey: 't', data: data.map((row, i) => ({ ...row, t: Date.UTC(1980 + 3 * i, 5, 1) })) }),
+  scaleFunctionBand: x({ scale: scaleBand().padding(0.3) }, { chart: 'bar' }),
+  scaleFunctionLog: y({ scale: scaleLog(), domain: [1, 100000] }, { dataKey: 'big' }),
+  logFromZero: y({ scale: 'log', domain: [0, 100000] }, { dataKey: 'big' }),
+  noTickCountX: x({ ...numeric, tickCount: 0 }),
   hiddenX: x({ hide: true }),
   yMany: y({ tickCount: 30 }),
   yInterval: y({ tickCount: 9, interval: 1 }),

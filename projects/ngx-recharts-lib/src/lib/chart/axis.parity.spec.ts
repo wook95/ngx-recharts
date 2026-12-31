@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AXIS_CASES, AXIS_FONT, AxisParityCase } from '../../../testing/parity/axis.cases';
+import { AXIS_CASES, AXIS_CSS, AxisParityCase } from '../../../testing/parity/axis.cases';
 import { AXIS_REFERENCE } from '../../../testing/parity/axis.reference';
 import { absolute, attr, expectClose, expectPlotAndAxes, pathPoints, query, settle, svgOf } from '../../../testing/parity/measure';
 import { BarComponent } from '../cartesian/bar.component';
@@ -29,7 +29,7 @@ const PARTS = `
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BarChartComponent, LineChartComponent, BarComponent, LineComponent, CartesianGridComponent, XAxisComponent, YAxisComponent],
   template: `
-    <div style="font: ${AXIS_FONT}">
+    <div>
       @if (c().chart === 'bar') {
         <ngx-bar-chart ${COMMON}>${PARTS}<svg:g ngx-bar [dataKey]="c().dataKey!"></svg:g></ngx-bar-chart>
       } @else {
@@ -46,7 +46,10 @@ class Host {
 
 const REFERENCE: Record<string, any> = AXIS_REFERENCE;
 
+const css = document.createElement('style');
+
 async function render(name: string) {
+  css.textContent = AXIS_CSS + (AXIS_CASES[name].css ?? '');
   const fixture = TestBed.createComponent(Host);
   fixture.componentInstance.name.set(name);
   await settle(fixture);
@@ -101,6 +104,9 @@ describe('Line chart with scale="band"', () => {
 });
 
 describe('Axis and grid parity with recharts 3.3.0', () => {
+  beforeEach(() => document.head.append(css));
+  afterEach(() => css.remove());
+
   for (const name of Object.keys(AXIS_CASES)) {
     it(name, async () => {
       expectMatchesReference(svgOf(await render(name)), name);

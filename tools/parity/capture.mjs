@@ -34,7 +34,7 @@ const { outputFiles } = await esbuild.build({
       import { BAR_CHART_CASES } from './bar-chart.cases';
       import { COMPOSED_CHART_CASES } from './composed-chart.cases';
       import { SCATTER_CHART_CASES } from './scatter-chart.cases';
-      import { AXIS_CASES, AXIS_FONT } from './axis.cases';
+      import { AXIS_CASES, AXIS_CSS } from './axis.cases';
       import { VERTICAL_LAYOUT_CASES } from './vertical-layout.cases';
       const Probe = () => { (window as any).plot = usePlotArea(); return null; };
       const colors = ['#111111', '#222222', '#333333', '#444444'];
@@ -55,7 +55,9 @@ const { outputFiles } = await esbuild.build({
         ...c.yAxes.map((a: any, i: number) => <YAxis key={'y' + i} padding={a.padding} label={a.label} yAxisId={a.id ?? 0} type={a.type ?? 'number'} name={a.name} unit={a.unit} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} allowDataOverflow={a.allowDataOverflow} width={a.width} />),
       ];
       const showAxes = (c: any) => {
-        document.body.style.font = AXIS_FONT;
+        const css = document.createElement('style');
+        css.textContent = AXIS_CSS + (c.css ?? '');
+        document.head.append(css);
         const [Chart, Item]: any[] = c.chart === 'bar' ? [BarChart, Bar] : [LineChart, Line];
         render(
           <Chart width={c.width} height={c.height} data={c.data} layout={c.layout}>
