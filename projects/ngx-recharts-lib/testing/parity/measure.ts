@@ -133,8 +133,7 @@ export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipCompone
     // Fonts differ, so compare the edges that face the pointer.
     const chart = svg.getBoundingClientRect();
     const rect = box.getBoundingClientRect();
-    // recharts has no visible cursor where bars have no room, its box is 10px away from the pointer
-    const pointer = reference.cursor ? cursorCenter(reference.cursor) : reference.box.x - 10;
+    const pointer = hoverCenter(svg, reference);
     const facing = (left: number, right: number) => (left > pointer ? left : right);
     expectClose(
       [facing(rect.left - chart.left, rect.right - chart.left), rect.top - chart.top],
@@ -142,6 +141,16 @@ export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipCompone
       `${what} box`,
     );
   }
+}
+
+/** x of the hovered place. recharts has no visible cursor where bars have no room, its box is 10px away from the place then. */
+export function hoverCenter(svg: SVGSVGElement, { cursor, box }: any): number {
+  if (cursor) return cursorCenter(cursor);
+  const plot = query(svg, 'g > rect')[0];
+  const right = absolute(plot, attr(plot, 'width'), 0)[0];
+  // The box moves to the left side when it does not fit on the right one
+  const flipped = box.x + box.width + 10;
+  return flipped + 10 + box.width > right ? flipped : box.x - 10;
 }
 
 /** x of the cursor of recharts, which is a line or, in bar charts, a box around the category */

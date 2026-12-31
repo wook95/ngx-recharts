@@ -37,8 +37,8 @@ export function getBarSlot(
     const total = sizes.reduce<number>((sum, size) => sum + (size ?? 0), 0);
     const overflows = total + (count - 1) * barGap >= bandwidth;
     const gap = overflows ? 0 : barGap;
-    // Bars that do not even fit without gaps share 90% of the band
-    const fitted = overflows && total >= bandwidth ? sizes.map(() => (bandwidth / count) * 0.9) : sizes.map(size => size ?? 0);
+    // Bars that do not even fit without gaps share 90% of the band, if there is one
+    const fitted = overflows && total >= bandwidth && bandwidth > 0 ? sizes.map(() => (bandwidth / count) * 0.9) : sizes.map(size => size ?? 0);
     const used = fitted.reduce((sum, size) => sum + size, 0) + (count - 1) * gap;
     const start = Math.trunc((bandwidth - used) / 2);
     return {
