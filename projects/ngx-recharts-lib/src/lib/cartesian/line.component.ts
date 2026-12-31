@@ -22,8 +22,8 @@ import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ClipPathService } from '../services/clip-path.service';
 
 export interface LinePoint {
-  x: number;
-  /** null when the row has no value */
+  /** The coordinate of the value is null when the row has none */
+  x: number | null;
   y: number | null;
   value: any;
   payload: ChartData;
@@ -63,7 +63,7 @@ export interface LinePoint {
       <!-- Regular Dots -->
       @if (shouldShowDots()) {
         @for (point of finalPoints(); track $index) {
-          @if (point.y !== null) {
+          @if (point.x !== null && point.y !== null) {
           <svg:circle
             class="recharts-line-dot"
             [attr.cx]="point.x"
@@ -79,7 +79,7 @@ export interface LinePoint {
       <!-- Active Dot (shown when tooltip is active) -->
       @if (shouldShowActiveDot() && activePointIndex() !== -1) {
         @let activePoint = finalPoints()[activePointIndex()];
-        @if (activePoint && activePoint.y !== null) {
+        @if (activePoint && activePoint.x !== null && activePoint.y !== null) {
           <svg:circle
             class="recharts-line-active-dot"
             [attr.cx]="activePoint.x"
@@ -162,7 +162,6 @@ export class LineComponent implements OnDestroy {
   fill = input<string>('none');
 
   // Layout
-  layout = input<'horizontal' | 'vertical'>('horizontal');
 
   // Data connection
   connectNulls = input<boolean>(false);
@@ -250,6 +249,8 @@ export class LineComponent implements OnDestroy {
   });
 
   // Computed properties
+  private readonly vertical = computed(() => this.chartDataService?.layout() === 'vertical');
+
   calculatedPoints = computed(() => {
     const data = this.resolvedData();
     const dataKey = this.dataKey();
@@ -257,19 +258,23 @@ export class LineComponent implements OnDestroy {
 
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
-    const xAxis = this.axisService?.axis('x', this.xAxisId());
+    const vertical = this.vertical();
+    const [alongId, valueId] = vertical ? [this.yAxisId(), this.xAxisId()] : [this.xAxisId(), this.yAxisId()];
+    const alongAxis = this.axisService?.axis(vertical ? 'y' : 'x', alongId);
     // Outside of a chart the line scales itself
-    const xScale = xAxis ? null : this.scaleService.createLinearScale([0, data.length - 1], [0, plotArea.width]);
-    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data)
+    const alongScale = alongAxis ? null : this.scaleService.createLinearScale([0, data.length - 1], [0, plotArea.width]);
+    const valueScale = this.axisService?.valueScale(valueId, dataKey, data)
       ?? this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
 
     return data.map((item, index): LinePoint => {
-      const x = xAxis ? xAxis.position(item, index) : xScale!(index);
+      const along = alongAxis ? alongAxis.position(item, index) : alongScale!(index);
       const value = getNullableNumericValue(item, dataKey);
-      // Without a place on the x axis the row interrupts the line, like one without a value
+      // Without a place on the category axis the row interrupts the line, like one without a value
+      const place = Number((along ?? 0).toFixed(1));
+      const measure = along === null || value === null ? null : Number(valueScale(value).toFixed(1));
       return {
-        x: Number((x ?? 0).toFixed(1)),
-        y: x === null || value === null ? null : Number(yScale(value).toFixed(1)),
+        x: vertical ? measure : place,
+        y: vertical ? place : measure,
         value,
         payload: item,
       };
@@ -286,11 +291,12 @@ export class LineComponent implements OnDestroy {
     const points = this.finalPoints();
     if (points.length === 0) return '';
     const lineGen = d3Line<LinePoint>()
-      .x(d => d.x)
+      .x(d => d.x!)
       .y(d => d.y!)
-      .curve(getCurveFactory(this.type()));
-    const hasValue = (d: LinePoint) => d.y !== null;
-    if (this.connectNulls()) {
+      .curve(getCurveFactory(this.type(), this.vertical()));
+    const hasValue = (d: LinePoint) => d.x !== null && d.y !== null;
+    // recharts always skips missing values in vertical charts
+    if (this.connectNulls() || this.vertical()) {
       return lineGen(points.filter(hasValue)) || '';
     }
     return lineGen.defined(hasValue)(points) || '';
@@ -347,7 +353,7 @@ export class LineComponent implements OnDestroy {
     let minDistance = Infinity;
 
     points.forEach((point, index) => {
-      const distance = Math.abs(point.x - tooltipX);
+      const distance = Math.abs((point.x ?? Infinity) - tooltipX);
       if (distance < minDistance) {
         minDistance = distance;
         closestIndex = index;

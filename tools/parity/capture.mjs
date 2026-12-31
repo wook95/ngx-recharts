@@ -47,8 +47,8 @@ const { outputFiles } = await esbuild.build({
         flushSync(() => root.render(chart));
       };
       // Without items on axis 0 ngx-recharts follows the first item, recharts has to be told
-      const tooltip = (items: any[]) =>
-        <Tooltip isAnimationActive={false} axisId={items.some(l => (l.xAxisId ?? 0) === 0) ? 0 : items[0]?.xAxisId} />;
+      const tooltip = (items: any[], id = 'xAxisId') =>
+        <Tooltip isAnimationActive={false} axisId={items.some(l => (l[id] ?? 0) === 0) ? 0 : items[0]?.[id]} />;
       const axes = (c: any) => [
         ...c.xAxes.map((a: any, i: number) => <XAxis key={'x' + i} label={a.label} orientation={a.orientation as any} xAxisId={a.id ?? 0} dataKey={a.dataKey} type={a.type ?? 'category'} hide={a.hide} reversed={a.reversed} padding={a.padding} domain={a.domain} name={a.name} unit={a.unit} />),
         ...c.yAxes.map((a: any, i: number) => <YAxis key={'y' + i} label={a.label} yAxisId={a.id ?? 0} type={a.type ?? 'number'} name={a.name} unit={a.unit} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} allowDataOverflow={a.allowDataOverflow} width={a.width} />),
@@ -87,7 +87,7 @@ const { outputFiles } = await esbuild.build({
           <Chart layout={layout} width={c.width} height={c.height} margin={c.margin} data={c.data} stackOffset={c.stackOffset}
             barSize={c.barSize} barGap={c.barGap} barCategoryGap={c.barCategoryGap}>
             {axes(c)}
-            {tooltip(c.items)}
+            {tooltip(c.items, layout === 'vertical' ? 'yAxisId' : 'xAxisId')}
             {c.items.map(composedItem)}
             <Probe />
           </Chart>);

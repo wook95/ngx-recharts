@@ -3427,11 +3427,11 @@ export const VERTICAL_LAYOUT_REFERENCE = {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 60,
+     "y": 90.80000305175781,
      "width": 78.90625,
      "height": 92
     },
-    "label": "0",
+    "label": "A",
     "items": [
      [
       "a",
@@ -3442,18 +3442,18 @@ export const VERTICAL_LAYOUT_REFERENCE = {
       900
      ]
     ],
-    "cursor": "M 75.5,-104 h 494 v 308 h -494 Z",
+    "cursor": "M 75.5,50 h 494 v 61.6 h -494 Z",
     "activeDots": []
    },
    {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 60,
+     "y": 90.80000305175781,
      "width": 78.90625,
      "height": 92
     },
-    "label": "0",
+    "label": "A",
     "items": [
      [
       "a",
@@ -3464,95 +3464,95 @@ export const VERTICAL_LAYOUT_REFERENCE = {
       900
      ]
     ],
-    "cursor": "M 75.5,-104 h 494 v 308 h -494 Z",
+    "cursor": "M 75.5,50 h 494 v 61.6 h -494 Z",
     "activeDots": []
    },
    {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 60,
+     "y": 214,
      "width": 78.90625,
      "height": 92
     },
-    "label": "0",
+    "label": "C",
     "items": [
      [
       "a",
-      40
+      20
      ],
      [
       "big",
-      900
+      700
      ]
     ],
-    "cursor": "M 75.5,-104 h 494 v 308 h -494 Z",
+    "cursor": "M 75.5,173.2 h 494 v 61.6 h -494 Z",
     "activeDots": []
    },
    {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 256,
-     "width": 86.90625,
+     "y": 214,
+     "width": 78.90625,
      "height": 92
     },
-    "label": "4",
+    "label": "C",
     "items": [
      [
       "a",
-      30
+      20
      ],
      [
       "big",
-      1400
+      700
      ]
     ],
-    "cursor": "M 75.5,204 h 494 v 308 h -494 Z",
+    "cursor": "M 75.5,173.2 h 494 v 61.6 h -494 Z",
     "activeDots": []
    },
    {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 256,
-     "width": 86.90625,
+     "y": 163.60000610351562,
+     "width": 86.328125,
      "height": 92
     },
-    "label": "4",
+    "label": "D",
     "items": [
      [
       "a",
-      30
+      27
      ],
      [
       "big",
-      1400
+      1100
      ]
     ],
-    "cursor": "M 75.5,204 h 494 v 308 h -494 Z",
+    "cursor": "M 75.5,234.8 h 494 v 61.6 h -494 Z",
     "activeDots": []
    },
    {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 256,
-     "width": 86.90625,
+     "y": 225.19998168945312,
+     "width": 78.90625,
      "height": 92
     },
-    "label": "4",
+    "label": "E",
     "items": [
      [
       "a",
-      30
+      18
      ],
      [
       "big",
-      1400
+      300
      ]
     ],
-    "cursor": "M 75.5,204 h 494 v 308 h -494 Z",
+    "cursor": "M 75.5,296.4 h 494 v 61.6 h -494 Z",
     "activeDots": []
    }
   ]
@@ -9209,11 +9209,11 @@ export const VERTICAL_LAYOUT_REFERENCE = {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 60,
+     "y": 90.80000305175781,
      "width": 78.90625,
      "height": 92
     },
-    "label": "0",
+    "label": "A",
     "items": [
      [
       "a",
@@ -9224,7 +9224,7 @@ export const VERTICAL_LAYOUT_REFERENCE = {
       900
      ]
     ],
-    "cursor": "M75,50L570,50",
+    "cursor": "M75,80.8L570,80.8",
     "activeDots": [
      [
       393.2142857142857,
@@ -9236,11 +9236,11 @@ export const VERTICAL_LAYOUT_REFERENCE = {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 60,
+     "y": 90.80000305175781,
      "width": 78.90625,
      "height": 92
     },
-    "label": "0",
+    "label": "A",
     "items": [
      [
       "a",
@@ -9251,7 +9251,7 @@ export const VERTICAL_LAYOUT_REFERENCE = {
       900
      ]
     ],
-    "cursor": "M75,50L570,50",
+    "cursor": "M75,80.8L570,80.8",
     "activeDots": [
      [
       393.2142857142857,
@@ -9263,26 +9263,26 @@ export const VERTICAL_LAYOUT_REFERENCE = {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 60,
+     "y": 214,
      "width": 78.90625,
      "height": 92
     },
-    "label": "0",
+    "label": "C",
     "items": [
      [
       "a",
-      40
+      20
      ],
      [
       "big",
-      900
+      700
      ]
     ],
-    "cursor": "M75,50L570,50",
+    "cursor": "M75,204L570,204",
     "activeDots": [
      [
-      393.2142857142857,
-      80.8
+      322.5,
+      204
      ]
     ]
    },
@@ -9290,26 +9290,26 @@ export const VERTICAL_LAYOUT_REFERENCE = {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 256,
-     "width": 86.90625,
+     "y": 214,
+     "width": 78.90625,
      "height": 92
     },
-    "label": "4",
+    "label": "C",
     "items": [
      [
       "a",
-      30
+      20
      ],
      [
       "big",
-      1400
+      700
      ]
     ],
-    "cursor": "M75,358L570,358",
+    "cursor": "M75,204L570,204",
     "activeDots": [
      [
-      570,
-      142.4
+      322.5,
+      204
      ]
     ]
    },
@@ -9317,26 +9317,26 @@ export const VERTICAL_LAYOUT_REFERENCE = {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 256,
-     "width": 86.90625,
+     "y": 163.60000610351562,
+     "width": 86.328125,
      "height": 92
     },
-    "label": "4",
+    "label": "D",
     "items": [
      [
       "a",
-      30
+      27
      ],
      [
       "big",
-      1400
+      1100
      ]
     ],
-    "cursor": "M75,358L570,358",
+    "cursor": "M75,265.6L570,265.6",
     "activeDots": [
      [
-      570,
-      142.4
+      463.9285714285714,
+      265.6
      ]
     ]
    },
@@ -9344,26 +9344,26 @@ export const VERTICAL_LAYOUT_REFERENCE = {
     "visible": true,
     "box": {
      "x": 135,
-     "y": 256,
-     "width": 86.90625,
+     "y": 225.19998168945312,
+     "width": 78.90625,
      "height": 92
     },
-    "label": "4",
+    "label": "E",
     "items": [
      [
       "a",
-      30
+      18
      ],
      [
       "big",
-      1400
+      300
      ]
     ],
-    "cursor": "M75,358L570,358",
+    "cursor": "M75,327.2L570,327.2",
     "activeDots": [
      [
-      570,
-      142.4
+      181.07142857142856,
+      327.2
      ]
     ]
    }

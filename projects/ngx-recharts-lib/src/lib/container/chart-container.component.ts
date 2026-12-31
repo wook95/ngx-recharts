@@ -77,10 +77,10 @@ const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>
         } @else if (shouldShowCursor()) {
           <svg:line
             pointer-events="none"
-            [attr.x1]="cursorX()"
-            [attr.y1]="plotOffset().top"
-            [attr.x2]="cursorX()"
-            [attr.y2]="plotOffset().top + plotHeight()"
+            [attr.x1]="cursorLine().x1"
+            [attr.y1]="cursorLine().y1"
+            [attr.x2]="cursorLine().x2"
+            [attr.y2]="cursorLine().y2"
             [attr.stroke]="cursorStroke()"
             [attr.stroke-width]="cursorStrokeWidth()"
             [attr.stroke-dasharray]="cursorStrokeDasharray()"
@@ -223,8 +223,15 @@ export class ChartContainerComponent {
     return !!(this._tooltipService && this._tooltipService.active());
   });
 
-  cursorX = computed(() => {
-    return this._tooltipService ? this._tooltipService.coordinate().x : 0;
+  private readonly vertical = computed(() => this.axes?.categoryAxis() === 'y');
+
+  /** Line across the plot area at the hovered category */
+  protected cursorLine = computed(() => {
+    const { x, y } = this._tooltipService!.coordinate();
+    const { left, top } = this.plotOffset();
+    return this.vertical()
+      ? { x1: left, y1: y, x2: left + this.plotWidth(), y2: y }
+      : { x1: x, y1: top, x2: x, y2: top + this.plotHeight() };
   });
 
   /** Scatter charts point at a value on both axes */
@@ -293,8 +300,8 @@ export class ChartContainerComponent {
     return this.scaleService.createBandScale(categories, [0, this.plotWidth()]);
   });
 
-  /** Hovered row and pointer height. The tooltip content is derived from it. */
-  private readonly hover = signal<{ index: number; y: number } | null>(null);
+  /** Hovered row and the pointer's place along the value axis. The tooltip content is derived from it. */
+  private readonly hover = signal<{ index: number; at: number } | null>(null);
 
   /** Scatter charts show the point under the pointer, not a place on the x axis */
   private readonly pointTooltip = computed<TooltipState | null>(() => {
@@ -322,21 +329,24 @@ export class ChartContainerComponent {
   private readonly cartesianTooltip = computed<TooltipState | null>(() => {
     if (this.chartType() === 'scatter') return this.pointTooltip();
     const hover = this.hover();
-    const row = hover && this.axes?.rows('x', this.tooltipAxisId())[hover.index];
+    const row = hover && this.axes?.rows(this.axes.categoryAxis(), this.tooltipAxisId())[hover.index];
     if (!hover || !row) return null;
 
-    const xAxisId = this.tooltipAxisId();
-    const xAxis = this.axes?.axis('x', xAxisId);
-    const x = xAxis?.position(row, hover.index);
-    if (x == null) return null;
+    const axisId = this.tooltipAxisId();
+    const axis = this.axes?.axis(this.axes.categoryAxis(), axisId);
+    const place = axis?.position(row, hover.index);
+    if (place == null) return null;
 
-    const indexIn = (rows: ChartData[]) => this.axes!.findRow(rows, row, hover.index, xAxisId);
+    const indexIn = (rows: ChartData[]) => this.axes!.findRow(rows, row, hover.index, axisId);
     const payload = this.generateTooltipPayload(row, indexIn, hover.index);
     const offset = this.plotOffset();
-    const labelKey = xAxis?.settings.dataKey;
+    const labelKey = axis?.settings.dataKey;
+    const at = this.snap(hover.at, payload);
     return {
       indexIn,
-      coordinate: { x: x + offset.left, y: this.snapY(hover.y, payload) + offset.top },
+      coordinate: this.vertical()
+        ? { x: at + offset.left, y: place + offset.top }
+        : { x: place + offset.left, y: at + offset.top },
       payload,
       // Without a data key on the x axis recharts labels rows by their index
       label: String((labelKey ? row[labelKey] : hover.index) ?? ''),
@@ -365,9 +375,9 @@ export class ChartContainerComponent {
     });
   }
 
-  /** The x axis the pointer is matched against: the default axis, or the one of the first item if nothing uses it */
+  /** The category axis the pointer is matched against: the default axis, or the one of the first item if nothing uses it */
   private tooltipAxisId = computed(() => {
-    const ids = (this.registryService?.visibleItems() ?? []).map(item => item.xAxisId ?? 0);
+    const ids = (this.registryService?.visibleItems() ?? []).map(item => this.axes?.categoryAxisId(item) ?? 0);
     return ids.some(id => String(id) === '0') ? 0 : ids[0];
   });
 
@@ -423,7 +433,7 @@ export class ChartContainerComponent {
     if (this.chartType() === 'scatter') return;
 
     // Find closest data point
-    const data = this.hitTestStrategy ? this.data() : (this.axes?.rows('x', this.tooltipAxisId()) ?? []);
+    const data = this.hitTestStrategy ? this.data() : (this.axes?.rows(this.axes.categoryAxis(), this.tooltipAxisId()) ?? []);
     if (data.length === 0) {
       return;
     }
@@ -464,20 +474,21 @@ export class ChartContainerComponent {
       return;
     }
 
-    const index = this.nearestRow(x, data);
-    this.hover.set(index === -1 ? null : { index, y });
+    const [along, at] = this.vertical() ? [y, x] : [x, y];
+    const index = this.nearestRow(along, data);
+    this.hover.set(index === -1 ? null : { index, at });
   }
 
-  /** Row whose position on the x axis is closest to the pointer, the left one when two are equally close */
-  private nearestRow(x: number, data: ChartData[]): number {
-    const xAxis = this.axes?.axis('x', this.tooltipAxisId());
+  /** Row whose position on the category axis is closest to the pointer, the first one when two are equally close */
+  private nearestRow(along: number, data: ChartData[]): number {
+    const axis = this.axes?.axis(this.axes.categoryAxis(), this.tooltipAxisId());
     let nearest = -1;
     let nearestPosition = Infinity;
     let smallest = Infinity;
     data.forEach((row, index) => {
-      const position = xAxis?.position(row, index);
+      const position = axis?.position(row, index);
       if (position == null) return;
-      const distance = Math.abs(position - x);
+      const distance = Math.abs(position - along);
       if (distance < smallest || (distance === smallest && position < nearestPosition)) {
         smallest = distance;
         nearestPosition = position;
@@ -577,18 +588,18 @@ export class ChartContainerComponent {
   }
 
   /** With snapToDataPoint the tooltip sticks to the value closest to the pointer */
-  private snapY(y: number, payload: TooltipPayload[]): number {
-    if (!this.tooltipConfig().snapToDataPoint) return y;
+  private snap(at: number, payload: TooltipPayload[]): number {
+    if (!this.tooltipConfig().snapToDataPoint) return at;
 
     const items = this.registryService?.visibleItems() ?? [];
     const positions = payload.flatMap(({ dataKey, value }) => {
       if (value === null) return [];
       const item = items.find(i => i.dataKey === dataKey);
-      const position = this.axes?.axis('y', item?.yAxisId)?.scale(Array.isArray(value) ? value[1] : value);
+      const position = this.axes?.axis(this.axes.valueAxis(), item?.[`${this.axes.valueAxis()}AxisId`])?.scale(Array.isArray(value) ? value[1] : value);
       return position == null ? [] : [position as number];
     });
     return positions.length
-      ? positions.reduce((a, b) => (Math.abs(a - y) <= Math.abs(b - y) ? a : b))
-      : y;
+      ? positions.reduce((a, b) => (Math.abs(a - at) <= Math.abs(b - at) ? a : b))
+      : at;
   }
 }

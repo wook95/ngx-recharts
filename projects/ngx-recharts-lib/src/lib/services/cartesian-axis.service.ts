@@ -104,6 +104,19 @@ export class CartesianAxisService {
     inject(AxisRegistryService, { optional: true })?.connect(this.axes);
   }
 
+  /** Axis the categories run along, and the one the values are measured on. layout="vertical" swaps them. */
+  readonly categoryAxis = computed(() => (this.chartData.layout() === 'vertical' ? 'y' : 'x'));
+  readonly valueAxis = computed(() => (this.chartData.layout() === 'vertical' ? 'x' : 'y'));
+
+  /** Ids of the axes an item uses, by what they do */
+  categoryAxisId(item: { xAxisId?: AxisId; yAxisId?: AxisId }): AxisId | undefined {
+    return item[`${this.categoryAxis()}AxisId`];
+  }
+
+  private valueAxisId(item: { xAxisId?: AxisId; yAxisId?: AxisId }): AxisId | undefined {
+    return item[`${this.valueAxis()}AxisId`];
+  }
+
   register(instanceId: string, settings: CartesianAxisSettings): void {
     this.settings.update(all => new Map(all).set(instanceId, settings));
   }
@@ -132,7 +145,7 @@ export class CartesianAxisService {
   rows(axis: 'x' | 'y', id?: AxisId): ChartData[] {
     if (this.hasBarsWithData(axis, id)) {
       const sources = this.itemsOf(axis, id).map(item => item.data ?? this.chartData.data());
-      if (axis === 'y') return sources.flat();
+      if (axis === this.valueAxis()) return sources.flat();
       const key = this.sharedBandKey(id);
       return key
         ? [...new Map(sources.flat().map(row => [nameOf(row, key), row])).values()]
@@ -148,11 +161,12 @@ export class CartesianAxisService {
   }
 
   /** Key of the names that bars with their own data share bands by, undefined when they go by row index */
-  private sharedBandKey(xAxisId?: AxisId): string | undefined {
-    if (!this.hasBarsWithData('x', xAxisId)) return undefined;
-    const explicit = [...this.settings().values()].find(({ axis, axisId }) => keyOf(axis, axisId) === keyOf('x', xAxisId));
+  private sharedBandKey(id?: AxisId): string | undefined {
+    const along = this.categoryAxis();
+    if (!this.hasBarsWithData(along, id)) return undefined;
+    const explicit = [...this.settings().values()].find(({ axis, axisId }) => keyOf(axis, axisId) === keyOf(along, id));
     const key = explicit?.dataKey ?? this.items.categoryKey();
-    const named = this.itemsOf('x', xAxisId).some(item => (item.data ?? this.chartData.data()).some(row => row[key] != null));
+    const named = this.itemsOf(along, id).some(item => (item.data ?? this.chartData.data()).some(row => row[key] != null));
     return named ? key : undefined;
   }
 
@@ -194,9 +208,9 @@ export class CartesianAxisService {
    * Scale an item draws its values with. With independent y domains every item gets its own.
    * Undefined on a category axis, which cannot place numbers.
    */
-  valueScale(yAxisId: AxisId | undefined, dataKey: string, rows: ChartData[], stackId?: string): ScaleLinear<number, number> | undefined {
-    const axis = this.axis('y', yAxisId);
-    const settings = axis?.settings ?? IMPLICIT_AXES.y;
+  valueScale(id: AxisId | undefined, dataKey: string, rows: ChartData[], stackId?: string): ScaleLinear<number, number> | undefined {
+    const axis = this.axis(this.valueAxis(), id);
+    const settings = axis?.settings ?? IMPLICIT_AXES[this.valueAxis()];
     if (settings.type === 'category') return undefined;
     return this.chartData.yDomainMode() === 'independent'
       ? this.resolveNumber({ ...settings, dataKey, data: rows }, { stackId })?.scale as ScaleLinear<number, number> | undefined
@@ -207,19 +221,19 @@ export class CartesianAxisService {
    * Finds the hovered row in the rows of an item. Rows are matched by their label,
    * because items may bring their own data in another order.
    */
-  findRow(rows: ChartData[], hovered: ChartData, index: number, xAxisId?: AxisId): number {
-    const labelKey = this.axis('x', xAxisId)?.settings.dataKey ?? this.sharedBandKey(xAxisId);
+  findRow(rows: ChartData[], hovered: ChartData, index: number, id?: AxisId): number {
+    const labelKey = this.axis(this.categoryAxis(), id)?.settings.dataKey ?? this.sharedBandKey(id);
     return labelKey ? rows.findIndex(row => nameOf(row, labelKey) === nameOf(hovered, labelKey)) : index in rows ? index : -1;
   }
 
   /**
    * Start and end value of a bar or area for every row, on top of the items below it in its stack.
-   * Items are stacked when they share the y axis and the stack id.
+   * Items are stacked when they share the value axis and the stack id.
    */
   stackedValues(item: GraphicalItemInfo): [number, number][] {
-    const stack = this.itemsOf('y', item.yAxisId).filter(other => isStackable(other) && other.stackId === item.stackId);
+    const stack = this.itemsOf(this.valueAxis(), this.valueAxisId(item)).filter(other => isStackable(other) && other.stackId === item.stackId);
     // Items may have their own rows. They meet by row number, or by name where bars share bands that way.
-    const bandKey = this.sharedBandKey(item.xAxisId);
+    const bandKey = this.sharedBandKey(this.categoryAxisId(item));
     const placesOf = (rows: ChartData[]) => {
       const seen = new Map<string, number>();
       return rows.map((row, index) => {
@@ -257,17 +271,17 @@ export class CartesianAxisService {
   /** Extent of the whole stack of a bar, including zero */
   stackDomain(bar: GraphicalItemInfo): NumberDomain | undefined {
     if (bar.stackId == null) return undefined;
-    const totals = this.itemsOf('y', bar.yAxisId)
+    const totals = this.itemsOf(this.valueAxis(), this.valueAxisId(bar))
       .filter(item => isStackable(item) && item.stackId === bar.stackId)
       .flatMap(item => this.stackedValues(item).flat());
     return totals.reduce<NumberDomain>(([min, max], total) => [Math.min(min, total), Math.max(max, total)], [0, 0]);
   }
 
   /** Room for the bars of one row: a band, or on a number axis the smallest distance between two rows */
-  bandSize(xAxisId?: AxisId): number | undefined {
-    const axis = this.axis('x', xAxisId);
+  bandSize(id?: AxisId): number | undefined {
+    const axis = this.axis(this.categoryAxis(), id);
     if (!axis || axis.bandwidth !== undefined) return axis?.bandwidth;
-    const places = this.rows('x', xAxisId)
+    const places = this.rows(this.categoryAxis(), id)
       .map((row, index) => axis.position(row, index))
       .filter(place => place !== null)
       .sort((a, b) => a - b);
@@ -331,15 +345,18 @@ export class CartesianAxisService {
     return resolveNumberDomain(settings.domain ?? DEFAULT_NUMBER_DOMAIN, values.length ? extent : undefined, false);
   }
 
-  /** Data key that names the categories of an x axis */
-  categoryKey(xAxisId?: AxisId): string {
-    return this.axis('x', xAxisId)?.settings.dataKey ?? this.items.categoryKey();
+  /** Data key that names the categories of a category axis */
+  categoryKey(id?: AxisId): string {
+    return this.axis(this.categoryAxis(), id)?.settings.dataKey ?? this.items.categoryKey();
   }
 
   private range({ axis, reversed, padding }: CartesianAxisSettings): [number, number] {
     const range: [number, number] = axis === 'x'
       ? [padding[0], this.layout.plotWidth() - padding[1]]
-      : [this.layout.plotHeight() - padding[0], padding[1]];
+      // Categories run down the y axis
+      : axis === this.categoryAxis()
+        ? [padding[1], this.layout.plotHeight() - padding[0]]
+        : [this.layout.plotHeight() - padding[0], padding[1]];
     return reversed ? [range[1], range[0]] : range;
   }
 
@@ -354,7 +371,7 @@ export class CartesianAxisService {
     const range = this.range(settings);
     const { dataKey } = settings;
     const bands = this.usesBands();
-    const nameKey = settings.axis === 'x' ? this.sharedBandKey(settings.axisId) : undefined;
+    const nameKey = settings.axis === this.categoryAxis() ? this.sharedBandKey(settings.axisId) : undefined;
     const places = nameKey ? new Map(rows.map((row, index) => [nameOf(row, nameKey), index])) : undefined;
 
     let coordinateAt: (index: number) => number;
@@ -397,7 +414,7 @@ export class CartesianAxisService {
 
   /** @param item the item to scale on its own, with independent y domains */
   private resolveNumber(settings: CartesianAxisSettings, item?: { stackId?: string }): ResolvedAxis | undefined {
-    const independent = settings.axis === 'y' && this.chartData.yDomainMode() === 'independent';
+    const independent = settings.axis === this.valueAxis() && this.chartData.yDomainMode() === 'independent';
     const dataDomain = independent && !settings.dataKey ? undefined : this.dataDomain(settings, item);
     const definition = settings.domain ?? DEFAULT_NUMBER_DOMAIN;
     const domain = this.isExpanded(settings, item)
@@ -468,8 +485,8 @@ export class CartesianAxisService {
 
   /** With independent y domains only the stack of the item counts, or the one that contains the data key of the axis */
   private stackedBarsOn({ axis, axisId, dataKey }: CartesianAxisSettings, item?: { stackId?: string }): GraphicalItemInfo[] {
-    if (axis !== 'y') return [];
-    const bars = this.itemsOf('y', axisId).filter(item => isStackable(item) && item.stackId != null);
+    if (axis !== this.valueAxis()) return [];
+    const bars = this.itemsOf(axis, axisId).filter(item => isStackable(item) && item.stackId != null);
     if (this.chartData.yDomainMode() !== 'independent') return bars;
     const stackIds = new Set(item ? [item.stackId] : bars.filter(bar => bar.dataKey === dataKey).map(bar => bar.stackId));
     return bars.filter(bar => stackIds.has(bar.stackId));
@@ -477,7 +494,7 @@ export class CartesianAxisService {
 
   /** stackOffset="expand" shows shares of the whole, so the axis always runs from 0 to 1 */
   private isExpanded(settings: CartesianAxisSettings, item?: { stackId?: string }): boolean {
-    if (settings.axis !== 'y' || this.chartData.stackOffset() !== 'expand') return false;
+    if (settings.axis !== this.valueAxis() || this.chartData.stackOffset() !== 'expand') return false;
     return this.chartData.yDomainMode() === 'independent'
       ? this.stackedBarsOn(settings, item).length > 0
       : true;

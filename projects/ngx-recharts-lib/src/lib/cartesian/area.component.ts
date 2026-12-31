@@ -22,14 +22,17 @@ import { area as d3Area, line as d3Line } from 'd3-shape';
 import { CurveType, getCurveFactory } from '../util/curve-factory';
 
 export interface AreaPoint {
-  x: number;
-  /** null when the row has no value */
+  /** The coordinate of the value is null when the row has none */
+  x: number | null;
   y: number | null;
-  /** y of the lower edge: the stack below, the start of a range or the base value */
+  /** The other edge: the stack below, the start of a range or the base value */
+  x0: number;
   y0: number;
   value: any;
   payload: ChartData;
 }
+
+const isDrawn = (point: AreaPoint) => point.x !== null && point.y !== null;
 
 @Component({
   selector: 'svg:g[ngx-area]',
@@ -80,7 +83,7 @@ export interface AreaPoint {
       <!-- Dots -->
       @if (dot() || points().length === 1) {
         @for (point of points(); track $index) {
-          @if (point.y !== null) {
+          @if (point.x !== null && point.y !== null) {
           <svg:circle
             class="recharts-area-dot"
             [attr.cx]="point.x"
@@ -96,13 +99,13 @@ export interface AreaPoint {
       <!-- Active Dot (shown when tooltip is active) -->
       @if (shouldShowActiveDot() && activePointIndex() !== -1) {
         @let activePoint = points()[activePointIndex()];
-        @if (activePoint && activePoint.y !== null) {
+        @if (activePoint && activePoint.x !== null && activePoint.y !== null) {
           <!-- Ranges have a dot at both ends -->
-          @for (y of rangePath() ? [activePoint.y, activePoint.y0] : [activePoint.y]; track $index) {
+          @for (end of rangePath() ? [[activePoint.x, activePoint.y], [activePoint.x0, activePoint.y0]] : [[activePoint.x, activePoint.y]]; track $index) {
           <svg:circle
             class="recharts-area-active-dot"
-            [attr.cx]="activePoint.x"
-            [attr.cy]="y"
+            [attr.cx]="end[0]"
+            [attr.cy]="end[1]"
             [attr.r]="activeDotProps().r || 6"
             [attr.fill]="activeDotProps().fill || '#fff'"
             [attr.stroke]="activeDotProps().stroke || stroke()"
@@ -202,7 +205,9 @@ export class AreaComponent implements OnDestroy {
     return explicit.length > 0 ? explicit : (this.chartDataService?.data() ?? []);
   });
 
-  /** One point per row on the axis. Rows without a value have no y and interrupt the area. */
+  private readonly vertical = computed(() => this.chartDataService?.layout() === 'vertical');
+
+  /** One point per row on the axis. Rows without a value interrupt the area. */
   points = computed((): AreaPoint[] => {
     const data = this.resolvedData();
     const dataKey = this.dataKey();
@@ -210,29 +215,31 @@ export class AreaComponent implements OnDestroy {
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
     const stacked = this.stackId() == null ? undefined : this.axisService?.stackedValues(this.item());
-    const xAxis = this.axisService?.axis('x', this.xAxisId());
-    const xScale = this.scaleService.createLinearScale([0, data.length - 1], [0, plotArea.width]);
-    const sharedScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data, this.stackId());
-    const onCategoryAxis = this.axisService?.axis('y', this.yAxisId())?.settings.type === 'category';
+    const vertical = this.vertical();
+    const [alongId, valueId] = vertical ? [this.yAxisId(), this.xAxisId()] : [this.xAxisId(), this.yAxisId()];
+    const alongAxis = this.axisService?.axis(vertical ? 'y' : 'x', alongId);
+    const alongScale = this.scaleService.createLinearScale([0, data.length - 1], [0, plotArea.width]);
+    const sharedScale = this.axisService?.valueScale(valueId, dataKey, data, this.stackId());
+    const onCategoryAxis = this.axisService?.axis(vertical ? 'x' : 'y', valueId)?.settings.type === 'category';
     // The axis has nothing to show, so neither has the area
     if (this.axisService && !sharedScale && !onCategoryAxis) return [];
-    // Outside of a chart, or next to a category y axis, the area scales itself
-    const yScale = sharedScale
+    // Outside of a chart, or next to a second category axis, the area scales itself
+    const valueScale = sharedScale
       ?? this.scaleService.createLinearScale(
         this.axisService?.stackDomain(this.item()) ?? this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
-    const base = this.resolveBaseValue(yScale.domain() as [number, number]);
+    const base = this.resolveBaseValue(valueScale.domain() as [number, number]);
 
     return data.map((item, index): AreaPoint => {
-      const x = xAxis ? xAxis.position(item, index) : xScale(index);
+      const along = alongAxis ? alongAxis.position(item, index) : alongScale(index);
 
       const own = getValueRange(item, dataKey);
       const isRange = Array.isArray(item[dataKey]);
       const [from, to] = stacked?.[index] ?? (isRange ? own : null) ?? [base, own?.[1]];
-      const missing = x === null || to === undefined || (own === null && !(stacked && this.connectNulls()));
+      const missing = along === null || to === undefined || (own === null && !(stacked && this.connectNulls()));
+      const place = Number((along ?? 0).toFixed(1));
+      const [start, end] = [Number(valueScale(from).toFixed(1)), missing ? null : Number(valueScale(to).toFixed(1))];
       return {
-        x: Number((x ?? 0).toFixed(1)),
-        y: missing ? null : Number(yScale(to).toFixed(1)),
-        y0: Number(yScale(from).toFixed(1)),
+        ...(vertical ? { x: end, y: place, x0: start, y0: place } : { x: place, y: end, x0: place, y0: start }),
         value: isRange ? item[dataKey] : own?.[1] ?? null,
         payload: item,
       };
@@ -250,29 +257,30 @@ export class AreaComponent implements OnDestroy {
   }
 
   private readonly drawnPoints = computed(() =>
-    this.connectNulls() ? this.points().filter(point => point.y !== null) : this.points());
+    this.connectNulls() ? this.points().filter(isDrawn) : this.points());
 
-  private curvePath(y: (point: AreaPoint) => number): string {
-    return d3Line<AreaPoint>()
-      .defined(point => point.y !== null)
-      .x(point => point.x)
-      .y(y)
-      .curve(getCurveFactory(this.type()))(this.drawnPoints()) ?? '';
+  private readonly curve = computed(() => getCurveFactory(this.type(), this.vertical()));
+
+  private curvePath(x: (point: AreaPoint) => number, y: (point: AreaPoint) => number): string {
+    return d3Line<AreaPoint>().defined(isDrawn).x(x).y(y).curve(this.curve())(this.drawnPoints()) ?? '';
   }
 
-  linePath = computed(() => this.curvePath(point => point.y!));
+  linePath = computed(() => this.curvePath(point => point.x!, point => point.y!));
 
-  /** Lower outline, which only ranges have */
+  /** The other outline, which only ranges have */
   rangePath = computed(() =>
-    this.stackId() == null && this.points().some(point => Array.isArray(point.value)) ? this.curvePath(point => point.y0) : null);
+    this.stackId() == null && this.points().some(point => Array.isArray(point.value))
+      ? this.curvePath(point => point.x0, point => point.y0)
+      : null);
 
   areaPath = computed(() =>
     d3Area<AreaPoint>()
-      .defined(point => point.y !== null)
-      .x(point => point.x)
+      .defined(isDrawn)
+      .x0(point => point.x0)
       .y0(point => point.y0)
+      .x1(point => point.x!)
       .y1(point => point.y!)
-      .curve(getCurveFactory(this.type()))(this.drawnPoints()) ?? '');
+      .curve(this.curve())(this.drawnPoints()) ?? '');
 
   // Active dot configuration
   shouldShowActiveDot = computed(() => {
@@ -304,7 +312,7 @@ export class AreaComponent implements OnDestroy {
     let minDistance = Infinity;
 
     points.forEach((point, index) => {
-      const distance = Math.abs(point.x - tooltipX);
+      const distance = Math.abs((point.x ?? Infinity) - tooltipX);
       if (distance < minDistance) {
         minDistance = distance;
         closestIndex = index;

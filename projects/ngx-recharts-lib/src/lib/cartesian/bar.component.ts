@@ -270,21 +270,23 @@ export class BarComponent implements OnDestroy {
 
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
-    const xAxis = this.axisService?.axis('x', this.xAxisId());
-    const ck = this.axisService?.categoryKey(this.xAxisId()) ?? this.registryService?.categoryKey() ?? this.categoryKey();
+    const vertical = this.chartDataService?.layout() === 'vertical';
+    const [alongId, valueId] = vertical ? [this.yAxisId(), this.xAxisId()] : [this.xAxisId(), this.yAxisId()];
+    const alongAxis = this.axisService?.axis(vertical ? 'y' : 'x', alongId);
+    const ck = this.axisService?.categoryKey(alongId) ?? this.registryService?.categoryKey() ?? this.categoryKey();
     const xScale = this.scaleService.createBandScale(this.scaleService.getCategoryDomain(data, ck), [0, plotArea.width]);
-    const bandwidth = xAxis
-      ? this.axisService!.bandSize(this.xAxisId()) ?? this.maxBarSize() ?? 0
+    const bandwidth = alongAxis
+      ? this.axisService!.bandSize(alongId) ?? this.maxBarSize() ?? 0
       : xScale.bandwidth();
     // Rows beyond the end of the axis have no place, recharts skips them too
     const bandStart = (item: ChartData, index: number) => {
-      if (!xAxis) return xScale(String(item[ck] ?? '')) ?? 0;
-      const center = xAxis.position(item, index);
+      if (!alongAxis) return xScale(String(item[ck] ?? '')) ?? 0;
+      const center = alongAxis.position(item, index);
       return center === null ? null : center - bandwidth / 2;
     };
 
     const neighbours = this.registryService?.visibleItems()
-      .filter(item => item.type === 'bar' && String(item.xAxisId ?? 0) === String(this.xAxisId())) ?? [];
+      .filter(item => item.type === 'bar' && String((vertical ? item.yAxisId : item.xAxisId) ?? 0) === String(alongId)) ?? [];
     const self = neighbours.find(item => item.id === this.itemId) ?? this.item();
     const slot = getBarSlot(neighbours.includes(self) ? neighbours : [self], self.id, bandwidth, {
       barSize: this.chartDataService?.barSize(),
@@ -294,11 +296,11 @@ export class BarComponent implements OnDestroy {
     });
     const values = self.stackId != null ? this.axisService?.stackedValues(self) : undefined;
 
-    // Outside of a chart, or next to a category y axis, the bar scales itself
-    const yScale = this.axisService?.valueScale(this.yAxisId(), dataKey, data, self.stackId)
+    // Outside of a chart, or next to a second category axis, the bar scales itself
+    const valueScale = this.axisService?.valueScale(valueId, dataKey, data, self.stackId)
       ?? this.scaleService.createLinearScale(
         this.axisService?.stackDomain(self) ?? this.scaleService.getLinearDomain(data, dataKey), [plotArea.height, 0]);
-    const [low, high] = [...yScale.domain()].sort((a, b) => a - b);
+    const [low, high] = [...valueScale.domain()].sort((a, b) => a - b);
     const clamp = (value: number) => Math.max(low, Math.min(high, value));
 
     return data.flatMap((item, index): BarRect[] => {
@@ -309,12 +311,15 @@ export class BarComponent implements OnDestroy {
       const base = clamp(0);
       // Plain bars grow from zero, or from the end of the axis that is closest to it
       const [from, to] = values?.[index]?.map(clamp) ?? [base, value ?? base];
-      const [fromY, toY] = [yScale(from), yScale(to)];
+      const [valueStart, valueEnd] = [valueScale(from), valueScale(to)];
+      const along = { at: start + slot.offset + Math.min(0, slot.size), size: Math.abs(slot.size) };
+      const across = { at: Math.min(valueStart, valueEnd), size: Math.abs(valueStart - valueEnd) };
+      const [horizontal, upright] = vertical ? [across, along] : [along, across];
       return [{
-        x: Number((start + slot.offset + Math.min(0, slot.size)).toFixed(1)),
-        y: Number(Math.min(fromY, toY).toFixed(1)),
-        width: Number(Math.abs(slot.size).toFixed(1)),
-        height: Number(Math.abs(fromY - toY).toFixed(1)),
+        x: Number(horizontal.at.toFixed(1)),
+        y: Number(upright.at.toFixed(1)),
+        width: Number(horizontal.size.toFixed(1)),
+        height: Number(upright.size.toFixed(1)),
         value: value ?? 0,
         payload: item,
       }];

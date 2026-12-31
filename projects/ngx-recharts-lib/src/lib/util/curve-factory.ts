@@ -24,6 +24,8 @@ const CURVES = {
 
 export type CurveType = keyof typeof CURVES | CurveFactory;
 
-export function getCurveFactory(type: CurveType): CurveFactory {
+/** Curves that follow one direction follow the categories, which run down the y axis in vertical charts */
+export function getCurveFactory(type: CurveType, vertical = false): CurveFactory {
+  if (vertical && (type === 'monotone' || type === 'bump')) return CURVES[`${type}Y`];
   return typeof type === 'function' ? type : CURVES[type] ?? curveLinear;
 }
