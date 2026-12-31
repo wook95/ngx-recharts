@@ -531,7 +531,8 @@ export class ChartContainerComponent {
   /** The category axis the pointer is matched against: the default axis, or the one of the first item if nothing uses it */
   private tooltipAxisId = computed(() => {
     const chosen = this.tooltipConfig().axisId;
-    if (chosen !== undefined && String(chosen) !== '0') return chosen;
+    // An axis that is not there leaves the choice to the items
+    if (chosen !== undefined && String(chosen) !== '0' && this.axes?.axis(this.axes.categoryAxis(), chosen)) return chosen;
     const ids = (this.registryService?.visibleItems() ?? []).map(item => this.axes?.categoryAxisId(item) ?? 0);
     return ids.some(id => String(id) === '0') ? 0 : ids[0];
   });

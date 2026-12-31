@@ -10,7 +10,7 @@ import { LineChartComponent } from './line-chart.component';
 import { PieChartComponent } from './pie-chart.component';
 import { ScatterChartComponent } from './scatter-chart.component';
 
-const INPUTS = '[active]="active()" [defaultIndex]="defaultIndex()" [trigger]="trigger()" [reverseDirection]="reverse()" [isAnimationActive]="false"';
+const INPUTS = '[active]="active()" [defaultIndex]="defaultIndex()" [trigger]="trigger()" [reverseDirection]="reverse()" [axisId]="axisId()" [isAnimationActive]="false"';
 
 @Component({
   standalone: true,
@@ -29,6 +29,7 @@ class Host {
   layout = signal<'horizontal' | 'vertical'>('horizontal');
   keys = signal(true);
   reversed = signal(false);
+  axisId = signal<string | number>(0);
   active = signal(false);
   defaultIndex = signal<number | undefined>(undefined);
   trigger = signal<'hover' | 'click'>('hover');
@@ -187,5 +188,9 @@ describe('Tooltip options and keys', () => {
 
   it('takes the last row for a default index past the end', () => {
     expect(setup(host => host.defaultIndex.set(9)).text()).toContain('Wed');
+  });
+
+  it('uses the axis of the items when there is no axis with the id', () => {
+    expect(setup(host => { host.axisId.set('none'); host.defaultIndex.set(1); }).text()).toBe('Tuea:20');
   });
 });
