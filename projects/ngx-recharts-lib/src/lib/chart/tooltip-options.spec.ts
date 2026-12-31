@@ -168,5 +168,24 @@ describe('Tooltip options and keys', () => {
     expect(text()).toBe('Tuea:20');
     touch('pie', 205, 150);
     expect(text('pie')).toBe('Wed:30');
+    touch('pie', 5, 5);
+    expect(text('pie')).toBeNull();
+    touch('line', 210, -20);
+    expect(text()).toBe('Tuea:20');
+  });
+
+  it('goes to the last row when the data gets shorter, and the arrow keys go on from there', () => {
+    const { fixture, text, press, focus } = setup();
+    focus(); press('ArrowRight'); press('ArrowRight');
+    expect(text()).toContain('Wed');
+    fixture.componentInstance.data = fixture.componentInstance.data.slice(0, 2);
+    fixture.detectChanges(); fixture.detectChanges();
+    expect(text()).toContain('Tue');
+    press('ArrowLeft');
+    expect(text()).toContain('Mon');
+  });
+
+  it('takes the last row for a default index past the end', () => {
+    expect(setup(host => host.defaultIndex.set(9)).text()).toContain('Wed');
   });
 });

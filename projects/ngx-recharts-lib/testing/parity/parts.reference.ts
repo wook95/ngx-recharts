@@ -2932,6 +2932,640 @@ export const PARTS_REFERENCE = {
   ],
   "hover": []
  },
+ "barTextLeftDown": {
+  "plot": {
+   "x": 65,
+   "y": 5,
+   "width": 430,
+   "height": 260
+  },
+  "xAxes": [
+   {
+    "line": [
+     65,
+     265,
+     495,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 65
+     },
+     {
+      "value": "10",
+      "at": 172.5
+     },
+     {
+      "value": "20",
+      "at": 280
+     },
+     {
+      "value": "30",
+      "at": 387.5
+     },
+     {
+      "value": "40",
+      "at": 495
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     65,
+     5,
+     65,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 37.5
+     },
+     {
+      "value": "B",
+      "at": 102.5
+     },
+     {
+      "value": "C",
+      "at": 167.5
+     },
+     {
+      "value": "D",
+      "at": 232.5
+     }
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "kind": "bar",
+    "box": [
+     65,
+     11.5,
+     430,
+     52
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     65,
+     76.5,
+     322.5,
+     52
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     65,
+     141.5,
+     215,
+     52
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     65,
+     206.5,
+     290.25,
+     52
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   }
+  ],
+  "labels": [
+   {
+    "text": "one",
+    "box": [
+     33.296875,
+     29.18000030517578,
+     26.703125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "twowords",
+    "box": [
+     17.3125,
+     86.18000030517578,
+     42.6875,
+     33
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "somemorewords",
+    "box": [
+     17.3125,
+     143.17999267578125,
+     42.6875,
+     49
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "a labelof sixshortwords",
+    "box": [
+     12.84375,
+     200.17999267578125,
+     47.15625,
+     65
+    ],
+    "fill": "rgb(128, 128, 128)"
+   }
+  ],
+  "hover": []
+ },
+ "barTextLeftNegative": {
+  "plot": {
+   "x": 65,
+   "y": 5,
+   "width": 430,
+   "height": 260
+  },
+  "xAxes": [
+   {
+    "line": [
+     65,
+     265,
+     495,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 118.75
+     },
+     {
+      "value": "B",
+      "at": 226.25
+     },
+     {
+      "value": "C",
+      "at": 333.75
+     },
+     {
+      "value": "D",
+      "at": 441.25
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     65,
+     5,
+     65,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "-30",
+      "at": 265
+     },
+     {
+      "value": "-15",
+      "at": 200
+     },
+     {
+      "value": "0",
+      "at": 135
+     },
+     {
+      "value": "15",
+      "at": 70
+     },
+     {
+      "value": "30",
+      "at": 5
+     }
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "kind": "bar",
+    "box": [
+     75.75,
+     135,
+     86,
+     130
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     183.25,
+     57,
+     86,
+     78
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     290.75,
+     135,
+     86,
+     52
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     398.25,
+     26.66666603088379,
+     86,
+     108.33333587646484
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   }
+  ],
+  "labels": [
+   {
+    "text": "one",
+    "box": [
+     44.046875,
+     191.67999267578125,
+     26.703125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "two words",
+    "box": [
+     106.21875,
+     87.68000030517578,
+     72.03125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "some more words",
+    "box": [
+     158.59375,
+     152.67999267578125,
+     127.15625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "a label of six short words",
+    "box": [
+     217.171875,
+     72.51333618164062,
+     176.078125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   }
+  ],
+  "hover": []
+ },
+ "barTextRightNegativeDown": {
+  "plot": {
+   "x": 65,
+   "y": 5,
+   "width": 430,
+   "height": 260
+  },
+  "xAxes": [
+   {
+    "line": [
+     65,
+     265,
+     495,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "-30",
+      "at": 65
+     },
+     {
+      "value": "-15",
+      "at": 172.5
+     },
+     {
+      "value": "0",
+      "at": 280
+     },
+     {
+      "value": "15",
+      "at": 387.5
+     },
+     {
+      "value": "30",
+      "at": 495
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     65,
+     5,
+     65,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 37.5
+     },
+     {
+      "value": "B",
+      "at": 102.5
+     },
+     {
+      "value": "C",
+      "at": 167.5
+     },
+     {
+      "value": "D",
+      "at": 232.5
+     }
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "kind": "bar",
+    "box": [
+     65,
+     11.5,
+     215,
+     52
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     280,
+     76.5,
+     129,
+     52
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     194,
+     141.5,
+     86,
+     52
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     280,
+     206.5,
+     179.16668701171875,
+     52
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   }
+  ],
+  "labels": [
+   {
+    "text": "one",
+    "box": [
+     33.296875,
+     29.18000030517578,
+     26.703125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "two words",
+    "box": [
+     414,
+     94.18000030517578,
+     72.03125,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "some more words",
+    "box": [
+     61.84375,
+     159.17999267578125,
+     127.15625,
+     17
+    ],
+    "fill": "rgb(128, 128, 128)"
+   },
+   {
+    "text": "alabelofsixshortwords",
+    "box": [
+     464.1666564941406,
+     184.17999267578125,
+     42.6875,
+     97
+    ],
+    "fill": "rgb(128, 128, 128)"
+   }
+  ],
+  "hover": []
+ },
+ "barRowFillOpacity": {
+  "plot": {
+   "x": 65,
+   "y": 5,
+   "width": 430,
+   "height": 260
+  },
+  "xAxes": [
+   {
+    "line": [
+     65,
+     265,
+     495,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 118.75
+     },
+     {
+      "value": "B",
+      "at": 226.25
+     },
+     {
+      "value": "C",
+      "at": 333.75
+     },
+     {
+      "value": "D",
+      "at": 441.25
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     65,
+     5,
+     65,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 265
+     },
+     {
+      "value": "10",
+      "at": 200
+     },
+     {
+      "value": "20",
+      "at": 135
+     },
+     {
+      "value": "30",
+      "at": 70
+     },
+     {
+      "value": "40",
+      "at": 5
+     }
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "kind": "bar",
+    "box": [
+     75.75,
+     5,
+     86,
+     260
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 0.2
+   },
+   {
+    "kind": "bar",
+    "box": [
+     183.25,
+     70,
+     86,
+     195
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 0.3
+   },
+   {
+    "kind": "bar",
+    "box": [
+     290.75,
+     135,
+     86,
+     130
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 0.4
+   },
+   {
+    "kind": "bar",
+    "box": [
+     398.25,
+     89.5,
+     86,
+     175.5
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 0.5
+   }
+  ],
+  "hover": []
+ },
  "barTextRightDown": {
   "plot": {
    "x": 65,
