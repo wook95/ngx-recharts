@@ -156,8 +156,8 @@ export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipCompone
 
 /** x of the hovered place. recharts has no visible cursor where bars have no room, its box is 10px away from the place then. */
 export function hoverCenter(svg: SVGSVGElement, { visible, cursor, box }: any): number {
-  if (!visible) return NaN;
   if (cursor) return cursorCenter(cursor);
+  if (!visible) return NaN;
   const plot = query(svg, 'g > rect')[0];
   const right = absolute(plot, attr(plot, 'width'), 0)[0];
   // The box moves to the left side when it does not fit on the right one

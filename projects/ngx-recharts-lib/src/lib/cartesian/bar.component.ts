@@ -8,7 +8,7 @@ import {
   OnDestroy,
   output,
 } from '@angular/core';
-import { ChartData, getNullableNumericValue } from '../core/types';
+import { ChartData, getValueRange } from '../core/types';
 import { ChartMouseEvent } from '../core/event-types';
 import { ScaleService } from '../services/scale.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
@@ -307,10 +307,11 @@ export class BarComponent implements OnDestroy {
       const start = bandStart(item, index);
       if (start === null) return [];
 
-      const value = getNullableNumericValue(item, dataKey);
+      const own = getValueRange(item, dataKey);
+      const range = Array.isArray(item[dataKey]) ? own : null;
       const base = clamp(0);
-      // Plain bars grow from zero, or from the end of the axis that is closest to it
-      const [from, to] = values?.[index]?.map(clamp) ?? [base, value ?? base];
+      // Ranges float, plain bars grow from zero, or from the end of the axis that is closest to it
+      const [from, to] = values?.[index]?.map(clamp) ?? range ?? [base, own?.[1] ?? base];
       const [valueStart, valueEnd] = [valueScale(from), valueScale(to)];
       const along = { at: start + slot.offset + Math.min(0, slot.size), size: Math.abs(slot.size) };
       const across = { at: Math.min(valueStart, valueEnd), size: Math.abs(valueStart - valueEnd) };
@@ -320,7 +321,7 @@ export class BarComponent implements OnDestroy {
         y: Number(upright.at.toFixed(1)),
         width: Number(horizontal.size.toFixed(1)),
         height: Number(upright.size.toFixed(1)),
-        value: value ?? 0,
+        value: range ? item[dataKey] : own?.[1] ?? 0,
         payload: item,
       }];
     });

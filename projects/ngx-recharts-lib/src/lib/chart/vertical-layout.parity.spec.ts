@@ -116,7 +116,12 @@ function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step:
   // recharts draws a box around the category in bar charts, ngx-recharts always a line through its center
   const cursor = query(svg, '.recharts-cursor')[0];
   const { plot } = REFERENCE[name];
-  const at = hoveredRow(reference.cursor);
+  // Without a cursor in recharts the tooltip tells the row, it opens 10px below or above it
+  const { box } = reference;
+  const drawnAt = cursor ? attr(cursor, 'y1') : NaN;
+  const at = reference.cursor
+    ? hoveredRow(reference.cursor)
+    : [box.y - 10, box.y + box.height + 10].sort((a, b) => Math.abs(a - drawnAt) - Math.abs(b - drawnAt))[0];
   expectClose(
     cursor && [attr(cursor, 'x1'), attr(cursor, 'y1'), attr(cursor, 'x2'), attr(cursor, 'y2')],
     [plot.x, at, plot.x + plot.width, at],

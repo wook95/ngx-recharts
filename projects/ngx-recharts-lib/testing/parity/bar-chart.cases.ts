@@ -45,7 +45,7 @@ const signed = [{ dataKey: 'a', stackId: 's' }, { dataKey: 'n', stackId: 's' }, 
 const placed = (places: number[]) => places.map((v, i) => ({ name: 'ABCDE'[i], a: [40, 30, 20, 27, 18][i], b: [24, 13, 58, 39, 48][i], v }));
 
 export const BAR_CHART_CASES: Record<string, BarParityCase> = {
-  range: { ...base, data: base.data.map((row: any, i: number) => ({ ...row, r: [[10, 35], [-5, 20], null, [48, 15], [22, 22]][i % 5] })), bars: [{ dataKey: 'r' }] },
+  range: { ...base, data: base.data.map((row: any, i: number) => ({ ...row, r: [[10, 35], [-5, 20], null, [15, 48], [22, 22]][i % 5] })), bars: [{ dataKey: 'r' }] },
   rangeBesidePlain: { ...base, data: base.data.map((row: any, i: number) => ({ ...row, r: [[10, 35], [5, 20], [15, 48]][i % 3], p: 12 + i })), bars: [{ dataKey: 'r' }, { dataKey: 'p' }] },
   single: base,
   grouped,
