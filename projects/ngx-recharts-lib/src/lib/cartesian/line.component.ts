@@ -126,6 +126,7 @@ export class LineComponent implements OnDestroy {
         strokeDasharray: this.strokeDasharray(),
         data: this.data().length > 0 ? this.data() : undefined,
         name: this.name()?.toString(),
+        unit: this.unit(),
         stroke: this.stroke(),
         xAxisId: this.xAxisId(),
         yAxisId: this.yAxisId(),

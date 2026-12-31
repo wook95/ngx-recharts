@@ -35,7 +35,7 @@ export type LabelPosition =
         [verticalAnchor]="labelVerticalAnchor()"
         [fill]="fill() ?? '#808080'"
         [angle]="angle()"
-        [width]="width()"
+        [width]="textWidth()"
         [breakAll]="textBreakAll()"
         [className]="'recharts-label ' + (className() || '')"
         [children]="labelText()">
@@ -310,6 +310,15 @@ export class LabelComponent {
           verticalAnchor: 'middle' as TextVerticalAnchor
         };
     }
+  });
+
+  /** Texts of bars and scatters break into lines where they leave their box, or the chart when they are beside it */
+  protected readonly textWidth = computed(() => {
+    const [parent, viewBox, { x }] = [this.parentViewBox(), this.effectiveViewBox(), this.positionAttrs()];
+    if (this.width() !== undefined || !parent || !('width' in parent) || !('width' in viewBox)) return this.width();
+    const { x: left = 0, width: whole = 0 } = parent;
+    if (this.position() === 'left') return Math.max(x - left, 0);
+    return this.position() === 'right' ? Math.max(left + whole - x, 0) : viewBox.width;
   });
 
   labelX = computed(() => this.positionAttrs().x);

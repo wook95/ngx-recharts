@@ -49,6 +49,7 @@ export interface ZAxisSettings {
   dataKey?: string;
   name?: string;
   unit?: string;
+  type?: AxisType;
   domain?: AxisDomainInput;
   /** Area of the smallest and the largest symbol, in square pixels */
   range: [number, number];
@@ -385,6 +386,7 @@ export class CartesianAxisService {
   pointSizes(item: GraphicalItemInfo): number[] {
     const settings = this.zAxis(item.zAxisId);
     const dataKey = settings.dataKey ?? item.keys?.z;
+    if (settings.type === 'category') return this.categorySizes(settings, item, dataKey);
     const domain = this.zDomain(settings, item);
     // As in recharts 3.3.0 the range does nothing without values to spread over it
     const range = domain ? settings.range : IMPLICIT_Z_AXIS.range;
@@ -394,6 +396,19 @@ export class CartesianAxisService {
       // Zero counts as no value in recharts
       return value && scale ? scale(value) : range[0];
     });
+  }
+
+  /** Areas for a z-axis of names: they divide the range like the bands of any category axis */
+  private categorySizes({ range: [from, to] }: ZAxisSettings, item: GraphicalItemInfo, dataKey?: string): number[] {
+    const valueOf = (row: ChartData) => (dataKey ? row[dataKey] : undefined);
+    const names = Array.from(new Set(this.zRows(item).map(valueOf).filter(value => value !== null && value !== undefined)));
+    const step = (to - from) / (this.usesBands() ? names.length : Math.max(names.length - 1, 1));
+    return (item.data ?? this.chartData.data()).map(row => (valueOf(row) ? from + step * names.indexOf(valueOf(row)) : from));
+  }
+
+  private zRows(item: GraphicalItemInfo): ChartData[] {
+    const own = this.itemsOf('z', item.zAxisId).flatMap(({ data }) => data ?? []);
+    return own.length > 0 ? own : this.chartData.data();
   }
 
   /** The values of a scatter point as the tooltip lists them. Only axes with a data key name them. */
@@ -416,9 +431,7 @@ export class CartesianAxisService {
 
   private zDomain(settings: ZAxisSettings, item: GraphicalItemInfo): NumberDomain | undefined {
     const items = this.itemsOf('z', item.zAxisId);
-    const own = items.flatMap(({ data }) => data ?? []);
-    const rows = own.length > 0 ? own : this.chartData.data();
-    const values = rows.flatMap(row => items.flatMap(other => {
+    const values = this.zRows(item).flatMap(row => items.flatMap(other => {
       const dataKey = settings.dataKey ?? other.keys?.z ?? other.dataKey;
       return getNullableNumericValue(row, dataKey) ?? [];
     }));

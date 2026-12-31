@@ -144,6 +144,7 @@ export class AreaComponent implements OnDestroy {
     legendType: this.legendType(),
     data: this.data().length > 0 ? this.data() : undefined,
     name: this.name()?.toString(),
+    unit: this.unit(),
     fill: this.fill(),
     stroke: this.stroke(),
     fillOpacity: this.fillOpacity(),
@@ -181,6 +182,7 @@ export class AreaComponent implements OnDestroy {
   hide = input<boolean>(false);
   type = input<CurveType>('linear');
   name = input<string | number | undefined>(undefined);
+  unit = input<string | number | undefined>(undefined);
   xAxisId = input<string | number>(0);
   yAxisId = input<string | number>(0);
   stackId = input(undefined, { transform: (id?: string | number) => (id == null ? undefined : String(id)) });

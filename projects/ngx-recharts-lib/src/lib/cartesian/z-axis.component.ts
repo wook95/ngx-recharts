@@ -37,6 +37,7 @@ export class ZAxisComponent implements OnDestroy {
         dataKey: this.dataKey() || undefined,
         name: this.name(),
         unit: this.unit(),
+        type: this.type(),
         domain: this.domain(),
         range: this.range(),
       });

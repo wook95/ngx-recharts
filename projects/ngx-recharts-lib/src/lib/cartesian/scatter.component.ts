@@ -179,7 +179,7 @@ export class ScatterComponent implements OnDestroy {
   readonly labelEntries = computed(() => this.scatterPoints().flatMap(({ x, y, size, payload }) => {
     if (x === null || y === null) return [];
     const radius = Math.sqrt((size ?? 64) / Math.PI);
-    return labelEntry(undefined, payload, { x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius });
+    return labelEntry(undefined, payload, { x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius }, this.dims.plotArea());
   }));
 
   resolvedData = computed(() => {

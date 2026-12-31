@@ -19,6 +19,8 @@ export interface GraphicalItemInfo {
   data?: ChartData[];
   /** Display name for legend/tooltip */
   name?: string;
+  /** Written behind the values in the tooltip */
+  unit?: string | number;
   /** Stroke color (for Line, Area outline) */
   stroke?: string;
   /** Fill color (for Bar, Area fill) */

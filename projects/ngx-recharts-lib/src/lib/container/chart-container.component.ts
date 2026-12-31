@@ -590,6 +590,7 @@ export class ChartContainerComponent {
           dataKey: graphicalItem.dataKey,
           value: row ? tooltipValue(row, graphicalItem.dataKey) : null,
           name: graphicalItem.name || graphicalItem.dataKey,
+          unit: graphicalItem.unit,
           color: colorOf(graphicalItem),
           payload: row ?? item,
         };

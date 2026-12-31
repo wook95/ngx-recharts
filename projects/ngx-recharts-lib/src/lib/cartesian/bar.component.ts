@@ -131,6 +131,7 @@ export class BarComponent implements OnDestroy {
     legendType: this.legendType(),
     data: this.data().length > 0 ? this.data() : undefined,
     name: this.name()?.toString(),
+    unit: this.unit(),
     fill: this.fill(),
     stroke: this.stroke(),
     xAxisId: this.xAxisId(),
@@ -172,13 +173,12 @@ export class BarComponent implements OnDestroy {
   /** true, or the inputs of a label list */
   label = input<boolean | Record<string, any>>(false);
   legendType = input<string>('rect');
-  unit = input<string>('');
+  unit = input<string | number | undefined>(undefined);
   isAnimationActive = input<boolean>(true);
   animationBegin = input<number>(0);
   animationDuration = input<number>(400);
   animationEasing = input<string>('ease');
   activeBar = input<boolean | Record<string, any>>(false);
-  activeIndex = input<number>(-1);
 
   barClick = output<ChartMouseEvent>();
   barMouseDown = output<ChartMouseEvent>();
@@ -260,7 +260,8 @@ export class BarComponent implements OnDestroy {
 
   readonly labelEntries = computed(() => this.bars().map(({ x, y, width, height, flipped, end, payload }) => labelEntry(end, payload,
     !flipped ? { x, y, width, height }
-      : this.vertical() ? { x: x + width, y, width: -width, height } : { x, y: y + height, width, height: -height })));
+      : this.vertical() ? { x: x + width, y, width: -width, height } : { x, y: y + height, width, height: -height },
+    this.dims.plotArea())));
 
   resolvedData = computed(() => {
     const explicit = this.data();

@@ -25,7 +25,7 @@ export interface TooltipPayload {
   dataKey: string;
   value: any;
   name?: string;
-  unit?: string;
+  unit?: string | number;
   color?: string;
   payload: ChartData;
 }
