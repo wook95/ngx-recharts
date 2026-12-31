@@ -220,11 +220,22 @@ export class CartesianAxisService {
     const stack = this.itemsOf('y', item.yAxisId).filter(other => isStackable(other) && other.stackId === item.stackId);
     // Items may have their own rows. They meet by row number, or by name where bars share bands that way.
     const bandKey = this.sharedBandKey(item.xAxisId);
-    const placeOf = (row: ChartData, index: number) => (bandKey ? nameOf(row, bandKey) : index);
+    const placesOf = (rows: ChartData[]) => {
+      const seen = new Map<string, number>();
+      return rows.map((row, index) => {
+        if (!bandKey) return index;
+        // A repeated name is a place of its own
+        const name = nameOf(row, bandKey);
+        const count = seen.get(name) ?? 0;
+        seen.set(name, count + 1);
+        return `${name}\n${count}`;
+      });
+    };
     const places = new Map<string | number, Map<string, ChartData>>();
     for (const other of stack) {
-      (other.data ?? this.chartData.data()).forEach((row, index) => {
-        const place = placeOf(row, index);
+      const rows = other.data ?? this.chartData.data();
+      placesOf(rows).forEach((place, index) => {
+        const row = rows[index];
         places.set(place, (places.get(place) ?? new Map()).set(other.id, row));
       });
     }
@@ -237,8 +248,8 @@ export class CartesianAxisService {
     if (!series) return [];
 
     const order = new Map([...places.keys()].map((place, index) => [place, index]));
-    return (item.data ?? this.chartData.data()).map((row, index) => {
-      const [from, to] = series[order.get(placeOf(row, index))!];
+    return placesOf(item.data ?? this.chartData.data()).map(place => {
+      const [from, to] = series[order.get(place)!];
       return [from, to];
     });
   }

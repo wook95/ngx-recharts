@@ -23,9 +23,11 @@ import { GraphicalItemRegistryService, GraphicalItemInfo } from '../services/gra
 import { ScaleService } from '../services/scale.service';
 import { TOOLTIP_HIT_TEST_STRATEGY, TooltipHitTestStrategy } from '../services/tooltip-hit-test-strategy';
 
-/** Ranges like [10, 35] are shown as they are */
-const tooltipValue = (row: ChartData, key: string) =>
-  Array.isArray(row[key]) ? row[key] as unknown as [number, number] : getNullableNumericValue(row, key);
+/** Texts and ranges like [10, 35] are shown as they are */
+const tooltipValue = (row: ChartData, key: string) => {
+  const value: unknown = row[key];
+  return Array.isArray(value) || typeof value === 'string' ? value : getNullableNumericValue(row, key);
+};
 
 /** Bars are known by their fill, everything else by its stroke unless it has none */
 const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>

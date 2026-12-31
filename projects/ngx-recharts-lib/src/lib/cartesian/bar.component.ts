@@ -128,7 +128,7 @@ export class BarComponent implements OnDestroy {
   name = input<string | number | undefined>(undefined);
   xAxisId = input<string | number>(0);
   yAxisId = input<string | number>(0);
-  stackId = input<string | undefined>(undefined);
+  stackId = input(undefined, { transform: (id?: string | number) => (id == null ? undefined : String(id)) });
   categoryKey = input<string>('name');
 
   // New inputs

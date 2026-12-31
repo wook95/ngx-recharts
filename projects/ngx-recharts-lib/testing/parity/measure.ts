@@ -121,8 +121,8 @@ export function moveTo(fixture: ComponentFixture<unknown>, reference: any, fract
 export function expectTooltipMatches(svg: SVGSVGElement, tooltip: TooltipComponent, reference: any, what: string) {
   expect(tooltip.shouldShow()).withContext(`${what} visible`).toBe(reference.visible);
   expect(tooltip.displayLabel()).withContext(`${what} label`).toBe(reference.label);
-  expect(tooltip.filteredPayload().map(p => [p.name ?? '', Array.isArray(p.value) ? p.value.join(' ~ ') : p.value]))
-    .withContext(`${what} items`).toEqual(reference.items.map((item: unknown[]) => item.slice(0, 2)));
+  expect(tooltip.filteredPayload().map(p => [p.name ?? '', Array.isArray(p.value) ? p.value.join(' ~ ') : String(p.value)]))
+    .withContext(`${what} items`).toEqual(reference.items.map(([key, value]: unknown[]) => [key, String(value)]));
 
   if (reference.visible) {
     const box = tooltip['elementRef'].nativeElement.querySelector('.recharts-default-tooltip') as HTMLElement;

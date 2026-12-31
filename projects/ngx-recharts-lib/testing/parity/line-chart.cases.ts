@@ -72,6 +72,8 @@ export const LINE_CHART_CASES: Record<string, ParityCase> = {
   hiddenAxes: { ...base, xAxes: [{ dataKey: 'name', hide: true }], yAxes: [{ hide: true, domain: [0, 200] }] },
   reversed: { ...base, yAxes: [{ reversed: true }] },
   numberX: { ...base, xAxes: [{ dataKey: 't', type: 'number' }] },
+  emptyText: { ...base, data: base.data.map((d, i) => (i === 1 ? { ...d, b: '' } : d)) },
+  textValue: { ...base, data: base.data.map((d, i) => (i === 1 ? { ...d, b: 'n/a' } : d)) },
   resized: { ...base, width: 450, height: 300 },
   newData: { ...base, data: data.map(d => ({ ...d, b: (d.b as number) * 3 })) },
   yAxisDataKey: { ...base, yAxes: [{ dataKey: 'g' }], lines: [{ dataKey: 'g' }, { dataKey: 'b' }] },

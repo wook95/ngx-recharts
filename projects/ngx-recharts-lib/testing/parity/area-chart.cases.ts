@@ -95,6 +95,7 @@ export const AREA_CHART_CASES: Record<string, AreaParityCase> = {
   stackWithOwnData: { ...base, areas: [{ dataKey: 'a', stackId: 's' }, { dataKey: 'b', stackId: 's', data: [...data].reverse().slice(0, 3) }] },
   numberX: { ...base, xAxes: [{ dataKey: 'c', type: 'number' }], data: data.map((d, i) => ({ ...d, c: [1, 3, 4, 6, 9][i] })) },
   numberXGap: { ...base, xAxes: [{ dataKey: 'c', type: 'number' }], data: data.map((d, i) => ({ ...d, c: [1, 3, null, 6, 9][i] })) },
+  emptyText: { ...base, data: data.map((d, i) => (i === 1 ? { ...d, a: '' } : d)) },
   numericTexts: { ...stacked, data: data.map(d => ({ ...d, a: String(d.a) })) },
   allNullConnected: { ...base, areas: stack('a', 'b').map(area => ({ ...area, connectNulls: true })), data: data.map(d => ({ ...d, a: null, b: null })) },
   duplicateNames: { ...stacked, data: data.map((d, i) => ({ ...d, name: i === 3 ? 'A' : d.name })) },

@@ -52,6 +52,16 @@ class ComposedHost { data = DATA; }
 class NumberXBarHost { data = [{ at: 1, v: 5 }, { at: null, v: 6 }, { at: 2, v: 7 }, { at: 4, v: 8 }]; }
 
 @Component({ standalone: true, imports, template: `
+  <ngx-bar-chart [data]="data" [width]="600" [height]="400">
+    <svg:g ngx-x-axis dataKey="month"></svg:g>
+    <svg:g ngx-bar dataKey="v" [stackId]="1"></svg:g><svg:g ngx-bar dataKey="w" stackId="1" [data]="own"></svg:g>
+  </ngx-bar-chart>` })
+class RepeatedNamesHost {
+  data = [{ month: 'A', v: 40 }, { month: 'B', v: 30 }, { month: 'A', v: 10 }];
+  own = [{ month: 'B', w: 5 }];
+}
+
+@Component({ standalone: true, imports, template: `
   <ngx-scatter-chart [data]="data" [width]="600" [height]="400">
     <svg:g ngx-x-axis dataKey="v" type="number"></svg:g><svg:g ngx-y-axis dataKey="w" type="number"></svg:g>
     <svg:g ngx-scatter [data]="data" [dataKey]="{ x: 'v', y: 'w' }"></svg:g>
@@ -362,6 +372,15 @@ describe('Cartesian charts place values where their axes say', () => {
     const step = (x.get('4')! - x.get('0')!) / 4;
     expect(num(rects[0], 'width')).toBe(Math.trunc(step * 0.8));
     expect(num(rects[2], 'x') - num(rects[0], 'x')).toBeCloseTo(3 * step, 0);
+  });
+
+  it('stacked bars with their own data keep every row of a repeated name', async () => {
+    const { all } = await render(RepeatedNamesHost);
+    const heights = bars(all).map(bar => num(bar, 'height'));
+    expect(heights[0] / heights[2]).toBeCloseTo(4, 1);
+    expect(heights[1] / heights[2]).toBeCloseTo(3, 1);
+    // stackId 1 and '1' are the same stack
+    expect(num(bars(all)[3], 'y') + heights[3]).toBeCloseTo(num(bars(all)[1], 'y'), 0);
   });
 
   it('tooltip rows have the color of their item', async () => {

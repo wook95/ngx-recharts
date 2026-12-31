@@ -14,9 +14,9 @@ export function getDataValue(item: ChartData, key: string): any {
   return (item as Record<string, any>)[key];
 }
 
-// Numbers may come as texts or dates, like in recharts
+// Numbers may come as texts or dates, like in recharts, where an empty text is zero
 function toNumber(value: unknown): number | null {
-  const isNumeric = typeof value === 'number' || value instanceof Date || (typeof value === 'string' && value.trim() !== '');
+  const isNumeric = typeof value === 'number' || value instanceof Date || typeof value === 'string';
   return isNumeric && isFinite(Number(value)) ? Number(value) : null;
 }
 

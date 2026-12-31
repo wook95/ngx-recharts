@@ -100,7 +100,7 @@ const { outputFiles } = await esbuild.build({
           </ScatterChart>);
       (window as any).show = (kind: string, name: string) =>
         kind === 'scatter' ? showScatter(SCATTER_CHART_CASES[name]) : kind === 'composed' ? showComposed(COMPOSED_CHART_CASES[name]) : kind === 'bar' ? showBar(BAR_CHART_CASES[name]) : kind === 'area' ? showArea(AREA_CHART_CASES[name]) : showLine(LINE_CHART_CASES[name]);
-      const toValue = (text: string) => (isNaN(Number(text)) ? text : Number(text));
+      const toValue = (text: string) => (text === '' || isNaN(Number(text)) ? text : Number(text));
       const num = (e: Element, k: string) => Number(e.getAttribute(k));
       const all = (s: string, p: ParentNode = document) => Array.from(p.querySelectorAll(s));
       const axis = (sel: string, along: 'x2' | 'y2') => all(sel).map(a => {
