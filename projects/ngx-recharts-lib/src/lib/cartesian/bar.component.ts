@@ -71,6 +71,7 @@ export interface BarRect {
           [attr.height]="bar.height"
           [class]="look.className"
           [style.opacity]="look.opacity"
+          [attr.fill-opacity]="bar.payload['fillOpacity']"
           [attr.fill]="look.fill ?? fill()"
           [attr.stroke]="look.stroke ?? stroke()"
           [attr.stroke-width]="look.strokeWidth ?? strokeWidth()"
@@ -93,6 +94,7 @@ export interface BarRect {
           [attr.height]="bar.height"
           [class]="look.className"
           [style.opacity]="look.opacity"
+          [attr.fill-opacity]="bar.payload['fillOpacity']"
           [attr.fill]="look.fill ?? fill()"
           [attr.stroke]="look.stroke ?? stroke()"
           [attr.stroke-width]="look.strokeWidth ?? strokeWidth()"
@@ -270,10 +272,16 @@ export class BarComponent implements OnDestroy {
   /** Middle of the bars with the numbers error bars start from */
   readonly errorPoints = computed((): ErrorBarPoint[] => this.bars().map(({ x, y, width, height, end, payload }) => ({ x: x + width / 2, y: y + height / 2, value: this.vertical() ? { x: end, y: null } : { x: null, y: end }, row: payload })));
 
+  /** The whole chart, seen from the plot area */
+  private readonly chartBox = computed(() => {
+    const { left, top } = this.responsiveService?.totalOffset() ?? this.margin();
+    return { x: -left, y: -top, width: this.dims.actualWidth(), height: this.dims.actualHeight() };
+  });
+
   readonly labelEntries = computed(() => this.bars().map(({ index, x, y, width, height, flipped, end, payload }) => ({ ...labelEntry(end, payload,
     !flipped ? { x, y, width, height }
       : this.vertical() ? { x: x + width, y, width: -width, height } : { x, y: y + height, width, height: -height },
-    this.dims.plotArea()), fill: this.looks()[index].fill })));
+    this.chartBox()), fill: this.looks()[index].fill })));
 
   private readonly cells = contentChildren(CellComponent);
   protected readonly looks = computed(() => this.resolvedData().map((row, index) => cellLook(this.cells()[index], row)));

@@ -310,6 +310,16 @@ export class ChartContainerComponent {
 
   /** Hovered row and the pointer's place along the value axis. The tooltip content is derived from it. */
   private readonly hover = computed<HoveredPlace | null>(() => {
+    const place = this.chosenPlace();
+    return place && { ...place, index: this.rowUpTo(place.index) };
+  });
+
+  /** The last row stands in for rows that are gone */
+  private rowUpTo(index: number): number {
+    return Math.min(index, this.categoryRows().length - 1);
+  }
+
+  private readonly chosenPlace = computed<HoveredPlace | null>(() => {
     const { trigger, active, defaultIndex } = this.tooltipConfig();
     const pointer = trigger === 'click' ? this.clicked() : this.pointer();
     if (pointer) return pointer;
@@ -362,7 +372,8 @@ export class ChartContainerComponent {
 
   protected onKeyDown({ key }: KeyboardEvent): void {
     if (!this.accessibilityLayer()) return;
-    const { index, active } = this.keyboard() ?? { index: 0, active: false };
+    const { index: chosen, active } = this.keyboard() ?? { index: 0, active: false };
+    const index = this.rowUpTo(chosen);
     if (key === 'Enter') {
       this.keyboard.set({ index, active: !active });
     } else if (key === 'ArrowRight' || key === 'ArrowLeft') {
@@ -413,10 +424,10 @@ export class ChartContainerComponent {
     };
   });
 
-  /** Hovered row of a polar chart, the last one when the data got shorter */
+  /** Hovered row of a polar chart */
   private readonly polarIndex = computed(() => {
     const hover = this.hover();
-    return hover ? Math.min(hover.index, this.rows().length - 1) : -1;
+    return hover?.index ?? -1;
   });
 
   /** Radars and radial bars show the row whose category is closest to the pointer */
@@ -547,9 +558,22 @@ export class ChartContainerComponent {
 
   /** A finger moves the tooltip like the mouse. The browser only reports the shape a touch began on, so look which one it is over. */
   protected onTouchMove({ touches: [touch] }: TouchEvent): void {
-    if (this.chartType() !== 'scatter' && !this.hasShapeTooltip() && this.tooltipConfig().shared !== false) return this.movePointer(this.inPlot(touch));
+    if (this.chartType() !== 'scatter' && !this.hasShapeTooltip() && this.tooltipConfig().shared !== false) {
+      const place = this.inPlot(touch);
+      // Outside of the plot the tooltip stays where it was
+      return this.isInPlot(place) ? this.movePointer(place) : undefined;
+    }
     const { clientX, clientY } = touch;
-    document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent('mouseenter', { clientX, clientY }));
+    const target = document.elementFromPoint(clientX, clientY);
+    if (target !== this.touched) this.touched?.dispatchEvent(new MouseEvent('mouseleave', { clientX, clientY }));
+    this.touched = target;
+    target?.dispatchEvent(new MouseEvent('mouseenter', { clientX, clientY }));
+  }
+
+  private touched: Element | null = null;
+
+  private isInPlot({ x, y }: { x: number; y: number }): boolean {
+    return x >= 0 && x <= this.plotWidth() && y >= 0 && y <= this.plotHeight();
   }
 
   private inPlot({ clientX, clientY }: { clientX: number; clientY: number }): { x: number; y: number } {
@@ -559,7 +583,7 @@ export class ChartContainerComponent {
   }
 
   private movePointer({ x, y }: { x: number; y: number }): void {
-    if (x < 0 || x > this.plotWidth() || y < 0 || y > this.plotHeight()) {
+    if (!this.isInPlot({ x, y })) {
       this.pointer.set(null);
       this._tooltipService?.hideTooltip();
       return;
