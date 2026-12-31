@@ -12,6 +12,9 @@ export interface TooltipState {
   itemId?: string;
 }
 
+/** Shape under the pointer with its place and content */
+export interface HoveredPoint { itemId: string; index: number; center?: () => { x: number; y: number } | null; payload?: () => any[] }
+
 @Injectable()
 export class TooltipService {
   // Tooltip state
@@ -22,7 +25,9 @@ export class TooltipService {
 
 
   /** The scatter point or bar under the pointer. Bars also tell their center inside the plot area. */
-  readonly hoveredPoint = signal<{ itemId: string; index: number; center?: () => { x: number; y: number } | null; payload?: () => any[] } | null>(null);
+  readonly hoveredPoint = signal<HoveredPoint | null>(null);
+  /** What an item would report if the pointer was on one of its shapes, by item id */
+  readonly pointAt = new Map<string, (index: number) => HoveredPoint>();
 
   /** Derived state that replaces the imperative one, so it follows data and size changes */
   private _source = signal<Signal<TooltipState | null> | null>(null);

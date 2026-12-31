@@ -37,7 +37,7 @@ export interface TooltipPayload {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="recharts-tooltip-wrapper" [style]="wrapperStyles()">
-      <div class="recharts-default-tooltip" [style]="contentStyles()">
+      <div class="recharts-default-tooltip" [style]="contentStyles()" [attr.role]="accessibilityLayer() ? 'status' : null" [attr.aria-live]="accessibilityLayer() ? 'assertive' : null">
         @if (displayLabel()) {
         <p class="recharts-tooltip-label" [style]="labelStyles()">
           {{ displayLabel() }}
@@ -161,14 +161,20 @@ export class TooltipComponent {
   cursor = input<boolean | Record<string, any> | any>(true);
   viewBox = input<TooltipViewBox | undefined>(undefined);
   allowEscapeViewBox = input<AllowEscapeViewBox>({ x: false, y: false });
-  position = input<{ x: number; y: number } | undefined>(undefined);
+  position = input<{ x?: number; y?: number } | undefined>(undefined);
   formatter = input<TooltipFormatter | undefined>(undefined);
   labelFormatter = input<LabelFormatter | undefined>(undefined);
   itemSorter = input<ItemSorter | undefined>(undefined);
   shared = input<boolean>(true);
+  defaultIndex = input<number | string | undefined>(undefined);
+  trigger = input<'hover' | 'click'>('hover');
+  axisId = input<string | number>(0);
+  reverseDirection = input<{ x?: boolean; y?: boolean }>({ x: false, y: false });
+  /** Announces changes to screen readers */
+  accessibilityLayer = input<boolean>(false);
   snapToDataPoint = input<boolean>(false);
   isAnimationActive = input<boolean>(true);
-  animationDuration = input<number>(1500);
+  animationDuration = input<number>(400);
   animationEasing = input<
     'ease' | 'ease-in' | 'ease-out' | 'ease-in-out' | 'linear'
   >('ease');
@@ -215,9 +221,7 @@ export class TooltipComponent {
 
   finalPosition = computed(() => {
     const fixedPos = this.position();
-    if (fixedPos) {
-      return fixedPos;
-    }
+    if (fixedPos?.x !== undefined && fixedPos.y !== undefined) return { x: fixedPos.x, y: fixedPos.y };
 
     const coord = this.coordinate();
     const offset = this.offset();
@@ -225,7 +229,7 @@ export class TooltipComponent {
     const allowEscape = this.allowEscapeViewBox();
 
     // recharts-style position calculation
-    return this.calculateTooltipPosition({
+    const { x, y } = this.calculateTooltipPosition({
       coordinate: coord,
       offset,
       tooltipWidth: this.tooltipWidth(),
@@ -233,6 +237,7 @@ export class TooltipComponent {
       viewBox,
       allowEscape,
     });
+    return { x: fixedPos?.x ?? x, y: fixedPos?.y ?? y };
   });
 
   private calculateTooltipPosition({
@@ -250,15 +255,16 @@ export class TooltipComponent {
     viewBox?: TooltipViewBox;
     allowEscape: AllowEscapeViewBox;
   }): { x: number; y: number } {
-    const place = (position: number, size: number, start?: number, length?: number, escape?: boolean) => {
-      const after = position + offset;
-      if (escape || start === undefined || length === undefined) return after;
+    const place = (position: number, size: number, start?: number, length?: number, escape?: boolean, reverse?: boolean) => {
+      const [before, after] = [position - size - offset, position + offset];
+      if (escape || start === undefined || length === undefined) return reverse ? before : after;
+      if (reverse) return Math.max(before < start ? after : before, start);
       const fits = after + size <= start + length;
-      return Math.max(fits ? after : position - size - offset, start);
+      return Math.max(fits ? after : before, start);
     };
     return {
-      x: place(coordinate.x, tooltipWidth, viewBox?.x, viewBox?.width, allowEscape.x),
-      y: place(coordinate.y, tooltipHeight, viewBox?.y, viewBox?.height, allowEscape.y),
+      x: place(coordinate.x, tooltipWidth, viewBox?.x, viewBox?.width, allowEscape.x, this.reverseDirection().x),
+      y: place(coordinate.y, tooltipHeight, viewBox?.y, viewBox?.height, allowEscape.y, this.reverseDirection().y),
     };
   }
 

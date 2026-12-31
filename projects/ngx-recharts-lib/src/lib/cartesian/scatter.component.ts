@@ -166,6 +166,7 @@ export class ScatterComponent implements OnDestroy {
   });
 
   constructor() {
+    this.tooltipService?.pointAt.set(this.itemId, index => ({ itemId: this.itemId, index }));
     effect(() => this.registryService?.replace(this.itemId, this.item()));
   }
 

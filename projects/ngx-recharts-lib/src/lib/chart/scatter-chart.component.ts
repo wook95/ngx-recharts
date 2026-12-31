@@ -56,6 +56,7 @@ import { CartesianLabelListContextService } from '../context/label-list-context.
         [margin]="margin()"
         [chartType]="'scatter'"
         [tooltip]="tooltip()"
+        [accessibilityLayer]="accessibilityLayer()"
         (containerClick)="chartClick.emit($event)"
         (containerMouseMove)="chartMouseMove.emit($event)"
         (containerMouseEnter)="chartMouseEnter.emit($event)"
@@ -106,6 +107,8 @@ export class ScatterChartComponent {
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
 
   // Tooltip configuration
+  /** The chart takes the focus, and the arrow keys move its tooltip from row to row */
+  accessibilityLayer = input<boolean>(true);
   /** Shows a tooltip with these settings, a ngx-tooltip in the chart wins over it */
   tooltip = input<TooltipConfig | undefined>(undefined);
 

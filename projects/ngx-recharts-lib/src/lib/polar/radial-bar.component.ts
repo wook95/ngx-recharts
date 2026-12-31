@@ -13,7 +13,7 @@ import { LabelListEntry } from '../context/label-list-context.service';
 import { OwnLabelsComponent } from '../component/own-label.component';
 import { PolarAxisService } from '../services/polar-axis.service';
 import { getBarSlot } from '../util/bar-slots';
-import { TooltipService } from '../services/tooltip.service';
+import { HoveredPoint, TooltipService } from '../services/tooltip.service';
 import { mathSign, polarToCartesian } from '../util/polar-utils';
 import { ChartMouseEvent } from '../core/event-types';
 import { SectorComponent } from '../shape/sector.component';
@@ -86,6 +86,7 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
   private readonly itemId = `radialBar-${RadialBarComponent.nextId++}`;
 
   constructor() {
+    this.tooltipService?.pointAt.set(this.itemId, index => this.pointAt(index));
     effect(() => {
       this.registryService?.replace(this.itemId, {
         id: this.itemId,
@@ -163,8 +164,12 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
 
   /** Tells the chart about the bar under the pointer, for tooltips with shared=false */
   private hover(index: number): void {
+    this.tooltipService?.hoveredPoint.set(this.pointAt(index));
+  }
+
+  private pointAt(index: number): HoveredPoint {
     const bar = () => this.bars()[index];
-    this.tooltipService?.hoveredPoint.set({
+    return {
       itemId: this.itemId,
       index,
       center: () => {
@@ -172,7 +177,7 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
         return !it || this.hide() ? null : polarToCartesian(this.centerX(), this.centerY(), (it.innerRadius + it.outerRadius) / 2, (it.startAngle + it.endAngle) / 2);
       },
       payload: () => (bar() ? [{ name: this.name() || this.dataKey(), value: bar().payload[this.dataKey()], dataKey: this.dataKey(), color: this.fill(), payload: bar().payload }] : []),
-    });
+    };
   }
 
   handleRadialBarMouseEnter(event: MouseEvent, barData: RadialBarEntry, index: number) {

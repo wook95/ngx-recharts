@@ -12,7 +12,7 @@ import {
 import { LABEL_LIST_HOST, labelEntry, LabelListHost } from '../component/label-list-host';
 import { OwnLabelsComponent } from '../component/own-label.component';
 import { LabelListEntry } from '../context/label-list-context.service';
-import { TooltipService } from '../services/tooltip.service';
+import { HoveredPoint, TooltipService } from '../services/tooltip.service';
 import { ChartMouseEvent } from '../core/event-types';
 import { ChartDataService } from '../services/chart-data.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
@@ -121,8 +121,12 @@ export class FunnelComponent implements OnDestroy, LabelListHost {
   }
 
   private hover(index: number): void {
+    this.tooltipService?.hoveredPoint.set(this.pointAt(index));
+  }
+
+  private pointAt(index: number): HoveredPoint {
     const segment = () => this.segments()[index];
-    this.tooltipService?.hoveredPoint.set({
+    return {
       itemId: this.itemId,
       index,
       center: () => {
@@ -130,7 +134,7 @@ export class FunnelComponent implements OnDestroy, LabelListHost {
         return !it || this.hide() ? null : { x: it.x + it.upperWidth / 2, y: it.y + it.height / 2 };
       },
       payload: () => (segment() ? [{ name: segment().name, value: segment().value, dataKey: this.dataKey(), color: this.fill(), payload: segment().payload }] : []),
-    });
+    };
   }
 
   handleFunnelMouseEnter(event: MouseEvent, segment: FunnelSegment, index: number) {
@@ -223,6 +227,7 @@ export class FunnelComponent implements OnDestroy, LabelListHost {
   );
 
   constructor() {
+    this.tooltipService?.pointAt.set(this.itemId, index => this.pointAt(index));
     effect(() => {
       this.registryService?.replace(this.itemId, {
         id: this.itemId,

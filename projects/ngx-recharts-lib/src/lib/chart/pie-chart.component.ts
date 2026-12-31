@@ -46,6 +46,7 @@ import { PolarLabelListContextService } from '../context/label-list-context.serv
         [width]="actualWidth()"
         [height]="actualHeight()"
         [tooltip]="tooltip()"
+        [accessibilityLayer]="accessibilityLayer()"
         (containerClick)="chartClick.emit($event)"
         (containerMouseMove)="chartMouseMove.emit($event)"
         (containerMouseEnter)="chartMouseEnter.emit($event)"
@@ -73,6 +74,8 @@ export class PieChartComponent {
   width = input<number>(400);
   height = input<number>(400);
   margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
+  /** The chart takes the focus, and the arrow keys move its tooltip from row to row */
+  accessibilityLayer = input<boolean>(true);
   /** Shows a tooltip with these settings, a ngx-tooltip in the chart wins over it */
   tooltip = input<TooltipConfig | undefined>(undefined);
   cx = input<number | string>('50%');

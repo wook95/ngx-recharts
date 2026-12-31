@@ -18,7 +18,7 @@ import { CellComponent, cellLook } from '../component/cell.component';
 import { LABEL_LIST_HOST, LabelListHost } from '../component/label-list-host';
 import { TextComponent } from '../component/text.component';
 import { LabelListEntry } from '../context/label-list-context.service';
-import { TooltipService } from '../services/tooltip.service';
+import { HoveredPoint, TooltipService } from '../services/tooltip.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 import { mathSign, polarToCartesian, resolvePercent } from '../util/polar-utils';
 
@@ -148,6 +148,7 @@ export class PieComponent implements OnDestroy, LabelListHost {
   cells = contentChildren(CellComponent);
 
   constructor() {
+    this.tooltipService?.pointAt.set(this.itemId, index => this.pointAt(index));
     effect(() => {
       if (this.registryService) {
         this.registryService.replace(this.itemId, {
@@ -268,8 +269,12 @@ export class PieComponent implements OnDestroy, LabelListHost {
   } as LabelListEntry)));
 
   private hover(index: number): void {
+    this.tooltipService?.hoveredPoint.set(this.pointAt(index));
+  }
+
+  private pointAt(index: number): HoveredPoint {
     const sector = () => this.sectors()[index];
-    this.tooltipService?.hoveredPoint.set({
+    return {
       itemId: this.itemId,
       index,
       center: () => {
@@ -277,7 +282,7 @@ export class PieComponent implements OnDestroy, LabelListHost {
         return !it || this.hide() ? null : polarToCartesian(this.resolvedCx(), this.resolvedCy(), (it.innerRadius + it.outerRadius) / 2, it.midAngle);
       },
       payload: () => (sector() ? [{ name: sector().name, value: sector().value, dataKey: this.dataKey(), payload: sector().payload }] : []),
-    });
+    };
   }
 
   handleSectorClick(event: MouseEvent, sectorData: any, index: number) {

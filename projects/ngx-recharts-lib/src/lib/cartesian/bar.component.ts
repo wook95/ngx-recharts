@@ -13,7 +13,7 @@ import { CellComponent, cellLook } from '../component/cell.component';
 import { LABEL_LIST_HOST, labelEntry } from '../component/label-list-host';
 import { OwnLabelsComponent } from '../component/own-label.component';
 import { ChartData, getValueRange } from '../core/types';
-import { TooltipService } from '../services/tooltip.service';
+import { HoveredPoint, TooltipService } from '../services/tooltip.service';
 import { ChartMouseEvent } from '../core/event-types';
 import { ScaleService } from '../services/scale.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
@@ -149,6 +149,7 @@ export class BarComponent implements OnDestroy {
   }));
 
   constructor() {
+    this.tooltipService?.pointAt?.set(this.itemId, index => this.pointAt(index));
     effect(() => {
       this.registryService?.replace(this.itemId, this.item());
     });
@@ -252,14 +253,18 @@ export class BarComponent implements OnDestroy {
   }
 
   protected hover(bar: BarRect | null) {
-    this.tooltipService?.hoveredPoint?.set(bar && {
+    this.tooltipService?.hoveredPoint?.set(bar && this.pointAt(bar.index));
+  }
+
+  private pointAt(index: number): HoveredPoint {
+    return {
       itemId: this.itemId,
-      index: bar.index,
+      index,
       center: () => {
-        const drawn = this.bars().find(({ index }) => index === bar.index);
+        const drawn = this.bars().find(bar => bar.index === index);
         return drawn ? { x: drawn.x + drawn.width / 2, y: drawn.y + drawn.height / 2 } : null;
       },
-    });
+    };
   }
 
   /** Middle of the bars with the numbers error bars start from */

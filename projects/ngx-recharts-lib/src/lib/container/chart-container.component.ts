@@ -18,13 +18,12 @@ import { DEFAULT_TOOLTIP_CONFIG, TooltipConfig } from '../core/tooltip-types';
 import { ChartMouseEvent } from '../core/event-types';
 import { ChartData, ChartMargin, getNullableNumericValue } from '../core/types';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
-import { TooltipService, TooltipState } from '../services/tooltip.service';
+import { HoveredPoint, TooltipService, TooltipState } from '../services/tooltip.service';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { SurfaceComponent } from './surface.component';
 import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
 import { GraphicalItemRegistryService, GraphicalItemInfo } from '../services/graphical-item-registry.service';
 import { ScaleService } from '../services/scale.service';
-import { TOOLTIP_HIT_TEST_STRATEGY, TooltipHitTestStrategy } from '../services/tooltip-hit-test-strategy';
 
 /** Texts and ranges like [10, 35] are shown as they are */
 const tooltipValue = (row: ChartData, key: string) => {
@@ -35,6 +34,9 @@ const tooltipValue = (row: ChartData, key: string) => {
 /** Bars are known by their fill, everything else by its stroke unless it has none */
 const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>
   (type !== 'bar' && stroke && stroke !== 'none' ? stroke : fill) || '#8884d8';
+
+/** Row under the pointer, its place along the value axis and in polar charts the pointer itself */
+interface HoveredPlace { index: number; at: number; point?: { x: number; y: number } }
 
 @Component({
   selector: 'ngx-chart-container',
@@ -49,8 +51,10 @@ const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>
       (mouseenter)="onMouseEnter($event)"
       (mouseleave)="onMouseLeave($event)"
       (click)="onClick($event)"
+      (focusin)="onFocus()"
+      (keydown)="onKeyDown($event)"
     >
-      <ngx-recharts-surface [width]="chartWidth()" [height]="chartHeight()">
+      <ngx-recharts-surface [width]="chartWidth()" [height]="chartHeight()" [accessibilityLayer]="accessibilityLayer()">
         <svg:g [attr.transform]="chartTransform()">
           <!-- Moves to the place of the tooltip among the items, which decides what it covers -->
           <svg:g #cursorLayer pointer-events="none">
@@ -94,6 +98,8 @@ const colorOf = ({ type, stroke, fill }: GraphicalItemInfo) =>
             [formatter]="tooltipConfig().formatter"
             [labelFormatter]="tooltipConfig().labelFormatter"
             [itemSorter]="tooltipConfig().itemSorter"
+            [reverseDirection]="tooltipConfig().reverseDirection"
+            [accessibilityLayer]="accessibilityLayer()"
             [shared]="tooltipConfig().shared"
             [snapToDataPoint]="tooltipConfig().snapToDataPoint"
             [isAnimationActive]="tooltipConfig().isAnimationActive"
@@ -130,7 +136,6 @@ export class ChartContainerComponent {
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private scaleService = inject(ScaleService);
   private readonly polarAxes = inject(PolarAxisService, { optional: true });
-  private hitTestStrategy = inject(TOOLTIP_HIT_TEST_STRATEGY, { optional: true }) as TooltipHitTestStrategy | null;
 
   protected get tooltipService(): TooltipService {
     if (!this._tooltipService) {
@@ -149,7 +154,6 @@ export class ChartContainerComponent {
     optional: true,
   });
   private axes = inject(CartesianAxisService, { optional: true });
-  private currentDataIndex = -1;
 
   // Chart-level event outputs
   containerClick = output<ChartMouseEvent>();
@@ -172,6 +176,8 @@ export class ChartContainerComponent {
   categoryKey = input<string>('name');
 
   // Tooltip configuration (recharts API)
+  /** The chart takes the focus, and the arrow keys move its tooltip from row to row */
+  accessibilityLayer = input<boolean>(true);
   /** Shows a tooltip without a ngx-tooltip in the chart */
   tooltip = input<TooltipConfig | undefined>(undefined);
   protected readonly hasTooltip = computed(() => !!this.tooltipComponent() || !!this.tooltip());
@@ -200,6 +206,11 @@ export class ChartContainerComponent {
         labelFormatter: child.labelFormatter(),
         itemSorter: child.itemSorter(),
         shared: child.shared(),
+        active: child.active(),
+        defaultIndex: child.defaultIndex(),
+        trigger: child.trigger(),
+        axisId: child.axisId(),
+        reverseDirection: child.reverseDirection(),
         snapToDataPoint: child.snapToDataPoint(),
         isAnimationActive: child.isAnimationActive(),
         animationDuration: child.animationDuration(),
@@ -297,11 +308,73 @@ export class ChartContainerComponent {
   });
 
   /** Hovered row and the pointer's place along the value axis. The tooltip content is derived from it. */
-  private readonly hover = signal<{ index: number; at: number; point?: { x: number; y: number } } | null>(null);
+  private readonly hover = computed<HoveredPlace | null>(() => {
+    const { trigger, active, defaultIndex } = this.tooltipConfig();
+    const pointer = trigger === 'click' ? this.clicked() : this.pointer();
+    if (pointer) return pointer;
+    const keyboard = this.keyboard();
+    if (keyboard?.active) return this.placeOf(keyboard.index);
+    if (this.lastPointer()) return active ? this.lastPointer() : null;
+    return defaultIndex === undefined ? null : this.placeOf(Number(defaultIndex));
+  });
+  private readonly pointer = signal<HoveredPlace | null>(null);
+  private readonly clicked = signal<HoveredPlace | null>(null);
+  /** Where the pointer was before it left */
+  private readonly lastPointer = signal<HoveredPlace | null>(null);
+  /** Row chosen with the arrow keys. Enter hides and shows its tooltip. */
+  private readonly keyboard = signal<{ index: number; active: boolean } | null>(null);
+
+  /** Shape with the tooltip in charts whose tooltip belongs to one shape */
+  private readonly shownPoint = computed<HoveredPoint | null>(() => {
+    const { trigger, active, defaultIndex } = this.tooltipConfig();
+    const point = trigger === 'click' ? this.clickedPoint() : this._tooltipService?.hoveredPoint?.();
+    if (point) return point;
+    const keyboard = this.keyboard();
+    // Of these charts recharts only has the arrow keys for scatters
+    if (keyboard?.active && this.chartType() === 'scatter') return this.firstPoint(keyboard.index);
+    if (this.lastPoint()) return active ? this.lastPoint() : null;
+    return defaultIndex === undefined ? null : this.firstPoint(Number(defaultIndex));
+  });
+  private readonly clickedPoint = signal<HoveredPoint | null>(null);
+  private readonly lastPoint = signal<HoveredPoint | null>(null);
+
+  private firstPoint(index: number): HoveredPoint | null {
+    const [item] = this.registryService?.visibleItems() ?? [];
+    return (item && this._tooltipService?.pointAt?.get(item.id)?.(index)) ?? null;
+  }
+
+  /** Rows the category axis of the tooltip is divided into */
+  private readonly categoryRows = computed<ChartData[]>(() =>
+    this.polarAxes ? this.rows() : this.axes?.rows(this.axes.categoryAxis(), this.tooltipAxisId()) ?? []);
+
+  /** A row without a pointer has its tooltip halfway up the chart */
+  private placeOf(index: number): HoveredPlace {
+    const [width, height] = [this.plotWidth(), this.plotHeight()];
+    if (this.polarAxes) return { index, at: 0, point: { x: width / 2 + Math.min(width, height) / 4, y: height / 2 } };
+    const { left, top } = this.plotOffset();
+    return { index, at: this.vertical() ? (this.chartWidth() - left) / 2 : (this.chartHeight() - top) / 2 };
+  }
+
+  protected onFocus(): void {
+    if (this.accessibilityLayer() && !this.keyboard()) this.keyboard.set({ index: 0, active: true });
+  }
+
+  protected onKeyDown({ key }: KeyboardEvent): void {
+    if (!this.accessibilityLayer()) return;
+    const { index, active } = this.keyboard() ?? { index: 0, active: false };
+    if (key === 'Enter') {
+      this.keyboard.set({ index, active: !active });
+    } else if (key === 'ArrowRight' || key === 'ArrowLeft') {
+      // In vertical charts the left arrow goes down, as in recharts
+      const isBackwards = !this.polarAxes && (this.vertical() || !!this.axes?.axis('x', this.tooltipAxisId())?.settings.reversed);
+      const next = index + ((key === 'ArrowRight') === isBackwards ? -1 : 1);
+      if (next >= 0 && next < this.categoryRows().length) this.keyboard.set({ index: next, active: true });
+    }
+  }
 
   /** Scatter charts show the point under the pointer, not a place on the x axis */
   private readonly pointTooltip = computed<TooltipState | null>(() => {
-    const hovered = this._tooltipService?.hoveredPoint?.();
+    const hovered = this.shownPoint();
     const items = this.registryService?.visibleItems() ?? [];
     const item = hovered && items.find(({ id }) => id === hovered.itemId);
     const row = item && (item.data ?? this.rows())[hovered.index];
@@ -324,7 +397,7 @@ export class ChartContainerComponent {
 
   /** shared=false: only the bar under the pointer */
   private readonly barTooltip = computed<TooltipState | null>(() => {
-    const hovered = this._tooltipService?.hoveredPoint?.();
+    const hovered = this.shownPoint();
     const center = hovered?.center?.();
     const item = this.registryService?.visibleItems().find(({ id }) => id === hovered?.itemId);
     const row = item && hovered && (item.data ?? this.axes?.rows(this.axes.categoryAxis(), this.axes.categoryAxisId(item)))?.[hovered.index];
@@ -363,7 +436,7 @@ export class ChartContainerComponent {
 
   /** Pies and funnels show the shape under the pointer, which tells its place and content itself */
   private readonly shapeTooltip = computed<TooltipState | null>(() => {
-    const hovered = this._tooltipService?.hoveredPoint?.();
+    const hovered = this.shownPoint();
     const center = hovered?.center?.();
     if (!hovered || !center) return null;
     const { left, top } = this.plotOffset();
@@ -416,9 +489,14 @@ export class ChartContainerComponent {
       },
     });
 
-    if (!this.hitTestStrategy) {
-      this._tooltipService?.connect(this.cartesianTooltip);
-    }
+    this._tooltipService?.connect(this.cartesianTooltip);
+
+    effect(() => {
+      const point = this._tooltipService?.hoveredPoint?.();
+      if (!point) return;
+      this.lastPoint.set(point);
+      this.keyboard.update(keyboard => keyboard && { ...keyboard, active: false });
+    });
 
     // A point that is no longer drawn never reports that the pointer left it
     effect(() => {
@@ -440,6 +518,8 @@ export class ChartContainerComponent {
 
   /** The category axis the pointer is matched against: the default axis, or the one of the first item if nothing uses it */
   private tooltipAxisId = computed(() => {
+    const chosen = this.tooltipConfig().axisId;
+    if (chosen !== undefined && String(chosen) !== '0') return chosen;
     const ids = (this.registryService?.visibleItems() ?? []).map(item => this.axes?.categoryAxisId(item) ?? 0);
     return ids.some(id => String(id) === '0') ? 0 : ids[0];
   });
@@ -485,8 +565,7 @@ export class ChartContainerComponent {
     const plotHeight = this.plotHeight();
 
     if (x < 0 || x > plotWidth || y < 0 || y > plotHeight) {
-      this.currentDataIndex = -1; // Reset index when leaving plot area
-      this.hover.set(null);
+      this.pointer.set(null);
       if (this._tooltipService) {
         this._tooltipService.hideTooltip();
       }
@@ -497,55 +576,19 @@ export class ChartContainerComponent {
 
     if (this.polarAxes) {
       const index = this.polarAxes.rowAt(x, y);
-      this.hover.set(index === null ? null : { index, at: 0, point: { x, y } });
+      this.point(index === null ? null : { index, at: 0, point: { x, y } });
       return;
     }
 
     // Find closest data point
-    const data = this.hitTestStrategy ? this.rows() : (this.axes?.rows(this.axes.categoryAxis(), this.tooltipAxisId()) ?? []);
+    const data = this.categoryRows();
     if (data.length === 0) {
-      return;
-    }
-
-    // Delegate to strategy if available
-    if (this.hitTestStrategy) {
-      const result = this.hitTestStrategy.hitTest(
-        event.clientX - rect.left,
-        event.clientY - rect.top,
-        {
-          data,
-          plotWidth,
-          plotHeight,
-          offsetLeft,
-          offsetTop,
-          chartType: this.chartType(),
-          registryItems: this.registryService?.visibleItems() ?? [],
-        }
-      );
-      if (result) {
-        const item = data[result.dataIndex];
-        if (item && this.currentDataIndex !== result.dataIndex) {
-          this.currentDataIndex = result.dataIndex;
-          const payload = this.generateTooltipPayload(item, () => result.dataIndex, result.dataIndex);
-          if (this._tooltipService) {
-            this._tooltipService.showTooltip(
-              result.coordinate,
-              payload,
-              result.activeLabel ?? String(item[this.categoryKey()] || '')
-            );
-          }
-        } else if (item) {
-          if (this._tooltipService) {
-            this._tooltipService.updatePosition(result.coordinate);
-          }
-        }
-      }
       return;
     }
 
     const [along, at] = this.vertical() ? [y, x] : [x, y];
     const index = this.nearestRow(along, data);
-    this.hover.set(index === -1 ? null : { index, at });
+    this.point(index === -1 ? null : { index, at });
   }
 
   /** Row whose position on the category axis is closest to the pointer, the first one when two are equally close */
@@ -570,6 +613,14 @@ export class ChartContainerComponent {
   private pointPayload(item: GraphicalItemInfo, row: ChartData): TooltipPayload[] {
     return this.axes!.pointValues(item, row)
       .map(value => ({ ...value, payload: row }));
+  }
+
+  /** The keys give way to the pointer */
+  private point(place: HoveredPlace | null): void {
+    this.pointer.set(place);
+    if (!place) return;
+    this.lastPointer.set(place);
+    this.keyboard.update(keyboard => keyboard && { ...keyboard, active: false });
   }
 
   private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number, index: number, only?: GraphicalItemInfo[]): TooltipPayload[] {
@@ -620,8 +671,7 @@ export class ChartContainerComponent {
   }
 
   onMouseLeave(event: MouseEvent) {
-    this.currentDataIndex = -1; // Reset data index
-    this.hover.set(null);
+    this.pointer.set(null);
     this._tooltipService?.hoveredPoint?.set(null);
     if (this._tooltipService) {
       this._tooltipService.hideTooltip();
@@ -636,6 +686,9 @@ export class ChartContainerComponent {
   }
 
   onClick(event: MouseEvent) {
+    if (this.pointer()) this.clicked.set(this.pointer());
+    const point = this._tooltipService?.hoveredPoint?.();
+    if (point) this.clickedPoint.set(point);
     const rect = this.elementRef.nativeElement.getBoundingClientRect();
     let offsetLeft = this.margin().left;
     let offsetTop = this.margin().top;

@@ -25,6 +25,8 @@ import { ResponsiveContainerService } from '../services/responsive-container.ser
       [attr.width]="width()"
       [attr.height]="height()"
       [attr.viewBox]="resolvedViewBox()"
+      [attr.role]="accessibilityLayer() ? 'application' : null"
+      [attr.tabindex]="accessibilityLayer() ? 0 : null"
       [style.width]="'100%'"
       [style.height]="'100%'"
       [style.display]="'block'"
@@ -67,6 +69,8 @@ export class SurfaceComponent {
   height = input<number>(0);
   viewBox = input<string | undefined>(undefined);
   className = input<string>('');
+  /** Lets the chart take the focus */
+  accessibilityLayer = input<boolean>(false);
   title = input<string | undefined>(undefined);
   desc = input<string | undefined>(undefined);
 
