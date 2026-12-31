@@ -369,7 +369,7 @@ describe('Cartesian charts place values where their axes say', () => {
     const { all, x } = await render(NumberXBarHost);
     const rects = bars(all);
     expect(rects.length).toBe(3);
-    const step = (x.get('4')! - x.get('0')!) / 4;
+    const step = (x.get('4')! - x.get('2')!) / 2;
     expect(num(rects[0], 'width')).toBe(Math.trunc(step * 0.8));
     expect(num(rects[2], 'x') - num(rects[0], 'x')).toBeCloseTo(3 * step, 0);
   });

@@ -4,7 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { AxisOrientation, AxisType } from '../core/axis-types';
+import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
 import { ChartData } from '../core/types';
 import { CartesianAxisComponent } from './cartesian-axis.component';
 
@@ -62,7 +62,7 @@ export class XAxisComponent {
   tickCount = input<number>(5);
   /** Values to show instead of calculated ones */
   ticks = input<(string | number)[]>();
-  tickFormatter = input<(value: any) => string>();
+  tickFormatter = input<(value: any, index: number) => string>();
   label = input<string>();
   unit = input<string>();
   /** Name of the values in the tooltip of a scatter, the data key unless given */
@@ -77,7 +77,7 @@ export class XAxisComponent {
   tickLine = input<boolean | object>(true);
   tickSize = input<number>(6);
   mirror = input<boolean>(false);
-  interval = input<'preserveStart' | 'preserveEnd' | 'preserveStartEnd' | number>('preserveEnd');
+  interval = input<AxisInterval>('preserveEnd');
   minTickGap = input<number>(5);
 
   // Extended axis inputs
@@ -85,7 +85,7 @@ export class XAxisComponent {
   domain = input<[number | string, number | string] | undefined>(undefined);
   allowDecimals = input<boolean>(true);
   allowDataOverflow = input<boolean>(false);
-  scale = input<string>('auto');
+  scale = input<AxisScale>('auto');
   padding = input<{ left: number; right: number }>({ left: 0, right: 0 });
   protected axisPadding = computed((): [number, number] => [this.padding().left, this.padding().right]);
   reversed = input<boolean>(false);

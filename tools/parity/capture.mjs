@@ -204,7 +204,10 @@ try {
     const page = await open();
     for (let next = queue.shift(); next; next = queue.shift()) {
       const [kind, name] = next;
-      reference[kind][name] = await measure(page, kind, name);
+      // recharts remembers text sizes without their font, so axes in another font need a page of their own
+      const own = kind === 'axis' ? await open() : page;
+      reference[kind][name] = await measure(own, kind, name);
+      if (own !== page) await own.close();
     }
   }));
 } finally {

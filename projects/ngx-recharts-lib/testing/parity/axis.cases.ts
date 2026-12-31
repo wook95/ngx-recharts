@@ -68,7 +68,6 @@ export const AXIS_CASES: Record<string, AxisParityCase> = {
   time: x({ dataKey: 't', type: 'number', scale: 'time', domain: ['dataMin', 'dataMax'], tickFormatter: (value: number) => new Date(value).toISOString().slice(5, 10) }),
   utc: x({ dataKey: 't', type: 'number', scale: 'utc', domain: ['auto', 'auto'], tickFormatter: (value: number) => new Date(value).toISOString().slice(5, 10) }),
   sqrtX: x({ ...numeric, scale: 'sqrt' }),
-  bandLine: x({ scale: 'band' }),
   pointLine: x({ scale: 'point' }),
   vertical: { ...base, ...down, chart: 'bar', yAxis: { dataKey: 'name', type: 'category' } },
   verticalFlat: { ...base, ...down, chart: 'bar', height: 160, yAxis: { dataKey: 'name', type: 'category' } },

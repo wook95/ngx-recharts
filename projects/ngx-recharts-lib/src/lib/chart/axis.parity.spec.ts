@@ -62,13 +62,34 @@ function expectMatchesReference(svg: SVGSVGElement, name: string) {
   expectClose(grid, reference.grid, `${name} grid`);
 
   const lines = query(svg, '.recharts-line-curve').map(path => pathPoints(path.getAttribute('d')!, (x, y) => absolute(path, x, y)));
-  expectClose(lines, reference.lines.map((d: string) => pathPoints(d)), `${name} lines`);
+  expectClose(lines, reference.lines.map((d: string | null) => pathPoints(d ?? '')), `${name} lines`);
   const bars = query(svg, 'g[ngx-bar]')
     .map(group => query(group, '.recharts-bar-rectangle').map(rect =>
       [...absolute(rect, attr(rect, 'x'), attr(rect, 'y')), attr(rect, 'width'), attr(rect, 'height')]))
     .filter(rects => rects.length > 0);
   expectClose(bars, reference.bars, `${name} bars`);
 }
+
+// recharts 3.3.0 puts the ticks of scale="band" 2px behind the start of the band, away from their points
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LineChartComponent, LineComponent, XAxisComponent],
+  template: `<ngx-line-chart [data]="data" [width]="600" [height]="300">
+    <svg:g ngx-x-axis dataKey="name" scale="band"></svg:g><svg:g ngx-line dataKey="a"></svg:g></ngx-line-chart>`,
+})
+class BandHost { data = [{ name: 'A', a: 1 }, { name: 'B', a: 3 }, { name: 'C', a: 2 }]; }
+
+describe('Line chart with scale="band"', () => {
+  it('puts every tick under its point in the middle of the band', async () => {
+    const fixture = TestBed.createComponent(BandHost);
+    await settle(fixture);
+    const svg = svgOf(fixture);
+    const dots = query(svg, '.recharts-line-dot').map(dot => absolute(dot, attr(dot, 'cx'), 0)[0]);
+    expectClose(dots, [103.3, 300, 496.7], 'dots');
+    expectClose(query(svg, '.recharts-cartesian-axis-tick').map(tick => absolute(tick, 0, 0)[0]), dots, 'ticks');
+  });
+});
 
 describe('Axis and grid parity with recharts 3.3.0', () => {
   for (const name of Object.keys(AXIS_CASES)) {

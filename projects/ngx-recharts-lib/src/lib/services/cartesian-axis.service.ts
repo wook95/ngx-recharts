@@ -1,7 +1,8 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { createTextMeasure, getAngledWidth, getVisibleTicks } from '../util/visible-ticks';
 import { ScaleLinear } from 'd3-scale';
 import { stack as d3Stack } from 'd3-shape';
-import { AxisOrientation, AxisType } from '../core/axis-types';
+import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
 import { ChartData, getNullableNumericValue, getNumericDataValue, getValueRange } from '../core/types';
 import { getD3StackOffset } from '../shared/d3-helpers';
 import { AxisDomainInput, DEFAULT_NUMBER_DOMAIN, NumberDomain, resolveNumberDomain } from '../util/axis-domain';
@@ -31,6 +32,15 @@ export interface CartesianAxisSettings {
   reversed: boolean;
   /** Space kept free at the low and high end of the range, in pixels */
   padding: [number, number];
+  scale: AxisScale;
+  /** Values to show instead of calculated ones */
+  ticks?: (string | number)[];
+  /** false leaves out all ticks */
+  tick: boolean;
+  interval: AxisInterval;
+  minTickGap: number;
+  tickFormatter?: (value: any, index: number) => string;
+  angle: number;
 }
 
 /** What a z axis was given. It sizes the points of the scatters on it. */
@@ -69,6 +79,11 @@ const IMPLICIT_AXIS = {
   allowDataOverflow: false,
   reversed: false,
   padding: [0, 0] as [number, number],
+  scale: 'auto',
+  tick: true,
+  interval: 'preserveEnd' as const,
+  minTickGap: 5,
+  angle: 0,
 };
 /** Used when the chart has no axis component for an id, same as recharts. */
 const IMPLICIT_AXES: Record<'x' | 'y', CartesianAxisSettings> = {
@@ -202,6 +217,29 @@ export class CartesianAxisService {
 
   axis(axis: 'x' | 'y', id?: AxisId): ResolvedAxis | undefined {
     return this.axes().get(keyOf(axis, id));
+  }
+
+  /** Ticks whose texts have room, measured in the font of an element. The axis and the grid lines share them. */
+  visibleTicks(type: 'x' | 'y', id: AxisId | undefined, element: Element): ResolvedAxis['ticks'] {
+    const axis = this.axis(type, id);
+    if (!axis?.settings.tick) return [];
+    const { interval, minTickGap, tickFormatter, unit, angle } = axis.settings;
+    const measure = createTextMeasure(element);
+    // Texts may use the whole width of the chart, not only the plot area
+    const { left, right, top, bottom } = this.layout.totalOffset();
+    const [start, end] = type === 'x' ? [-left, this.layout.plotWidth() + right] : [-top, this.layout.plotHeight() + bottom];
+    return getVisibleTicks(axis.ticks, {
+      interval: measure ? interval : typeof interval === 'number' ? interval : 0,
+      minTickGap,
+      start,
+      end,
+      sizeOf: (value, index) => {
+        const size = measure!(String(tickFormatter ? tickFormatter(value, index) : value));
+        if (type === 'y') return size.height;
+        const unitSize = unit ? measure!(unit) : { width: 0, height: 0 };
+        return getAngledWidth({ width: size.width + unitSize.width, height: size.height + unitSize.height }, angle);
+      },
+    });
   }
 
   /**
@@ -370,7 +408,8 @@ export class CartesianAxisService {
 
     const range = this.range(settings);
     const { dataKey } = settings;
-    const bands = this.usesBands();
+    // Any other name is a point scale in recharts too
+    const bands = settings.scale === 'auto' ? this.usesBands() : settings.scale === 'band';
     const nameKey = settings.axis === this.categoryAxis() ? this.sharedBandKey(settings.axisId) : undefined;
     const places = nameKey ? new Map(rows.map((row, index) => [nameOf(row, nameKey), index])) : undefined;
 
@@ -403,7 +442,10 @@ export class CartesianAxisService {
       domain: values as any,
       range,
       scale,
-      ticks: values.map((value, index) => ({ value, coordinate: coordinateAt(index) })),
+      ticks: (settings.ticks ?? values).flatMap((value, index) => {
+        const coordinate = settings.ticks ? scale(value) : coordinateAt(index);
+        return coordinate === undefined ? [] : [{ value, coordinate }];
+      }),
       bandwidth,
       position: (row, index) => {
         const place = places ? places.get(nameOf(row, nameKey!)) : index;
@@ -415,8 +457,12 @@ export class CartesianAxisService {
   /** @param item the item to scale on its own, with independent y domains */
   private resolveNumber(settings: CartesianAxisSettings, item?: { stackId?: string }): ResolvedAxis | undefined {
     const independent = settings.axis === this.valueAxis() && this.chartData.yDomainMode() === 'independent';
+    // Along the categories, a number axis that knows no data key counts the rows
+    const countsRows = settings.axis === this.categoryAxis() && !settings.dataKey && this.chartData.chartType() !== 'scatter';
+    if (countsRows) return this.resolveRowNumbers(settings);
     const dataDomain = independent && !settings.dataKey ? undefined : this.dataDomain(settings, item);
-    const definition = settings.domain ?? DEFAULT_NUMBER_DOMAIN;
+    const ownTicks = settings.ticks?.map(Number).filter(tick => !isNaN(tick)) ?? [];
+    const definition = settings.domain ?? (ownTicks.length ? [Math.min(...ownTicks), Math.max(...ownTicks)] as NumberDomain : DEFAULT_NUMBER_DOMAIN);
     const domain = this.isExpanded(settings, item)
       ? [0, 1] as NumberDomain
       : resolveNumberDomain(definition, dataDomain, settings.allowDataOverflow);
@@ -424,7 +470,9 @@ export class CartesianAxisService {
 
     const { tickCount, allowDecimals } = settings;
     const hasAuto = definition.includes('auto');
-    const values = !tickCount ? [] : hasAuto
+    // recharts rounds ticks only when it picks the scale itself
+    const isLinear = settings.scale === 'auto';
+    const values = !tickCount || !isLinear ? [] : hasAuto
       ? getNiceTickValues(domain, tickCount, allowDecimals)
       : getTickValuesFixedDomain(domain, tickCount, allowDecimals);
     // Rounded ticks can lie outside of the data, the scale has to include them
@@ -433,7 +481,12 @@ export class CartesianAxisService {
       : domain;
 
     const range = this.range(settings);
-    const scale = this.scales.createLinearScale(scaleDomain, range);
+    const scale = this.scales.createNumberScale(settings.scale, scaleDomain, range);
+    const shown: (string | number)[] = settings.ticks ?? (isLinear ? values
+      // Other scales show the values of the rows along the categories
+      : settings.axis === this.categoryAxis() && settings.dataKey
+        ? this.rowsOf(settings).flatMap(row => getNullableNumericValue(row, settings.dataKey!) ?? [])
+        : scale.ticks?.(tickCount).map(Number) ?? scale.domain());
     return {
       axisId: String(settings.axisId),
       type: settings.axis,
@@ -444,11 +497,33 @@ export class CartesianAxisService {
       domain: scaleDomain,
       range,
       scale,
-      ticks: values.map(value => ({ value, coordinate: scale(value) })),
+      ticks: shown.map(value => ({ value, coordinate: scale(value as number) })).filter(tick => !isNaN(tick.coordinate)),
       position: row => {
         const value = settings.dataKey ? getNullableNumericValue(row, settings.dataKey) : null;
         return value === null ? null : scale(value);
       },
+    };
+  }
+
+  /** The rows have no value on such an axis, so nothing is drawn along it */
+  private resolveRowNumbers(settings: CartesianAxisSettings): ResolvedAxis | undefined {
+    const count = this.rowsOf(settings).length;
+    if (!count) return undefined;
+    const range = this.range(settings);
+    const domain: NumberDomain = [0, count - 1];
+    const scale = this.scales.createNumberScale(settings.scale, domain, range);
+    const shown = settings.ticks ?? scale.ticks(settings.tickCount);
+    return {
+      axisId: String(settings.axisId),
+      type: settings.axis,
+      settings,
+      orientation: settings.orientation,
+      allowDataOverflow: settings.allowDataOverflow,
+      domain,
+      range,
+      scale,
+      ticks: shown.map(value => ({ value, coordinate: scale(value as number) })).filter(tick => !isNaN(tick.coordinate)),
+      position: () => null,
     };
   }
 

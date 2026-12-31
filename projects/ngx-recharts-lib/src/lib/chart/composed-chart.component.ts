@@ -116,7 +116,7 @@ export class ComposedChartComponent {
   height = input<number>(400);
   /** 'vertical' runs the categories down the y axis and the values along the x axis */
   layoutType = input<CartesianLayout>('horizontal', { alias: 'layout' });
-  margin = input<ChartMargin>({ top: 10, right: 5, bottom: 5, left: 5 });
+  margin = input<ChartMargin>({ top: 5, right: 5, bottom: 5, left: 5 });
   tooltip = input<TooltipConfig>({});
 
   actualWidth = computed(() => {

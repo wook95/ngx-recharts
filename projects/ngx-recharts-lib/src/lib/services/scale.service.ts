@@ -1,8 +1,16 @@
 import { Injectable } from '@angular/core';
-import { scaleLinear, scaleBand, scaleTime, ScaleLinear, ScaleBand, ScaleTime } from 'd3-scale';
+import {
+  scaleBand, scaleIdentity, scaleLinear, scaleLog, scalePow, scaleRadial, scaleSqrt, scaleSymlog, scaleTime, scaleUtc, ScaleLinear, ScaleBand, ScaleTime,
+} from 'd3-scale';
+import { AxisScale } from '../core/axis-types';
 import { ChartData, getNumericDataValue } from '../core/types';
 
 export type Scale = ScaleLinear<number, number> | ScaleBand<string> | ScaleTime<number, number>;
+
+const NUMBER_SCALES: Record<string, () => any> = {
+  auto: scaleLinear, linear: scaleLinear, log: scaleLog, pow: scalePow, sqrt: scaleSqrt, symlog: scaleSymlog,
+  radial: scaleRadial, identity: scaleIdentity, time: scaleTime, utc: scaleUtc,
+};
 
 @Injectable({
   providedIn: 'root'
@@ -13,6 +21,12 @@ export class ScaleService {
     return scaleLinear()
       .domain(domain)
       .range(range);
+  }
+
+  /** Scale of a number axis. It is called like a linear scale, whatever its kind. */
+  createNumberScale(scale: AxisScale, domain: [number, number], range: [number, number]): ScaleLinear<number, number> {
+    const created = typeof scale === 'function' ? scale.copy() : (NUMBER_SCALES[scale] ?? scaleLinear)();
+    return created.domain(domain).range(range);
   }
 
   createBandScale(domain: string[], range: [number, number]): ScaleBand<string> {

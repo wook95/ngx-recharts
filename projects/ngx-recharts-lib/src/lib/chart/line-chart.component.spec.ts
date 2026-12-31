@@ -50,11 +50,11 @@ describe('LineChartComponent', () => {
       expect(fixture.componentInstance.height()).toBe(500);
     });
 
-    it('should default margin to { top: 10, right: 5, bottom: 5, left: 5 }', () => {
+    it('should default margin to { top: 5, right: 5, bottom: 5, left: 5 }', () => {
       const fixture = TestBed.createComponent(LineChartComponent);
       fixture.componentRef.setInput('data', SAMPLE_DATA);
       fixture.detectChanges();
-      expect(fixture.componentInstance.margin()).toEqual({ top: 10, right: 5, bottom: 5, left: 5 });
+      expect(fixture.componentInstance.margin()).toEqual({ top: 5, right: 5, bottom: 5, left: 5 });
     });
 
     it('should accept a custom margin input', () => {

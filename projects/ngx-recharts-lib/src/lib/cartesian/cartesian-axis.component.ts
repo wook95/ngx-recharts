@@ -1,4 +1,5 @@
 import {
+  ElementRef,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -7,7 +8,7 @@ import {
   input,
   OnDestroy,
 } from '@angular/core';
-import { AxisOrientation, AxisType } from '../core/axis-types';
+import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
 import { ChartData } from '../core/types';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 import { ScaleService } from '../services/scale.service';
@@ -70,7 +71,7 @@ export interface ViewBox {
           [attr.fill]="textStyle().fill"
           [attr.transform]="angle() !== 0 ? 'rotate(' + angle() + ', ' + (textPosition().x + dx()) + ', ' + (textPosition().y + dy()) + ')' : null"
         >
-          {{ formatTick(tick.value) }}
+          {{ formatTick(tick.value, $index) }}
         </svg:text>
         }
       </svg:g>
@@ -102,6 +103,7 @@ export class CartesianAxisComponent implements OnDestroy {
   private axisService = inject(CartesianAxisService, { optional: true });
 
   private static nextId = 0;
+  private readonly element: Element = inject(ElementRef).nativeElement;
   private readonly instanceId = `axis-${CartesianAxisComponent.nextId++}`;
 
   // Recharts CartesianAxis API
@@ -115,9 +117,7 @@ export class CartesianAxisComponent implements OnDestroy {
   tickLine = input<boolean | object>(true);
   minTickGap = input<number>(5);
   tickSize = input<number>(6);
-  interval = input<
-    'preserveStart' | 'preserveEnd' | 'preserveStartEnd' | number
-  >('preserveEnd');
+  interval = input<AxisInterval>('preserveEnd');
   tick = input<boolean | object>(true);
   label = input<string | number>();
   mirror = input<boolean>(false);
@@ -129,7 +129,7 @@ export class CartesianAxisComponent implements OnDestroy {
   tickCount = input<number>(5);
   /** Values to show instead of calculated ones */
   ticksInput = input<(string | number)[]>(undefined, { alias: 'ticks' });
-  tickFormatter = input<(value: any) => string>();
+  tickFormatter = input<(value: any, index: number) => string>();
   unit = input<string>();
   name = input<string>();
   hide = input<boolean>(false);
@@ -145,7 +145,7 @@ export class CartesianAxisComponent implements OnDestroy {
   domain = input<[number | string, number | string] | undefined>(undefined);
   allowDecimals = input<boolean>(true);
   allowDataOverflow = input<boolean>(false);
-  scale = input<string>('auto');
+  scale = input<AxisScale>('auto');
   reversed = input<boolean>(false);
   angle = input<number>(0);
   dx = input<number>(0);
@@ -181,6 +181,13 @@ export class CartesianAxisComponent implements OnDestroy {
         allowDataOverflow: this.allowDataOverflow(),
         reversed: this.reversed(),
         padding: this.axisPadding(),
+        scale: this.scale(),
+        ticks: this.ticksInput(),
+        tick: this.tick() !== false,
+        interval: this.interval(),
+        minTickGap: this.minTickGap(),
+        tickFormatter: this.tickFormatter(),
+        angle: this.angle(),
       });
     });
   }
@@ -297,6 +304,8 @@ export class CartesianAxisComponent implements OnDestroy {
 
   // Filtered ticks based on interval
   filteredTicks = computed(() => {
+    if (this.axisService) return this.axisService.visibleTicks(this.axisDirection(), this.axisId(), this.element);
+
     const allTicks = this.ticks();
     const interval = this.interval();
 
@@ -304,7 +313,7 @@ export class CartesianAxisComponent implements OnDestroy {
       return allTicks.filter((_, index) => index % (interval + 1) === 0);
     }
 
-    // For preserveStart/End logic, return all ticks for now
+    // Outside of a chart there is no room to share, all ticks stay
     return allTicks;
   });
 
@@ -438,13 +447,9 @@ export class CartesianAxisComponent implements OnDestroy {
     }
   }
 
-  formatTick(value: any): string {
+  formatTick(value: any, index = 0): string {
     const formatter = this.tickFormatter();
-    if (formatter) {
-      return formatter(value);
-    }
-    const unitStr = this.unit();
-    return unitStr ? `${value}${unitStr}` : String(value);
+    return `${formatter ? formatter(value, index) : value}${this.unit() ?? ''}`;
   }
 
   private boxSize = computed(() => this.axisSize() ?? (this.axisDirection() === 'x' ? 30 : 60));

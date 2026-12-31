@@ -3,8 +3,7 @@ import {
   Component,
   computed,
   inject,
-  input,
-} from '@angular/core';
+  input, ElementRef } from '@angular/core';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 
@@ -62,6 +61,7 @@ export class CartesianGridComponent {
     optional: true,
   });
 
+  private readonly element: Element = inject(ElementRef).nativeElement;
   private axisService = inject(CartesianAxisService, { optional: true });
 
   // Recharts API inputs
@@ -113,6 +113,11 @@ export class CartesianGridComponent {
     return plotHeight > 0 ? plotHeight : inputHeight > 0 ? inputHeight : 300;
   });
 
+  private linesOf(axis: 'x' | 'y', id: string | number, size: number): number[] {
+    const lines = this.axisService!.visibleTicks(axis, id, this.element).map(tick => tick.coordinate);
+    return this.syncWithTicks() ? lines : [...lines, ...[0, size].filter(edge => !lines.includes(edge))];
+  }
+
   // Computed grid coordinates
   computedHorizontalPoints = computed(() => {
     const generator = this.horizontalCoordinatesGenerator();
@@ -128,8 +133,7 @@ export class CartesianGridComponent {
       return explicitPoints;
     }
 
-    const ticks = this.axisService?.axis('y', this.yAxisId())?.ticks;
-    if (ticks?.length) return ticks.map(tick => tick.coordinate);
+    if (this.axisService) return this.linesOf('y', this.yAxisId(), height);
 
     // Default: 5 horizontal lines
     const points = [];
@@ -153,8 +157,7 @@ export class CartesianGridComponent {
       return explicitPoints;
     }
 
-    const ticks = this.axisService?.axis('x', this.xAxisId())?.ticks;
-    if (ticks?.length) return ticks.map(tick => tick.coordinate);
+    if (this.axisService) return this.linesOf('x', this.xAxisId(), width);
 
     // Default: 5 vertical lines
     const points = [];
