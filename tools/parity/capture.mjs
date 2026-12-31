@@ -30,7 +30,7 @@ const { outputFiles } = await esbuild.build({
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
-      import { Legend, AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine } from 'recharts';
+      import { LabelList, Legend, AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine } from 'recharts';
       import { LINE_CHART_CASES, HOVER_FRACTIONS } from './line-chart.cases';
       import { AREA_CHART_CASES } from './area-chart.cases';
       import { BAR_CHART_CASES } from './bar-chart.cases';
@@ -81,11 +81,14 @@ const { outputFiles } = await esbuild.build({
           <Chart width={c.width} height={c.height} data={c.data} layout={c.layout} margin={c.margin}>
             <XAxis {...c.xAxis} />
             <YAxis {...c.yAxis} />
-            {c.parts.map(({ is, errorBars, ...inputs }: any, i: number) => {
+            {c.parts.map(({ is, errorBars, labelLists, ...inputs }: any, i: number) => {
               const Part = kinds[is];
               const props = is.startsWith('Reference') || is === 'Legend' ? inputs : { isAnimationActive: false, ...inputs };
-              return errorBars
-                ? <Part key={i} {...props}>{errorBars.map((bar: any, j: number) => <ErrorBar key={j} isAnimationActive={false} {...bar} />)}</Part>
+              return errorBars || labelLists
+                ? <Part key={i} {...props}>
+                    {errorBars?.map((bar: any, j: number) => <ErrorBar key={'e' + j} isAnimationActive={false} {...bar} />)}
+                    {labelLists?.map((list: any, j: number) => <LabelList key={'l' + j} {...list} />)}
+                  </Part>
                 : <Part key={i} {...props} />;
             })}
             <Probe />
@@ -117,7 +120,12 @@ const { outputFiles } = await esbuild.build({
           const icon = item.querySelector('svg path, svg line, svg circle, svg rect');
           return { text: text.textContent!.trim(), color: getComputedStyle(text).color, textBox: boxOf(text), icon: boxOf(icon), fill: icon && getComputedStyle(icon).fill, stroke: icon && getComputedStyle(icon).stroke };
         });
-        return { parts: parts(), ...(legend.length ? { legend } : {}), tooltip: visible ? { label: wrapper!.querySelector('.recharts-tooltip-label')?.textContent ?? '', items: Array.from(wrapper!.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(i => [i.textContent, getComputedStyle(i).color]) } : null };
+        const labels = Array.from(document.querySelectorAll<SVGTextElement>('.recharts-wrapper > .recharts-surface text.recharts-label')).map(text => {
+          const origin = document.querySelector('.recharts-wrapper > .recharts-surface')!.getBoundingClientRect();
+          const box = text.getBoundingClientRect();
+          return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };
+        });
+        return { parts: parts(), ...(labels.length ? { labels } : {}), ...(legend.length ? { legend } : {}), tooltip: visible ? { label: wrapper!.querySelector('.recharts-tooltip-label')?.textContent ?? '', items: Array.from(wrapper!.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(i => [i.textContent, getComputedStyle(i).color]) } : null };
       };
       (window as any).hoverOf = (name: string) => PARTS_CASES[name].hover;
       const showLine = (c: any) => render(
@@ -246,7 +254,7 @@ try {
         await page.waitForTimeout(80);
         hover.push(await page.evaluate(() => window.measureParts()));
       }
-      return { plot, xAxes, yAxes, parts: still.parts, ...(still.legend ? { legend: still.legend } : {}), hover };
+      return { plot, xAxes, yAxes, parts: still.parts, ...(still.labels ? { labels: still.labels } : {}), ...(still.legend ? { legend: still.legend } : {}), hover };
     }
     const { bars, lines, dots, areas, curves, areaDots, symbols, scatterLines, grid, texts, ...still } = await page.evaluate(() => window.measure());
     if (kind === 'axis') return { ...still, texts, grid, bars, lines };

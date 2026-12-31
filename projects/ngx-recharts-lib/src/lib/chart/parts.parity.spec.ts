@@ -14,6 +14,7 @@ import { ReferenceLineComponent } from '../cartesian/reference-line.component';
 import { ScatterComponent } from '../cartesian/scatter.component';
 import { XAxisComponent } from '../cartesian/x-axis.component';
 import { YAxisComponent } from '../cartesian/y-axis.component';
+import { LabelListComponent } from '../component/label-list.component';
 import { LegendComponent } from '../component/legend.component';
 import { TooltipComponent } from '../component/tooltip.component';
 import { AreaChartComponent } from './area-chart.component';
@@ -34,17 +35,18 @@ const KINDS = {
 
 /** Binds only the inputs a case gives, so the defaults are compared too */
 function hostOf(c: PartsParityCase): Type<unknown> {
-  const bind = (path: string, inputs: Record<string, any>) => Object.keys(inputs).filter(key => key !== 'is' && key !== 'errorBars').map(key => `[${key}]="${path}['${key}']"`).join(' ');
+  const bind = (path: string, inputs: Record<string, any>) => Object.keys(inputs).filter(key => key !== 'is' && key !== 'errorBars' && key !== 'labelLists').map(key => `[${key}]="${path}['${key}']"`).join(' ');
   const parts = c.parts.map((part, i) => part.is === 'Legend'
     ? `<ngx-legend ${bind(`$any(c.parts[${i}])`, part)}></ngx-legend>` : part.is === 'Tooltip'
     ? `<ngx-tooltip [isAnimationActive]="false" ${bind(`c.parts[${i}]`, part)}></ngx-tooltip>`
     : `<svg:g ngx-${part.is.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()} ${['Bar', 'Line', 'Scatter'].includes(part.is) ? '[isAnimationActive]="false"' : ''} ${bind(`$any(c.parts[${i}])`, part)}>${
-      (part.errorBars ?? []).map((bar, j) => `<svg:g ngx-error-bar ${bind(`$any(c.parts[${i}]).errorBars[${j}]`, bar)}></svg:g>`).join('')}</svg:g>`);
+      (part.errorBars ?? []).map((bar, j) => `<svg:g ngx-error-bar ${bind(`$any(c.parts[${i}]).errorBars[${j}]`, bar)}></svg:g>`).join('')}${
+      (part.labelLists ?? []).map((list, j) => `<svg:g ngx-label-list ${bind(`$any(c.parts[${i}]).labelLists[${j}]`, list)}></svg:g>`).join('')}</svg:g>`);
 
   @Component({
     standalone: true,
     imports: [AreaChartComponent, BarChartComponent, ComposedChartComponent, LineChartComponent, ScatterChartComponent,
-      AreaComponent, BarComponent, LineComponent, ScatterComponent, ErrorBarComponent, ReferenceAreaComponent, ReferenceDotComponent, ReferenceLineComponent, XAxisComponent, YAxisComponent, LegendComponent, TooltipComponent],
+      AreaComponent, BarComponent, LineComponent, ScatterComponent, ErrorBarComponent, ReferenceAreaComponent, ReferenceDotComponent, ReferenceLineComponent, XAxisComponent, YAxisComponent, LabelListComponent, LegendComponent, TooltipComponent],
     template: `<ngx-${c.chart}-chart [data]="c.data" [width]="c.width" [height]="c.height" ${c.layout ? `layout="${c.layout}"` : ''} ${c.margin ? '[margin]="$any(c.margin)"' : ''}>
       <svg:g ngx-x-axis dataKey="" ${bind("$any(c.xAxis)", c.xAxis)}></svg:g><svg:g ngx-y-axis ${bind("$any(c.yAxis)", c.yAxis)}></svg:g>
       ${parts.join('\n')}</ngx-${c.chart}-chart>`.replace('dataKey="" [dataKey]', '[dataKey]'),
@@ -81,6 +83,17 @@ function expectParts(fixture: ComponentFixture<unknown>, reference: any[], what:
   });
 }
 
+function expectLabels(fixture: ComponentFixture<unknown>, reference: any[] = [], what: string) {
+  const svg = svgOf(fixture);
+  const origin = svg.getBoundingClientRect();
+  const labels = query(svg, 'text.recharts-label').map(text => {
+    const box = text.getBoundingClientRect();
+    return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };
+  });
+  expect(labels.map(({ text, fill }) => [text, fill])).withContext(`${what} labels`).toEqual(reference.map(({ text, fill }) => [text, fill]));
+  reference.forEach(({ text, box }, i) => labels[i] && expectClose(labels[i].box, box, `${what} label ${text} box`));
+}
+
 function expectLegend(fixture: ComponentFixture<unknown>, reference: any[] = [], what: string) {
   const document = fixture.nativeElement as HTMLElement;
   const legend = Array.from(document.querySelectorAll<HTMLElement>('.recharts-legend-item')).map(item => {
@@ -114,8 +127,9 @@ describe('Parts parity with recharts 3.3.0', () => {
     it(name, async () => {
       const fixture = TestBed.createComponent(hostOf(c));
       await settle(fixture);
-      const { plot, parts, legend, hover } = REFERENCE[name];
+      const { plot, parts, labels, legend, hover } = REFERENCE[name];
       expectParts(fixture, parts, name);
+      expectLabels(fixture, labels, name);
       expectLegend(fixture, legend, name);
 
       let last: Element | undefined;

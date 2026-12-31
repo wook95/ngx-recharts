@@ -8,7 +8,7 @@ export interface PartsParityCase {
   xAxis: Record<string, any>;
   yAxis: Record<string, any>;
   /** Children in drawing order, by their recharts names and inputs */
-  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'Legend' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; [input: string]: any }[];
+  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'Legend' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; labelLists?: Record<string, any>[]; [input: string]: any }[];
   margin?: Record<string, number>;
   /** Places of the mouse inside the plot area, as fractions of its size */
   hover: [number, number][];
@@ -101,7 +101,39 @@ const LEGEND_CASES: Record<string, PartsParityCase> = {
     [`legend_${layout}_${align}_${verticalAlign}`, { ...still, parts: [a, b, legend({ layout, align, verticalAlign })] }])))),
 };
 
+const POSITIONS = ['top', 'bottom', 'left', 'right', 'center', 'inside', 'insideLeft', 'insideRight', 'insideTop', 'insideBottom',
+  'insideTopLeft', 'insideTopRight', 'insideBottomLeft', 'insideBottomRight'];
+const negative = { ...a, dataKey: 'n' };
+
+const LABEL_CASES: Record<string, PartsParityCase> = {
+  labelOnBar: { ...still, parts: [{ ...a, label: true }, b] },
+  labelOnLine: { ...onLine, parts: [{ ...line, label: true }] },
+  labelOnArea: { ...still, chart: 'area', parts: [{ ...area, label: true }] },
+  labelStyled: { ...still, parts: [{ ...a, label: { position: 'top', fill: 'red', offset: 12 } }] },
+  labelAngled: { ...still, parts: [{ ...a, label: { position: 'insideTop', angle: -90, offset: 20 } }] },
+  labelNull: { ...still, parts: [{ ...a, dataKey: 'z', label: { position: 'top' } }] },
+  labelOnRange: { ...still, data: [{ name: 'A', r: [5, 20] }, { name: 'B', r: [10, 40] }], parts: [{ ...a, dataKey: 'r', label: { position: 'top' } }] },
+  labelOnStack: { ...still, parts: [{ ...a, stackId: 's', label: true }, { ...b, stackId: 's', label: true }] },
+  ...Object.fromEntries(POSITIONS.flatMap(position => [
+    [`label_${position}`, { ...still, parts: [{ ...a, label: { position } }] }],
+    [`labelNegative_${position}`, { ...still, parts: [{ ...negative, label: { position } }] }],
+    [`labelDown_${position}`, { ...still, ...down, parts: [{ ...negative, label: { position } }] }],
+    [`labelArea_${position}`, { ...onLine, parts: [line, refArea({ x1: 'B', x2: 'C', y1: 10, y2: 30, label: { value: 'Area', position } })] }],
+  ])),
+  listOnBar: { ...still, parts: [{ ...a, labelLists: [{ position: 'top' }, { dataKey: 'name', position: 'insideBottom', fill: 'white' }] }, b] },
+  listOnLine: { ...onLine, parts: [{ ...line, labelLists: [{ position: 'top', offset: 10 }] }] },
+  listOnArea: { ...still, chart: 'area', parts: [{ ...area, labelLists: [{ dataKey: 'name', position: 'top' }] }] },
+  listOnScatter: { ...still, chart: 'scatter', data: errorData, ...numbers, parts: [{ is: 'Scatter', dataKey: 'a', fill: '#8884d8', labelLists: [{ dataKey: 'name', position: 'right' }] }] },
+  listHidden: { ...still, parts: [{ ...a, hide: true, labelLists: [{ position: 'top' }] }, b] },
+  refLabels: { ...onLine, parts: [line, refLine({ y: 25, label: 'Limit' }), refLine({ x: 'B', label: { value: 'Here', position: 'insideTopLeft' } }), refArea({ x1: 'B', x2: 'C', label: 'Range' }), refDot({ x: 'C', y: 30, label: { value: 'Dot', position: 'top' } })] },
+  refLineLabelTop: { ...onLine, parts: [line, refLine({ y: 25, label: { value: 'Limit', position: 'top', fill: 'red' } }), refLine({ x: 'C', label: { value: 'Here', position: 'right' } })] },
+  refLineLabelSegment: { ...onLine, parts: [line, refLine({ segment: [{ x: 'A', y: 10 }, { x: 'C', y: 35 }], label: { value: 'Segment', position: 'top' } })] },
+  axisLabels: { ...onLine, xAxis: { dataKey: 'name', label: 'Names' }, yAxis: { label: 'Values' }, parts: [line] },
+  axisLabelObjects: { ...onLine, xAxis: { dataKey: 'name', height: 50, label: { value: 'Names', position: 'insideBottom' } }, yAxis: { label: { value: 'Values', angle: -90, position: 'insideLeft', fill: 'red' } }, parts: [line] },
+};
+
 export const PARTS_CASES: Record<string, PartsParityCase> = {
+  ...LABEL_CASES,
   ...LEGEND_CASES,
   ...REFERENCE_CASES,
   barCursor: base,
