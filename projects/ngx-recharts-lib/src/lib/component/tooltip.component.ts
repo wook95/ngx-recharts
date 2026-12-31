@@ -22,6 +22,7 @@ export interface TooltipPayload {
   dataKey: string;
   value: any;
   name?: string;
+  unit?: string;
   color?: string;
   payload: ChartData;
 }
@@ -45,17 +46,20 @@ export interface TooltipPayload {
           [style.padding]="'0px'"
           [style.margin]="'0px'"
         >
-          @for (item of filteredPayload(); track item.dataKey) {
+          @for (item of filteredPayload(); track $index) {
           <li class="recharts-tooltip-item" [style]="getItemStyle(item)">
+            @if (item.name != null) {
             <span class="recharts-tooltip-item-name">{{
               getItemName(item)
             }}</span>
             <span class="recharts-tooltip-item-separator">{{
               separator()
             }}</span>
+            }
             <span class="recharts-tooltip-item-value">{{
               getItemValue(item)
             }}</span>
+            <span class="recharts-tooltip-item-unit">{{ item.unit }}</span>
           </li>
           }
         </ul>
@@ -167,9 +171,10 @@ export class TooltipComponent {
       payload = payload.filter((item: TooltipPayload) => item.value != null);
     }
 
-    // recharts sorts by name unless told otherwise
+    // recharts sorts by name unless told otherwise, items without a name come last
     const byName: ItemSorter = (a, b) => {
-      const [first, second] = [String(a.name ?? a.dataKey), String(b.name ?? b.dataKey)];
+      if (a.name == null || b.name == null) return Number(a.name == null) - Number(b.name == null);
+      const [first, second] = [String(a.name), String(b.name)];
       return first < second ? -1 : first > second ? 1 : 0;
     };
     return [...payload].sort(this.itemSorter() ?? byName);
@@ -307,7 +312,7 @@ export class TooltipComponent {
     }
 
     if (typeof item.value === 'number') {
-      return item.value.toLocaleString();
+      return String(item.value);
     }
     return Array.isArray(item.value) ? item.value.join(' ~ ') : String(item.value);
   }

@@ -102,7 +102,7 @@ function expectHoverMatches(fixture: ComponentFixture<Host>, name: string, step:
     `${what} cursor`,
   );
   expectClose(
-    query(svg, '.recharts-area-active-dot, .recharts-active-dot').map(dot => absolute(dot, attr(dot, 'cx'), attr(dot, 'cy'))),
+    query(svg, '.recharts-area-active-dot, .recharts-line-active-dot').map(dot => absolute(dot, attr(dot, 'cx'), attr(dot, 'cy'))),
     reference.activeDots,
     `${what} active dots`,
   );

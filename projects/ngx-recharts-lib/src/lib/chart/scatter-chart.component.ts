@@ -67,9 +67,10 @@ import { CartesianLabelListContextService } from '../context/label-list-context.
   `,
 })
 export class ScatterChartComponent {
-  private responsiveService = inject(ResponsiveContainerService, {
-    optional: true,
-  });
+  /** Size given by a surrounding ngx-responsive-container, if there is one */
+  private container = inject(ResponsiveContainerService, { optional: true, skipSelf: true });
+  /** Layout of this chart, always present so every part works with the same plot area */
+  private layout = inject(ResponsiveContainerService);
   private chartDataService = inject(ChartDataService);
 
   // Chart-level event outputs
@@ -79,26 +80,18 @@ export class ScatterChartComponent {
   chartMouseLeave = output<ChartMouseEvent>();
 
   constructor() {
-    if (this.responsiveService) {
-      this.responsiveService.resetOffsets();
-    }
+    this.layout.resetOffsets();
 
     effect(() => {
-      if (this.responsiveService) {
-        this.responsiveService.setMargin(this.margin());
-      }
+      this.layout.setMargin(this.margin());
     });
 
     // Set dimensions so child components share consistent plotWidth/plotHeight
     effect(() => {
-      if (this.responsiveService) {
-        this.responsiveService.setDimensions(this.actualWidth(), this.actualHeight());
-      }
+      this.layout.setDimensions(this.actualWidth(), this.actualHeight());
     });
 
-    // Scatter charts use independent domains (each series has its own x/y scale)
     this.chartDataService.setChartType('scatter');
-    this.chartDataService.setYDomainMode('independent');
 
     effect(() => {
       this.chartDataService.setData(this.data());
@@ -116,22 +109,16 @@ export class ScatterChartComponent {
   tooltip = input<TooltipConfig>({});
 
   actualWidth = computed(() => {
-    const responsiveWidth = this.responsiveService?.width() ?? 0;
+    const responsiveWidth = this.container?.width() ?? 0;
     return responsiveWidth > 0 ? responsiveWidth : this.width();
   });
 
   actualHeight = computed(() => {
-    const responsiveHeight = this.responsiveService?.height() ?? 0;
+    const responsiveHeight = this.container?.height() ?? 0;
     return responsiveHeight > 0 ? responsiveHeight : this.height();
   });
 
-  plotWidth = computed(() => {
-    const m = this.margin();
-    return this.actualWidth() - m.left - m.right;
-  });
+  plotWidth = this.layout.plotWidth;
 
-  plotHeight = computed(() => {
-    const m = this.margin();
-    return this.actualHeight() - m.top - m.bottom;
-  });
+  plotHeight = this.layout.plotHeight;
 }

@@ -72,5 +72,5 @@ export const COMPOSED_CHART_CASES: Record<string, ComposedParityCase> = {
   scatterNumberX: { ...base, xAxes: [{ dataKey: 'v', type: 'number' }], items: [line('b'), scatter('a')] },
   lineOwnData: { ...base, items: [area('a'), line('b', { data: data.map(row => ({ ...row, b: Number(row.b) * 2 })) })] },
   resized: { ...base, width: 420, height: 260 },
-  newData: { ...base, data: data.slice(0, 3).map(row => ({ ...row, a: Number(row.a) * 3 })) },
+  newData: { ...base, data: data.map(row => ({ ...row, a: Number(row.a) * 3 })) },
 };

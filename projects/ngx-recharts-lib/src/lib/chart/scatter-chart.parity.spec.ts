@@ -1,7 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SCATTER_CHART_CASES, ScatterParityCase } from '../../../testing/parity/scatter-chart.cases';
+import { SCATTER_CHART_CASES, STALE_RECHARTS_HOVERS, ScatterParityCase } from '../../../testing/parity/scatter-chart.cases';
 import { SCATTER_CHART_REFERENCE } from '../../../testing/parity/scatter-chart.reference';
 import {
   absolute, expectClose, expectPlotAndAxes, expectTooltipMatches, measureSymbols, pathPoints, query, settle, svgOf,
@@ -19,11 +19,11 @@ const CHART = `
   <ngx-scatter-chart [data]="c().data ?? []" [width]="c().width" [height]="c().height" [margin]="c().margin">
     @for (a of c().xAxes; track $index) {
       <svg:g ngx-x-axis [xAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'category'" [domain]="a.domain"
-        [reversed]="a.reversed ?? false" [unit]="a.unit"></svg:g>
+        [reversed]="a.reversed ?? false" [unit]="a.unit" [name]="a.name"></svg:g>
     }
     @for (a of c().yAxes; track $index) {
       <svg:g ngx-y-axis [yAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey!" [type]="a.type ?? 'number'" [orientation]="$any(a.orientation ?? 'left')"
-        [domain]="a.domain" [reversed]="a.reversed ?? false" [unit]="a.unit"></svg:g>
+        [domain]="a.domain" [reversed]="a.reversed ?? false" [unit]="a.unit" [name]="a.name"></svg:g>
     }
     @for (a of c().zAxes ?? []; track $index) {
       <svg:g ngx-z-axis [zAxisId]="$any(a.id ?? 0)" [dataKey]="a.dataKey" [range]="a.range ?? [64, 64]" [domain]="$any(a.domain)"
@@ -122,11 +122,19 @@ describe('ScatterChart parity with recharts 3.3.0', () => {
         it(`${name}: hover`, async () => {
           const fixture = await render(host, name);
           REFERENCE[name].hover.forEach((_: unknown, step: number) => {
+            if (STALE_RECHARTS_HOVERS[name]?.includes(step)) return;
             hoverSymbol(fixture, name, step);
             expectHoverMatches(fixture, name, step);
           });
         });
       }
+
+      it('mixedData: hover shows the values of the hovered point', async () => {
+        const fixture = await render(host, 'mixedData');
+        hoverSymbol(fixture, 'mixedData', 2);
+        hoverSymbol(fixture, 'mixedData', 3);
+        expect(tooltipOf(fixture).filteredPayload().map(p => p.value)).toEqual([140, 250]);
+      });
 
       it('shows no tooltip next to the symbols', async () => {
         const fixture = await render(host, 'ownData');

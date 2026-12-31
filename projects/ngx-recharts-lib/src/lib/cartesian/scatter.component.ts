@@ -10,10 +10,10 @@ import {
 } from '@angular/core';
 import { ChartMouseEvent } from '../core/event-types';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
-import { AxisRegistryService } from '../services/axis-registry.service';
 import { ChartDataService } from '../services/chart-data.service';
-import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
+import { GraphicalItemInfo, GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
+import { TooltipService } from '../services/tooltip.service';
 import { ScaleService } from '../services/scale.service';
 import { createChartDimensions } from '../shared/chart-dimensions';
 import { ClipPathService } from '../services/clip-path.service';
@@ -21,8 +21,9 @@ import { SymbolsComponent, SymbolType } from '../shape/symbols.component';
 import { CurveComponent, CurveType } from '../shape/curve.component';
 
 export interface ScatterPoint {
-  x: number;
-  y: number;
+  /** Null when the row has no value on the axis, the point is not drawn then */
+  x: number | null;
+  y: number | null;
   size?: number;
   payload: any;
 }
@@ -38,16 +39,17 @@ export interface ScatterPoint {
   template: `
     @if (!hide()) {
       @if (line()) {
-        <svg:g ngx-curve [points]="scatterPoints()" [type]="lineJointType()" [stroke]="stroke()" [fill]="'none'" />
+        <svg:g ngx-curve class="recharts-scatter-line" [points]="linePoints()" [type]="lineJointType()" [stroke]="fill()" [fill]="'none'" />
       }
       @for (point of scatterPoints(); track $index) {
+        @if (point.x !== null && point.y !== null) {
         <svg:g ngx-symbols
           [type]="shape()"
           [cx]="point.x"
           [cy]="point.y"
-          [size]="point.size || 64"
+          [size]="point.size ?? 64"
           [fill]="fill()"
-          [stroke]="stroke()"
+          [stroke]="stroke() ?? 'none'"
           [isAnimationActive]="isAnimationActive()"
           [animationBegin]="animationBegin()"
           [animationDuration]="animationDuration()"
@@ -61,12 +63,13 @@ export interface ScatterPoint {
           (symbolMouseEnter)="handleScatterMouseEnter($event, point, $index)"
           (symbolMouseLeave)="handleScatterMouseLeave($event, point, $index)"
         />
+        }
       }
     }
   `,
 })
 export class ScatterComponent implements OnDestroy {
-  private axisRegistry = inject(AxisRegistryService, { optional: true });
+  private tooltipService = inject(TooltipService, { optional: true });
   private chartDataService = inject(ChartDataService, { optional: true });
   private registryService = inject(GraphicalItemRegistryService, { optional: true });
   private responsiveService = inject(ResponsiveContainerService, { optional: true });
@@ -80,16 +83,18 @@ export class ScatterComponent implements OnDestroy {
   // Inputs
   data = input<any[]>([]);
   dataKey = input<string | { x: string; y: string; z?: string }>('');
-  xAxisId = input<string>('0');
-  yAxisId = input<string>('0');
-  zAxisId = input<string>('0');
+  xAxisId = input<string | number>('0');
+  yAxisId = input<string | number>('0');
+  zAxisId = input<string | number>('0');
   line = input<boolean>(false);
-  lineType = input<string>('joint');
+  /** Connects the points, or draws the straight line that fits them best */
+  lineType = input<'joint' | 'fitting'>('joint');
   lineJointType = input<CurveType>('linear');
   shape = input<SymbolType>('circle');
   legendType = input<string>('circle');
   fill = input<string>('#8884d8');
-  stroke = input<string>('#8884d8');
+  /** Outline of the symbols, none unless given */
+  stroke = input<string>();
   name = input<string>('');
   hide = input<boolean>(false);
 
@@ -128,23 +133,27 @@ export class ScatterComponent implements OnDestroy {
 
   plotArea = this.dims.plotArea;
 
+  private item = computed<GraphicalItemInfo>(() => {
+    const dk = this.dataKey();
+    const own = this.data();
+    return {
+      id: this.itemId,
+      type: 'scatter',
+      dataKey: typeof dk === 'string' ? dk : `${dk.x}/${dk.y}`,
+      keys: typeof dk === 'string' ? undefined : dk,
+      data: own.length > 0 ? own : undefined,
+      name: this.name(),
+      fill: this.fill(),
+      stroke: this.stroke(),
+      xAxisId: this.xAxisId(),
+      yAxisId: this.yAxisId(),
+      zAxisId: this.zAxisId(),
+      hide: this.hide(),
+    };
+  });
+
   constructor() {
-    effect(() => {
-      const dk = this.dataKey();
-      const dataKeyStr = typeof dk === 'string' ? dk : `${dk.x}/${dk.y}`;
-      this.registryService?.replace(this.itemId, {
-        id: this.itemId,
-        type: 'scatter',
-        dataKey: dataKeyStr,
-        valueKey: typeof dk === 'string' ? undefined : dk.y,
-        name: this.name(),
-        fill: this.fill(),
-        stroke: this.stroke(),
-        xAxisId: this.xAxisId(),
-        yAxisId: this.yAxisId(),
-        hide: this.hide(),
-      });
-    });
+    effect(() => this.registryService?.replace(this.itemId, this.item()));
   }
 
   ngOnDestroy(): void {
@@ -162,17 +171,18 @@ export class ScatterComponent implements OnDestroy {
       payload: point.payload,
       index,
       value: point.payload,
-      coordinate: { x: point.x, y: point.y },
+      coordinate: { x: point.x!, y: point.y! },
     });
   }
 
   handleScatterMouseEnter(event: MouseEvent, point: ScatterPoint, index: number) {
+    this.tooltipService?.hoveredPoint.set({ itemId: this.itemId, index });
     this.scatterMouseEnter.emit({
       nativeEvent: event,
       payload: point.payload,
       index,
       value: point.payload,
-      coordinate: { x: point.x, y: point.y },
+      coordinate: { x: point.x!, y: point.y! },
     });
   }
 
@@ -182,7 +192,7 @@ export class ScatterComponent implements OnDestroy {
       payload: point.payload,
       index,
       value: point.payload,
-      coordinate: { x: point.x, y: point.y },
+      coordinate: { x: point.x!, y: point.y! },
     });
   }
 
@@ -192,7 +202,7 @@ export class ScatterComponent implements OnDestroy {
       payload: point.payload,
       index,
       value: point.payload,
-      coordinate: { x: point.x, y: point.y },
+      coordinate: { x: point.x!, y: point.y! },
     });
   }
 
@@ -202,7 +212,7 @@ export class ScatterComponent implements OnDestroy {
       payload: point.payload,
       index,
       value: point.payload,
-      coordinate: { x: point.x, y: point.y },
+      coordinate: { x: point.x!, y: point.y! },
     });
   }
 
@@ -212,7 +222,7 @@ export class ScatterComponent implements OnDestroy {
       payload: point.payload,
       index,
       value: point.payload,
-      coordinate: { x: point.x, y: point.y },
+      coordinate: { x: point.x!, y: point.y! },
     });
   }
 
@@ -222,66 +232,53 @@ export class ScatterComponent implements OnDestroy {
       payload: point.payload,
       index,
       value: point.payload,
-      coordinate: { x: point.x, y: point.y },
+      coordinate: { x: point.x!, y: point.y! },
     });
   }
 
   handleScatterMouseLeave(event: MouseEvent, point: ScatterPoint, index: number) {
+    this.tooltipService?.hoveredPoint.set(null);
     this.scatterMouseLeave.emit({
       nativeEvent: event,
       payload: point.payload,
       index,
       value: point.payload,
-      coordinate: { x: point.x, y: point.y },
+      coordinate: { x: point.x!, y: point.y! },
     });
-  }
-
-  /** Scale of a number axis with its own data key. Other axes say nothing about scatter values. */
-  private numberScale(axis: 'x' | 'y', id: string) {
-    const resolved = this.axisService?.axis(axis, id);
-    return resolved?.settings.type === 'number' && resolved.settings.dataKey ? resolved.scale : undefined;
   }
 
   scatterPoints = computed((): ScatterPoint[] => {
     const data = this.resolvedData();
-    const dk = this.dataKey();
     const plotArea = this.plotArea();
-
     if (!data.length || plotArea.width <= 0 || plotArea.height <= 0) return [];
 
-    // Determine x/y/z keys
-    const xKey = typeof dk === 'string' ? 'x' : dk.x;
-    const yKey = typeof dk === 'string' ? 'y' : dk.y;
-    const zKey = typeof dk !== 'string' ? dk.z : undefined;
+    const item = this.item();
+    const axes = this.axisService;
+    if (axes) {
+      const sizes = axes.pointSizes(item);
+      return data.map((payload, index) => ({ ...axes.pointPosition(item, payload, index), size: sizes[index], payload }));
+    }
 
-    // Compute x domain and scale (include 0 to match axis behavior)
-    const xValues = data.map(d => Number(d[xKey] ?? 0));
-    const xMin = Math.min(...xValues);
-    const xMax = Math.max(...xValues);
-    const xDomainMin = xMin > 0 ? 0 : xMin;
-    const xDomainMax = xMax < 0 ? 0 : (xMax === xDomainMin ? xDomainMin + 1 : xMax);
-    const xDomain: [number, number] = [xDomainMin, xDomainMax];
-    const xScale = this.numberScale('x', this.xAxisId()) ?? this.scaleService.createLinearScale(xDomain, [0, plotArea.width]);
-
-    // Compute y domain and scale (include 0 to match axis behavior)
-    const yValues = data.map(d => Number(d[yKey] ?? 0));
-    const yMin = Math.min(...yValues);
-    const yMax = Math.max(...yValues);
-    const yDomainMin = yMin > 0 ? 0 : yMin;
-    const yDomainMax = yMax < 0 ? 0 : (yMax === yDomainMin ? yDomainMin + 1 : yMax);
-    const yDomain: [number, number] = [yDomainMin, yDomainMax];
-    const yScale = this.numberScale('y', this.yAxisId()) ?? this.scaleService.createLinearScale(yDomain, [plotArea.height, 0]);
-
-    // Get z-axis scale if available
-    const zAxisReg = this.axisRegistry?.getZAxis(this.zAxisId());
-    const zScale = zAxisReg?.scale;
-
-    return data.map(item => {
-      const x = Number(xScale(Number(item[xKey] ?? 0)).toFixed(1));
-      const y = Number(yScale(Number(item[yKey] ?? 0)).toFixed(1));
-      const rawZ = zKey && item[zKey] != null ? Number(item[zKey]) : undefined;
-      const size = rawZ != null && zScale ? zScale(rawZ) : rawZ;
-      return { x, y, size, payload: item };
-    });
+    // Used without a chart
+    const { x: xKey, y: yKey } = item.keys ?? { x: item.dataKey || 'x', y: item.dataKey || 'y' };
+    const xScale = this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, xKey), [0, plotArea.width]);
+    const yScale = this.scaleService.createLinearScale(this.scaleService.getLinearDomain(data, yKey), [plotArea.height, 0]);
+    return data.map(payload => ({ x: xScale(Number(payload[xKey] ?? 0)), y: yScale(Number(payload[yKey] ?? 0)), payload }));
   });
+
+  linePoints = computed(() =>
+    this.lineType() === 'fitting' ? fittingLine(this.scatterPoints()) : this.scatterPoints());
+}
+
+/** Ends of the least squares line through the points */
+function fittingLine(points: ScatterPoint[]): { x: number; y: number }[] {
+  const drawn = points.filter((p): p is ScatterPoint & { x: number; y: number } => p.x !== null && p.y !== null);
+  if (!drawn.length) return [];
+  const sum = (value: (p: { x: number; y: number }) => number) => drawn.reduce((total, p) => total + value(p), 0);
+  const [xs, ys] = [sum(p => p.x), sum(p => p.y)];
+  const spread = drawn.length * sum(p => p.x * p.x) - xs * xs;
+  const slope = spread !== 0 ? (drawn.length * sum(p => p.x * p.y) - xs * ys) / spread : 0;
+  const at = (x: number) => ({ x, y: slope * x + (ys - slope * xs) / drawn.length });
+  const all = drawn.map(p => p.x);
+  return [at(Math.min(...all)), at(Math.max(...all))];
 }

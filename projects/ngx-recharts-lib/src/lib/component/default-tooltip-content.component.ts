@@ -68,7 +68,7 @@ export class DefaultTooltipContentComponent {
       return formatter(item.value, item.name, item);
     }
     if (typeof item.value === 'number') {
-      return item.value.toLocaleString();
+      return String(item.value);
     }
     return String(item.value ?? '');
   }

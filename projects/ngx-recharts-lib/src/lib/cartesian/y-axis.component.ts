@@ -27,6 +27,7 @@ import { CartesianAxisComponent } from './cartesian-axis.component';
       [tickFormatter]="tickFormatter()"
       [label]="label()"
       [unit]="unit()"
+      [name]="name()"
       [hide]="hide()"
       [data]="data()"
       [tickMargin]="tickMargin()"
@@ -61,6 +62,8 @@ export class YAxisComponent {
   tickFormatter = input<(value: any) => string>();
   label = input<string>();
   unit = input<string>();
+  /** Name of the values in the tooltip of a scatter, the data key unless given */
+  name = input<string>();
   hide = input<boolean>(false);
   data = input<ChartData[]>([]);
   tickMargin = input<number>(2);

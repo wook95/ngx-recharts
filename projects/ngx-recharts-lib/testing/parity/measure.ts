@@ -152,7 +152,8 @@ export function cursorCenter(d: string): number {
 export function useParityEnvironment() {
   let now = 0;
   const noTransitions = document.createElement('style');
-  noTransitions.textContent = '* { transition: none !important; }';
+  // Default fonts differ between machines, their line height decides on which side of the pointer the box fits.
+  noTransitions.textContent = '* { transition: none !important; } .recharts-default-tooltip { line-height: 18px; }';
 
   // The tooltip box slides to its place, measure where it ends up.
   beforeAll(() => document.head.append(noTransitions));

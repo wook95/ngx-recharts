@@ -21,6 +21,8 @@ export interface CartesianAxisSettings {
   type: AxisType;
   orientation?: AxisOrientation;
   dataKey?: string;
+  name?: string;
+  unit?: string;
   data?: ChartData[];
   domain?: AxisDomainInput;
   tickCount: number;
@@ -29,6 +31,25 @@ export interface CartesianAxisSettings {
   reversed: boolean;
   /** Space kept free at the low and high end of the range, in pixels */
   padding: [number, number];
+}
+
+/** What a z axis was given. It sizes the points of the scatters on it. */
+export interface ZAxisSettings {
+  axisId: AxisId;
+  dataKey?: string;
+  name?: string;
+  unit?: string;
+  domain?: AxisDomainInput;
+  /** Area of the smallest and the largest symbol, in square pixels */
+  range: [number, number];
+}
+
+/** One value of a scatter point, shown as a line of the tooltip */
+export interface PointValue {
+  dataKey: string;
+  name?: string;
+  unit?: string;
+  value: any;
 }
 
 export interface ResolvedAxis extends AxisRegistration {
@@ -55,10 +76,12 @@ const IMPLICIT_AXES: Record<'x' | 'y', CartesianAxisSettings> = {
   y: { ...IMPLICIT_AXIS, axis: 'y', type: 'number' },
 };
 
+const IMPLICIT_Z_AXIS: ZAxisSettings = { axisId: 0, range: [64, 64] };
+
 const nameOf = (row: ChartData, key: string) => String(row[key] ?? '');
 const isStackable = (item: GraphicalItemInfo) => item.type === 'bar' || item.type === 'area';
 /** '0' and 0 are the same axis. */
-const keyOf = (axis: 'x' | 'y', id: AxisId | undefined) => `${axis}-${id ?? 0}`;
+const keyOf = (axis: 'x' | 'y' | 'z', id: AxisId | undefined) => `${axis}-${id ?? 0}`;
 
 /**
  * Single source of domain, scale and ticks for the x and y axes of one chart.
@@ -75,6 +98,7 @@ export class CartesianAxisService {
 
   /** Keyed by component instance, so a changed axis id never leaves the old one behind */
   private readonly settings = signal<ReadonlyMap<string, CartesianAxisSettings>>(new Map());
+  private readonly zSettings = signal<ReadonlyMap<string, ZAxisSettings>>(new Map());
 
   constructor() {
     inject(AxisRegistryService, { optional: true })?.connect(this.axes);
@@ -86,6 +110,18 @@ export class CartesianAxisService {
 
   unregister(instanceId: string): void {
     this.settings.update(all => {
+      const rest = new Map(all);
+      rest.delete(instanceId);
+      return rest;
+    });
+  }
+
+  registerZ(instanceId: string, settings: ZAxisSettings): void {
+    this.zSettings.update(all => new Map(all).set(instanceId, settings));
+  }
+
+  unregisterZ(instanceId: string): void {
+    this.zSettings.update(all => {
       const rest = new Map(all);
       rest.delete(instanceId);
       return rest;
@@ -120,13 +156,13 @@ export class CartesianAxisService {
     return named ? key : undefined;
   }
 
-  private itemsOf(axis: 'x' | 'y', id?: AxisId): GraphicalItemInfo[] {
+  private itemsOf(axis: 'x' | 'y' | 'z', id?: AxisId): GraphicalItemInfo[] {
     return this.items.visibleItems()
-      .filter(item => keyOf(axis, axis === 'x' ? item.xAxisId : item.yAxisId) === keyOf(axis, id));
+      .filter(item => keyOf(axis, item[`${axis}AxisId`]) === keyOf(axis, id));
   }
 
   private readonly usesBands = computed(() =>
-    this.chartData.chartType() === 'bar' ||
+    this.chartData.chartType() === 'bar' || this.chartData.chartType() === 'scatter' ||
     (this.chartData.chartType() === 'composed' && this.items.hasBars()));
 
   readonly axes = computed<ReadonlyMap<string, ResolvedAxis>>(() => {
@@ -214,6 +250,63 @@ export class CartesianAxisService {
       .filter(item => isStackable(item) && item.stackId === bar.stackId)
       .flatMap(item => this.stackedValues(item).flat());
     return totals.reduce<NumberDomain>(([min, max], total) => [Math.min(min, total), Math.max(max, total)], [0, 0]);
+  }
+
+  /** Where a scatter draws a row inside the plot area, null on an axis the row has no value for */
+  pointPosition(item: GraphicalItemInfo, row: ChartData, index: number): { x: number | null; y: number | null } {
+    const place = (axis: 'x' | 'y') => {
+      const resolved = this.axis(axis, item[`${axis}AxisId`]);
+      if (!resolved) return null;
+      if (resolved.settings.type === 'category' || resolved.settings.dataKey) return resolved.position(row, index);
+      const value = getNullableNumericValue(row, item.keys?.[axis] ?? item.dataKey);
+      return value === null ? null : resolved.scale(value) as number;
+    };
+    return { x: place('x'), y: place('y') };
+  }
+
+  /** Area of the symbol of every row of a scatter */
+  pointSizes(item: GraphicalItemInfo): number[] {
+    const settings = this.zAxis(item.zAxisId);
+    const dataKey = settings.dataKey ?? item.keys?.z;
+    const domain = this.zDomain(settings, item);
+    // As in recharts 3.3.0 the range does nothing without values to spread over it
+    const range = domain ? settings.range : IMPLICIT_Z_AXIS.range;
+    const scale = domain && this.scales.createLinearScale(domain, range);
+    return (item.data ?? this.chartData.data()).map(row => {
+      const value = dataKey ? getNullableNumericValue(row, dataKey) : null;
+      // Zero counts as no value in recharts
+      return value && scale ? scale(value) : range[0];
+    });
+  }
+
+  /** The values of a scatter point as the tooltip lists them. Only axes with a data key name them. */
+  pointValues(item: GraphicalItemInfo, row: ChartData): PointValue[] {
+    const values: PointValue[] = (['x', 'y'] as const).map(axis => {
+      const settings = this.axis(axis, item[`${axis}AxisId`])?.settings;
+      const dataKey = settings?.dataKey ?? item.keys?.[axis] ?? item.dataKey;
+      const name = settings?.dataKey ? settings.name || settings.dataKey : item.name || undefined;
+      return { dataKey, name, unit: settings?.unit, value: row[dataKey] };
+    });
+    const z = this.zAxis(item.zAxisId);
+    const zKey = z.dataKey ?? item.keys?.z;
+    if (zKey && row[zKey]) values.push({ dataKey: zKey, name: z.name || zKey, unit: z.unit, value: row[zKey] });
+    return values;
+  }
+
+  private zAxis(id?: AxisId): ZAxisSettings {
+    return [...this.zSettings().values()].find(({ axisId }) => keyOf('z', axisId) === keyOf('z', id)) ?? IMPLICIT_Z_AXIS;
+  }
+
+  private zDomain(settings: ZAxisSettings, item: GraphicalItemInfo): NumberDomain | undefined {
+    const items = this.itemsOf('z', item.zAxisId);
+    const own = items.flatMap(({ data }) => data ?? []);
+    const rows = own.length > 0 ? own : this.chartData.data();
+    const values = rows.flatMap(row => items.flatMap(other => {
+      const dataKey = settings.dataKey ?? other.keys?.z ?? other.dataKey;
+      return getNullableNumericValue(row, dataKey) ?? [];
+    }));
+    const extent = values.reduce<NumberDomain>(([min, max], value) => [Math.min(min, value), Math.max(max, value)], [Infinity, -Infinity]);
+    return resolveNumberDomain(settings.domain ?? DEFAULT_NUMBER_DOMAIN, values.length ? extent : undefined, false);
   }
 
   /** Data key that names the categories of an x axis */
@@ -328,7 +421,7 @@ export class CartesianAxisService {
     const independent = this.chartData.yDomainMode() === 'independent';
     const dataKeys = independent && stackedBars.length > 0 ? []
       : settings.dataKey ? [settings.dataKey]
-      : this.itemsOf(settings.axis, settings.axisId).filter(item => !stackedBars.includes(item)).map(item => item.dataKey);
+      : this.itemsOf(settings.axis, settings.axisId).filter(item => !stackedBars.includes(item)).map(item => item.keys?.[settings.axis] ?? item.dataKey);
 
     let min = Infinity;
     let max = -Infinity;

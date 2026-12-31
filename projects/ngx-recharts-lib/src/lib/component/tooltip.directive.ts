@@ -180,7 +180,7 @@ export class TooltipDirective implements OnInit, OnDestroy {
     }
     
     if (typeof item.value === 'number') {
-      return item.value.toLocaleString();
+      return String(item.value);
     }
     return String(item.value);
   }

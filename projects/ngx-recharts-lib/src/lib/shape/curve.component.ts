@@ -51,10 +51,13 @@ export type CurveType =
   | 'stepAfter'
   | 'stepBefore';
 
+/** The curve is interrupted at points without a coordinate */
 export interface CurvePoint {
-  x: number;
-  y: number;
+  x: number | null;
+  y: number | null;
 }
+
+const isDrawn = ({ x, y }: CurvePoint) => Number.isFinite(x) && Number.isFinite(y);
 
 const CURVE_MAP: Record<CurveType, any> = {
   basis: curveBasis,
@@ -130,19 +133,19 @@ export class CurveComponent {
 
     if (baseLineValue !== undefined) {
       // Render as area
-      const areaGenerator = area<CurvePoint>().curve(curveFn);
+      const areaGenerator = area<CurvePoint>().defined(isDrawn).curve(curveFn);
 
       if (typeof baseLineValue === 'number') {
         if (isVertical) {
           areaGenerator
             .x0(baseLineValue)
-            .x1(d => d.x)
-            .y(d => d.y);
+            .x1(d => d.x!)
+            .y(d => d.y!);
         } else {
           areaGenerator
-            .x(d => d.x)
+            .x(d => d.x!)
             .y0(baseLineValue)
-            .y1(d => d.y);
+            .y1(d => d.y!);
         }
         return areaGenerator(points) ?? '';
       } else {
@@ -151,21 +154,22 @@ export class CurveComponent {
         if (isVertical) {
           areaGenerator
             .x0((_, i) => basePoints[i]?.x ?? 0)
-            .x1(d => d.x)
-            .y(d => d.y);
+            .x1(d => d.x!)
+            .y(d => d.y!);
         } else {
           areaGenerator
-            .x(d => d.x)
+            .x(d => d.x!)
             .y0((_, i) => basePoints[i]?.y ?? 0)
-            .y1(d => d.y);
+            .y1(d => d.y!);
         }
         return areaGenerator(points) ?? '';
       }
     } else {
       // Render as line
       const lineGenerator = line<CurvePoint>()
-        .x(d => d.x)
-        .y(d => d.y)
+        .defined(isDrawn)
+        .x(d => d.x!)
+        .y(d => d.y!)
         .curve(curveFn);
       return lineGenerator(points) ?? '';
     }

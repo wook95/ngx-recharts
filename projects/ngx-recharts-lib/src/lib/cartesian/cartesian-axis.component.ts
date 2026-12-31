@@ -129,6 +129,7 @@ export class CartesianAxisComponent implements OnDestroy {
   tickCount = input<number>(5);
   tickFormatter = input<(value: any) => string>();
   unit = input<string>();
+  name = input<string>();
   hide = input<boolean>(false);
   data = input<ChartData[]>([]);
   chartType = input<'line' | 'area' | 'bar' | 'composed'>('bar');
@@ -169,6 +170,8 @@ export class CartesianAxisComponent implements OnDestroy {
         type: this.type(),
         orientation: this.orientation(),
         dataKey: this.dataKey() || undefined,
+        name: this.name(),
+        unit: this.unit(),
         data: this.data(),
         domain: this.domain(),
         tickCount: this.tickCount(),

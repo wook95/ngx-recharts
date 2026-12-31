@@ -13,8 +13,8 @@ export interface GraphicalItemInfo {
   type: 'line' | 'bar' | 'area' | 'scatter' | 'pie' | 'radar' | 'radialBar' | 'funnel';
   /** Data key used to extract values from chart data */
   dataKey: string;
-  /** Key of the value shown in the tooltip when it is not dataKey */
-  valueKey?: string;
+  /** Keys of a scatter on axes that have no data key of their own */
+  keys?: { x: string; y: string; z?: string };
   /** Rows of this item when they differ from the chart data */
   data?: ChartData[];
   /** Display name for legend/tooltip */
@@ -27,6 +27,8 @@ export interface GraphicalItemInfo {
   xAxisId?: string | number;
   /** Y-axis ID this item is associated with */
   yAxisId?: string | number;
+  /** Z-axis ID that sizes the points of a scatter */
+  zAxisId?: string | number;
   /** Whether this item is hidden */
   hide?: boolean;
   /** Stack ID for stacking bars/areas together */

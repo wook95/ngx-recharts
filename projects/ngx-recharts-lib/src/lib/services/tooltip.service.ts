@@ -19,6 +19,9 @@ export class TooltipService {
   private _coordinate = signal({ x: 0, y: 0 });
 
 
+  /** The scatter point under the pointer */
+  readonly hoveredPoint = signal<{ itemId: string; index: number } | null>(null);
+
   /** Derived state that replaces the imperative one, so it follows data and size changes */
   private _source = signal<Signal<TooltipState | null> | null>(null);
   private readonly derived = computed(() => this._source()?.() ?? null);

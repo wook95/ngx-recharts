@@ -7,9 +7,7 @@ import {
   input,
 } from '@angular/core';
 import { AxisType } from '../core/axis-types';
-import { AxisRegistryService } from '../services/axis-registry.service';
-import { ChartDataService } from '../services/chart-data.service';
-import { ScaleService } from '../services/scale.service';
+import { CartesianAxisService } from '../services/cartesian-axis.service';
 
 @Component({
   selector: 'svg:g[ngx-z-axis]',
@@ -18,59 +16,33 @@ import { ScaleService } from '../services/scale.service';
   template: `<svg:g></svg:g>`,
 })
 export class ZAxisComponent implements OnDestroy {
-  // Z-axis specific configuration
   dataKey = input<string>();
-  zAxisId = input<string>('0');
-  range = input<[number, number]>([64, 400]);
+  zAxisId = input<string | number>('0');
+  /** Area of the smallest and the largest symbol, in square pixels */
+  range = input<[number, number]>([64, 64]);
   type = input<AxisType>('number');
-  domain = input<[number | 'auto', number | 'auto']>(['auto', 'auto']);
+  domain = input<[number | string, number | string] | undefined>(undefined);
   unit = input<string>('');
   name = input<string>('');
 
-  private axisRegistry = inject(AxisRegistryService, { optional: true });
-  private chartDataService = inject(ChartDataService, { optional: true });
-  private scaleService = inject(ScaleService);
+  private axisService = inject(CartesianAxisService, { optional: true });
+  private static nextId = 0;
+  private readonly instanceId = `z-axis-${ZAxisComponent.nextId++}`;
 
   constructor() {
     effect(() => {
-      const data = this.chartDataService?.data() ?? [];
-      const dk = this.dataKey();
-      const range = this.range();
-      const domainConfig = this.domain();
-
-      if (!dk || !this.axisRegistry) return;
-
-      // Compute actual domain from data
-      let min = Infinity, max = -Infinity;
-      for (const item of data) {
-        const v = Number(item[dk] ?? 0);
-        if (isFinite(v)) {
-          if (v < min) min = v;
-          if (v > max) max = v;
-        }
-      }
-      if (!isFinite(min)) { min = 0; max = 1; }
-
-      const actualDomain: [number, number] = [
-        domainConfig[0] === 'auto' ? min : Number(domainConfig[0]),
-        domainConfig[1] === 'auto' ? max : Number(domainConfig[1]),
-      ];
-
-      const scale = this.scaleService.createLinearScale(actualDomain, range);
-
-      this.axisRegistry.registerAxis({
+      this.axisService?.registerZ(this.instanceId, {
         axisId: this.zAxisId(),
-        type: 'z',
-        scale,
-        domain: actualDomain,
-        range,
-        ticks: [],
-        dataKey: dk,
+        dataKey: this.dataKey() || undefined,
+        name: this.name(),
+        unit: this.unit(),
+        domain: this.domain(),
+        range: this.range(),
       });
     });
   }
 
   ngOnDestroy(): void {
-    this.axisRegistry?.unregisterAxis('z', this.zAxisId());
+    this.axisService?.unregisterZ(this.instanceId);
   }
 }

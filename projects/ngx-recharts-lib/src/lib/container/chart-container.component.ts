@@ -10,7 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { TooltipComponent } from '../component/tooltip.component';
+import { TooltipComponent, TooltipPayload } from '../component/tooltip.component';
 import { DEFAULT_TOOLTIP_CONFIG, TooltipConfig } from '../core/tooltip-types';
 import { ChartMouseEvent } from '../core/event-types';
 import { ChartData, ChartMargin, getNullableNumericValue } from '../core/types';
@@ -19,7 +19,7 @@ import { TooltipService, TooltipState } from '../services/tooltip.service';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { SurfaceComponent } from './surface.component';
 import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
-import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
+import { GraphicalItemRegistryService, GraphicalItemInfo } from '../services/graphical-item-registry.service';
 import { ScaleService } from '../services/scale.service';
 import { TOOLTIP_HIT_TEST_STRATEGY, TooltipHitTestStrategy } from '../services/tooltip-hit-test-strategy';
 
@@ -58,8 +58,19 @@ const tooltipValue = (row: ChartData, key: string) =>
           />
           <ng-content></ng-content>
         </svg:g>
-        @if (shouldShowCursor()) {
+        @if (shouldShowCursor() && chartType() === 'scatter') {
+          <svg:path
+            [attr.d]="crossPath()"
+            fill="none"
+            pointer-events="none"
+            [attr.stroke]="cursorStroke()"
+            [attr.stroke-width]="cursorStrokeWidth()"
+            [attr.stroke-dasharray]="cursorStrokeDasharray()"
+            class="recharts-cursor"
+          />
+        } @else if (shouldShowCursor()) {
           <svg:line
+            pointer-events="none"
             [attr.x1]="cursorX()"
             [attr.y1]="plotOffset().top"
             [attr.x2]="cursorX()"
@@ -211,6 +222,13 @@ export class ChartContainerComponent {
     return this._tooltipService ? this._tooltipService.coordinate().x : 0;
   });
 
+  /** Scatter charts point at a value on both axes */
+  protected crossPath = computed(() => {
+    const { x, y } = this._tooltipService!.coordinate();
+    const { left, top } = this.plotOffset();
+    return `M${x},${top}v${this.plotHeight()}M${left},${y}h${this.plotWidth()}`;
+  });
+
   cursorStroke = computed(() => {
     const cursor = this.tooltipConfig().cursor;
     if (typeof cursor === 'object' && cursor?.stroke) return cursor.stroke;
@@ -273,7 +291,31 @@ export class ChartContainerComponent {
   /** Hovered row and pointer height. The tooltip content is derived from it. */
   private readonly hover = signal<{ index: number; y: number } | null>(null);
 
+  /** Scatter charts show the point under the pointer, not a place on the x axis */
+  private readonly pointTooltip = computed<TooltipState | null>(() => {
+    const hovered = this._tooltipService?.hoveredPoint?.();
+    const items = this.registryService?.visibleItems() ?? [];
+    const item = hovered && items.find(({ id }) => id === hovered.itemId);
+    const row = item && (item.data ?? this.data())[hovered.index];
+    if (!row || !this.axes) return null;
+
+    const { x, y } = this.axes.pointPosition(item, row, hovered.index);
+    if (x === null || y === null) return null;
+    const { left, top } = this.plotOffset();
+    return {
+      indexIn: () => hovered.index,
+      coordinate: { x: x + left, y: y + top },
+      // recharts also lists the points with the same number in other scatters of the same data key
+      payload: items.filter(({ type, dataKey }) => type === 'scatter' && dataKey === item.dataKey).flatMap(other => {
+        const otherRow = (other.data ?? this.data())[hovered.index];
+        return otherRow ? this.pointPayload(other, otherRow) : [];
+      }),
+      label: '',
+    };
+  });
+
   private readonly cartesianTooltip = computed<TooltipState | null>(() => {
+    if (this.chartType() === 'scatter') return this.pointTooltip();
     const hover = this.hover();
     const row = hover && this.axes?.rows('x', this.tooltipAxisId())[hover.index];
     if (!hover || !row) return null;
@@ -375,6 +417,8 @@ export class ChartContainerComponent {
       return;
     }
 
+    if (this.chartType() === 'scatter') return;
+
     // Find closest data point
     const data = this.hitTestStrategy ? this.data() : (this.axes?.rows('x', this.tooltipAxisId()) ?? []);
     if (data.length === 0) {
@@ -440,20 +484,20 @@ export class ChartContainerComponent {
     return nearest;
   }
 
-  private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number): Array<{
-    dataKey: string;
-    value: number | [number, number] | null;
-    name: string;
-    color: string;
-    payload: ChartData;
-  }> {
+  private pointPayload(item: GraphicalItemInfo, row: ChartData): TooltipPayload[] {
+    return this.axes!.pointValues(item, row)
+      .map(value => ({ ...value, color: item.fill || '#8884d8', payload: row }));
+  }
+
+  private generateTooltipPayload(item: ChartData, indexIn: (rows: ChartData[]) => number): TooltipPayload[] {
     if (this.registryService?.items().length) {
-      return this.registryService.visibleItems().map(graphicalItem => {
+      return this.registryService.visibleItems().flatMap(graphicalItem => {
         const rows = graphicalItem.data ?? this.data();
         const row = rows[indexIn(rows)];
+        if (graphicalItem.type === 'scatter' && this.axes) return row ? this.pointPayload(graphicalItem, row) : [];
         return {
           dataKey: graphicalItem.dataKey,
-          value: row ? tooltipValue(row, graphicalItem.valueKey ?? graphicalItem.dataKey) : null,
+          value: row ? tooltipValue(row, graphicalItem.dataKey) : null,
           name: graphicalItem.name || graphicalItem.dataKey,
           color: graphicalItem.stroke || graphicalItem.fill || '#8884d8',
           payload: row ?? item,
@@ -528,7 +572,7 @@ export class ChartContainerComponent {
   }
 
   /** With snapToDataPoint the tooltip sticks to the value closest to the pointer */
-  private snapY(y: number, payload: { dataKey: string; value: number | [number, number] | null }[]): number {
+  private snapY(y: number, payload: TooltipPayload[]): number {
     if (!this.tooltipConfig().snapToDataPoint) return y;
 
     const items = this.registryService?.visibleItems() ?? [];
