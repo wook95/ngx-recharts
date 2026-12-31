@@ -6,6 +6,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { AxisDomainInput } from '../util/axis-domain';
 import { AxisType } from '../core/axis-types';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
 
@@ -21,7 +22,7 @@ export class ZAxisComponent implements OnDestroy {
   /** Area of the smallest and the largest symbol, in square pixels */
   range = input<[number, number]>([64, 64]);
   type = input<AxisType>('number');
-  domain = input<[number | string, number | string] | undefined>(undefined);
+  domain = input<AxisDomainInput | undefined>(undefined);
   unit = input<string>('');
   name = input<string>('');
 

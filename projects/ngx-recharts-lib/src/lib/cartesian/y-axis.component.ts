@@ -4,6 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
+import { AxisDomainInput } from '../util/axis-domain';
 import { LabelInput } from '../component/own-label.component';
 import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
 import { ChartData } from '../core/types';
@@ -84,7 +85,7 @@ export class YAxisComponent {
 
   // Extended axis inputs
   yAxisId = input<string | number>('0');
-  domain = input<[number | string, number | string] | undefined>(undefined);
+  domain = input<AxisDomainInput | undefined>(undefined);
   allowDecimals = input<boolean>(true);
   allowDataOverflow = input<boolean>(false);
   scale = input<AxisScale>('auto');

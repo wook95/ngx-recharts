@@ -1,5 +1,5 @@
 import {
-  afterRenderEffect,
+  afterRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -367,8 +367,8 @@ export class ChartContainerComponent {
   });
 
   constructor() {
-    // recharts draws the cursor where the tooltip stands between the items
-    afterRenderEffect({
+    // recharts draws the cursor where the tooltip stands between the items. Reordered items tell nothing, so look every time.
+    afterRender({
       write: () => {
         const layer = this.cursorLayer()?.nativeElement;
         const tooltip = this._tooltipService?.placed?.()?.element;

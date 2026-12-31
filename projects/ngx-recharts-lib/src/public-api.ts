@@ -15,6 +15,7 @@ export * from './lib/services/graphical-item-registry.service';
 export * from './lib/services/axis-registry.service';
 export * from './lib/services/cartesian-axis.service';
 export * from './lib/services/axis-domain.service';
+export type { AxisDomainBoundary, AxisDomainInput } from './lib/util/axis-domain';
 export * from './lib/services/axis-scale.service';
 export * from './lib/services/chart-data.service';
 export * from './lib/services/responsive-container.service';

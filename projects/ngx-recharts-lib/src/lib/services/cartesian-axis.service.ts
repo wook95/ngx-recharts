@@ -517,7 +517,7 @@ export class CartesianAxisService {
     if (!domain) return undefined;
 
     const { tickCount, allowDecimals } = settings;
-    const hasAuto = definition.includes('auto');
+    const hasAuto = Array.isArray(definition) && definition.includes('auto');
     // recharts rounds ticks only when it picks the scale itself
     const isLinear = settings.scale === 'auto';
     const values = !tickCount || !isLinear ? [] : hasAuto

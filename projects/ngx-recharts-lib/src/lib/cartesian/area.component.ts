@@ -93,7 +93,8 @@ const isDrawn = (point: AreaPoint) => point.x !== null && point.y !== null;
             [attr.cx]="point.x"
             [attr.cy]="point.y"
             [attr.r]="dotSize()"
-            [attr.fill]="'#fff'"
+            [attr.fill]="fill()"
+            [attr.fill-opacity]="fillOpacity()"
             [attr.stroke]="stroke()"
             [attr.stroke-width]="strokeWidth()" />
           }

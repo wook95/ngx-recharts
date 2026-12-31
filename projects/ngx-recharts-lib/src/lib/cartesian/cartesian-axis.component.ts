@@ -10,6 +10,7 @@ import {
   input,
   OnDestroy,
 } from '@angular/core';
+import { AxisDomainInput } from '../util/axis-domain';
 import { LabelInput, OwnLabelComponent } from '../component/own-label.component';
 import { TextComponent } from '../component/text.component';
 import { TickTextStyle } from '../util/visible-ticks';
@@ -141,7 +142,7 @@ export class CartesianAxisComponent implements OnDestroy {
   axisSize = input<number | undefined>(undefined);
   /** Space inside the plot area kept free at the low and high end of the axis */
   axisPadding = input<[number, number]>([0, 0]);
-  domain = input<[number | string, number | string] | undefined>(undefined);
+  domain = input<AxisDomainInput | undefined>(undefined);
   allowDecimals = input<boolean>(true);
   allowDataOverflow = input<boolean>(false);
   scale = input<AxisScale>('auto');
