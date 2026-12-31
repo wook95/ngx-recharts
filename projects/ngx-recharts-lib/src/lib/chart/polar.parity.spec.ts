@@ -9,12 +9,14 @@ import { CellComponent } from '../component/cell.component';
 import { LabelListComponent } from '../component/label-list.component';
 import { LegendComponent } from '../component/legend.component';
 import { TooltipComponent } from '../component/tooltip.component';
+import { FunnelComponent } from '../cartesian/funnel.component';
 import { PieComponent } from '../polar/pie.component';
 import { PolarAngleAxisComponent } from '../polar/polar-angle-axis.component';
 import { PolarGridComponent } from '../polar/polar-grid.component';
 import { PolarRadiusAxisComponent } from '../polar/polar-radius-axis.component';
 import { RadarComponent } from '../polar/radar.component';
 import { RadialBarComponent } from '../polar/radial-bar.component';
+import { FunnelChartComponent } from './funnel-chart.component';
 import { PieChartComponent } from './pie-chart.component';
 import { RadarChartComponent } from './radar-chart.component';
 import { RadialBarChartComponent } from './radial-bar-chart.component';
@@ -36,7 +38,7 @@ function hostOf(c: PolarParityCase): Type<unknown> {
 
   @Component({
     standalone: true,
-    imports: [PieChartComponent, PieComponent, RadarChartComponent, RadarComponent, RadialBarChartComponent, RadialBarComponent, PolarAngleAxisComponent, PolarRadiusAxisComponent, PolarGridComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
+    imports: [PieChartComponent, PieComponent, RadarChartComponent, RadarComponent, RadialBarChartComponent, RadialBarComponent, FunnelChartComponent, FunnelComponent, PolarAngleAxisComponent, PolarRadiusAxisComponent, PolarGridComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
     template: `<ngx-${c.chart}-chart [width]="c.width" [height]="c.height" ${c.data ? '[data]="c.data"' : ''} ${bind('$any(c.inputs)', c.inputs)}>${parts.join('\n')}</ngx-${c.chart}-chart>`,
   })
   class Host { c = c; }
@@ -46,7 +48,7 @@ function hostOf(c: PolarParityCase): Type<unknown> {
 /** With growing angles recharts draws the points two bands away from the ticks of their names. Here they stay on them. */
 const POINTS_ON_TICKS = ['radarTurned', 'angleReversed'];
 
-describe('Polar parity with recharts 3.3.0', () => {
+describe('Polar and funnel parity with recharts 3.3.0', () => {
   const css = document.createElement('style');
   css.textContent = AXIS_CSS;
   beforeEach(() => document.head.append(css));

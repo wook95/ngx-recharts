@@ -2,6 +2,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import { expectClose, query, settle, svgOf } from './measure';
 
 const KINDS = {
+  funnel: '.recharts-funnel-trapezoid path',
   radialBackground: '.recharts-radial-bar-background-sector', radialBar: '.recharts-radial-bar-sector', cursorSector: '.recharts-tooltip-cursor.recharts-sector',
   polarGridLine: '.recharts-polar-grid-angle line', polarGridRing: '.recharts-polar-grid-concentric-polygon, .recharts-polar-grid-concentric-circle',
   angleLine: '.recharts-polar-angle-axis-line', angleTick: '.recharts-polar-angle-axis-tick-line', radiusLine: '.recharts-polar-radius-axis-line',
@@ -16,7 +17,7 @@ const KINDS = {
   symbol: 'g[ngx-symbols] path',
 };
 /** Shapes whose box says too little about them */
-const LENGTHS = new Set(['radialBar', 'radialBackground', 'pieSector', 'radar', 'polarGridRing', 'angleLine']);
+const LENGTHS = new Set(['funnel', 'radialBar', 'radialBackground', 'pieSector', 'radar', 'polarGridRing', 'angleLine']);
 
 function measureParts(fixture: ComponentFixture<unknown>) {
   const svg = svgOf(fixture);

@@ -1,6 +1,6 @@
-/** Cases of the polar charts. Drawn with recharts 3.3.0 by tools/parity/capture.mjs and with this library in polar.parity.spec.ts. */
+/** Cases of the charts without x and y axes. Drawn with recharts 3.3.0 by tools/parity/capture.mjs and with this library in polar.parity.spec.ts. */
 export interface PolarPart {
-  is: 'Pie' | 'Radar' | 'RadialBar' | 'PolarAngleAxis' | 'PolarRadiusAxis' | 'PolarGrid' | 'Tooltip' | 'Legend';
+  is: 'Pie' | 'Radar' | 'RadialBar' | 'Funnel' | 'PolarAngleAxis' | 'PolarRadiusAxis' | 'PolarGrid' | 'Tooltip' | 'Legend';
   /** Colors of the Cell children */
   cells?: string[];
   labelLists?: Record<string, any>[];
@@ -8,7 +8,7 @@ export interface PolarPart {
 }
 
 export interface PolarParityCase {
-  chart: 'pie' | 'radar' | 'radial-bar';
+  chart: 'pie' | 'radar' | 'radial-bar' | 'funnel';
   width: number;
   height: number;
   data?: Record<string, any>[];
@@ -113,7 +113,42 @@ const RADIAL_BAR_CASES: Record<string, PolarParityCase> = {
   radialBarTooltipAxis: { ...bars(radii({ type: 'category', dataKey: 'name' }), bar(), TOOLTIP), hover: [[0.6, 0.45]], inputs: { startAngle: 180, endAngle: 0 } },
 };
 
+const steps = [{ name: 'Seen', v: 100, w: 45, fill: '#8884d8' }, { name: 'Clicked', v: 80, w: 100, fill: '#83a6ed' }, { name: 'Asked', v: 50, w: 20, fill: '#8dd1e1' }, { name: 'Bought', v: 26, w: 60, fill: '#82ca9d' }];
+const funnel = (inputs: Record<string, any> = {}): PolarPart => ({ is: 'Funnel', data: steps, dataKey: 'v', ...inputs });
+const funnels = (...parts: PolarPart[]): PolarParityCase => ({ chart: 'funnel', width: 400, height: 300, parts, hover: [] });
+
+const FUNNEL_CASES: Record<string, PolarParityCase> = {
+  funnel: funnels(funnel()),
+  funnelChartData: { ...funnels(funnel({ data: undefined })), data: steps },
+  funnelPlain: funnels(funnel({ data: steps.map(({ name, v }) => ({ name, v })) })),
+  funnelFill: funnels(funnel({ data: steps.map(({ name, v }) => ({ name, v })), fill: 'gold', stroke: 'red' })),
+  funnelCells: funnels(funnel({ cells: ['red', 'green', 'blue', 'gold'] })),
+  funnelRectangle: funnels(funnel({ lastShapeType: 'rectangle' })),
+  funnelReversed: funnels(funnel({ reversed: true })),
+  funnelReversedRectangle: funnels(funnel({ reversed: true, lastShapeType: 'rectangle' })),
+  funnelUnsorted: funnels(funnel({ dataKey: 'w' })),
+  funnelWidth: funnels(funnel({ width: 200 })),
+  funnelWidthPercent: funnels(funnel({ width: '60%' })),
+  funnelMargin: { ...funnels(funnel()), inputs: { margin: { top: 20, right: 40, bottom: 10, left: 60 } } },
+  funnelRange: funnels(funnel({ data: [{ name: 'A', v: 90 }, { name: 'B', v: 60 }, { name: 'C', v: [30, 10] }] })),
+  funnelZero: funnels(funnel({ data: [{ name: 'A', v: 90 }, { name: 'B', v: 0 }, { name: 'C', v: 30 }] })),
+  funnelNull: funnels(funnel({ data: [{ name: 'A', v: 90 }, { name: 'B', v: null }, { name: 'C', v: 30 }] })),
+  funnelOne: funnels(funnel({ data: [{ name: 'A', v: 90 }] })),
+  funnelHidden: funnels(funnel({ hide: true })),
+  funnelTwo: funnels(funnel(), funnel({ dataKey: 'w', width: 120 })),
+  funnelLabel: funnels(funnel({ label: true })),
+  funnelLabelStyled: funnels(funnel({ label: { position: 'right', fill: '#000' } })),
+  funnelLabelReversed: funnels(funnel({ label: true, reversed: true })),
+  funnelLabelLists: funnels(funnel({ labelLists: [{ position: 'right', fill: '#000', dataKey: 'name' }, { position: 'left', dataKey: 'v' }] })),
+  funnelLegend: funnels(funnel({ name: 'steps' }), { is: 'Legend' }),
+  funnelLegendTwo: funnels(funnel(), funnel({ dataKey: 'w', fill: 'red' }), { is: 'Legend' }),
+  funnelTooltip: { ...funnels(funnel(), TOOLTIP), hover: [[0.5, 0.1], [0.5, 0.6], [0.5, 0.9], [0.02, 0.5]] },
+  funnelTooltipPlain: { ...funnels(funnel({ data: steps.map(({ name, v }) => ({ name, v })), name: 'steps' }), TOOLTIP), hover: [[0.5, 0.4]] },
+  funnelTooltipReversed: { ...funnels(funnel({ reversed: true, width: 240 }), TOOLTIP), hover: [[0.5, 0.9], [0.5, 0.4]] },
+};
+
 export const POLAR_CASES: Record<string, PolarParityCase> = {
+  ...FUNNEL_CASES,
   ...RADIAL_BAR_CASES,
   ...RADAR_CASES,
   pie: pies(pie()),
