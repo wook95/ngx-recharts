@@ -1,7 +1,7 @@
-import { Component, Type } from '@angular/core';
+import { Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AXIS_CSS } from '../../../testing/parity/axis.cases';
-import { expectClose, query, settle, svgOf } from '../../../testing/parity/measure';
+import { expectClose, expectPlotAndAxes, query, settle, svgOf } from '../../../testing/parity/measure';
 import { PARTS_CASES, PartsParityCase } from '../../../testing/parity/parts.cases';
 import { PARTS_REFERENCE } from '../../../testing/parity/parts.reference';
 import { AreaComponent } from '../cartesian/area.component';
@@ -85,6 +85,9 @@ function expectParts(fixture: ComponentFixture<unknown>, reference: any[], what:
   });
 }
 
+/** recharts gives a horizontal legend the whole width, also at the side: nothing is left of the chart. Here it stays. */
+const UNLIKE_AXES = new Set(['legend_horizontal_left_middle', 'legend_horizontal_right_middle']);
+
 function expectLabels(fixture: ComponentFixture<unknown>, reference: any[] = [], what: string) {
   const svg = svgOf(fixture);
   const origin = svg.getBoundingClientRect();
@@ -130,6 +133,7 @@ describe('Parts parity with recharts 3.3.0', () => {
       const fixture = TestBed.createComponent(hostOf(c));
       await settle(fixture);
       const { plot, parts, labels, legend, hover, drags } = REFERENCE[name];
+      if (!UNLIKE_AXES.has(name)) expectPlotAndAxes(svgOf(fixture), REFERENCE[name], name);
       expectParts(fixture, parts, name);
       expectLabels(fixture, labels, name);
       expectLegend(fixture, legend, name);
@@ -197,5 +201,57 @@ describe('Colors given as plain attributes', () => {
     const texts = query(svgOf(fixture), 'text');
     expect(texts.length).toBeGreaterThan(10);
     expect(texts.filter(text => getComputedStyle(text).stroke !== 'none').map(text => text.textContent!.trim())).toEqual([]);
+  });
+});
+
+describe('Parts that recharts coordinates cannot show', () => {
+  @Component({
+    standalone: true,
+    imports: [LineChartComponent, LineComponent, ReferenceDotComponent, XAxisComponent, YAxisComponent],
+    template: `<ngx-line-chart [data]="data" [width]="500" [height]="300"><svg:g ngx-x-axis dataKey="name"></svg:g><svg:g ngx-y-axis></svg:g>
+      <svg:g ngx-line dataKey="a"></svg:g><svg:g ngx-reference-dot x="B" [y]="20" [r]="14" fill="red" [ifOverflow]="ifOverflow()"></svg:g></ngx-line-chart>`,
+  })
+  class ClipHost { data = [{ name: 'A', a: 40 }, { name: 'B', a: 20 }]; ifOverflow = signal<'hidden' | 'visible'>('hidden'); }
+
+  it('cuts hidden reference elements off at the plot area', async () => {
+    const fixture = TestBed.createComponent(ClipHost);
+    await settle(fixture);
+    const hit = (dx: number) => {
+      const dot = query(svgOf(fixture), '.recharts-reference-dot circle')[0];
+      const { left, top, width, height } = dot.getBoundingClientRect();
+      return document.elementsFromPoint(left + width / 2 + dx, top + height / 2 + 6).includes(dot);
+    };
+    // The dot stands on the right end of the plot area
+    expect([hit(-6), hit(4)]).toEqual([true, false]);
+    fixture.componentInstance.ifOverflow.set('visible');
+    await settle(fixture);
+    expect([hit(-6), hit(4)]).toEqual([true, true]);
+  });
+
+  @Component({
+    standalone: true,
+    imports: [BarChartComponent, BarComponent, TooltipComponent, XAxisComponent],
+    template: `<ngx-bar-chart [data]="data" [width]="500" [height]="300"><svg:g ngx-x-axis dataKey="name"></svg:g>
+      @for (part of order(); track part) {
+        @if (part === 'tooltip') { <ngx-tooltip></ngx-tooltip> } @else { <svg:g ngx-bar [dataKey]="part"></svg:g> }
+      }</ngx-bar-chart>`,
+  })
+  class OrderHost { data = [{ name: 'A', a: 40, b: 20 }]; order = signal(['tooltip', 'a']); }
+
+  it('keeps the cursor at the place of the tooltip when the order changes', async () => {
+    const fixture = TestBed.createComponent(OrderHost);
+    await settle(fixture);
+    const svg = svgOf(fixture);
+    const box = svg.getBoundingClientRect();
+    svg.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: box.left + 250, clientY: box.top + 100 }));
+    await settle(fixture);
+    const order = () => query(svg, '.recharts-tooltip-cursor, .recharts-bar-rectangle').map(e => (e.matches('.recharts-tooltip-cursor') ? 'cursor' : 'bar'));
+    expect(order()).toEqual(['cursor', 'bar']);
+    fixture.componentInstance.order.set(['b', 'tooltip', 'a']);
+    await settle(fixture);
+    expect(order()).toEqual(['bar', 'cursor', 'bar']);
+    fixture.componentInstance.order.set(['a', 'b', 'tooltip']);
+    await settle(fixture);
+    expect(order()).toEqual(['bar', 'bar', 'cursor']);
   });
 });

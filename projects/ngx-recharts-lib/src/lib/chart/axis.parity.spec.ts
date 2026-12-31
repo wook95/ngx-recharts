@@ -13,7 +13,7 @@ import { LineChartComponent } from './line-chart.component';
 
 const axis = (name: 'x' | 'y', type: string, orientation: string) => `
   <svg:g ngx-${name}-axis [dataKey]="${name}().dataKey ?? ''" [type]="${name}().type ?? '${type}'" [orientation]="${name}().orientation ?? '${orientation}'"
-    [hide]="${name}().hide ?? false" [reversed]="${name}().reversed ?? false" [domain]="${name}().domain" [scale]="${name}().scale ?? 'auto'"
+    [hide]="${name}().hide ?? false" [reversed]="${name}().reversed ?? false" [domain]="${name}().domain" [allowDataOverflow]="${name}().allowDataOverflow ?? false" [scale]="${name}().scale ?? 'auto'"
     [ticks]="${name}().ticks" [tickCount]="${name}().tickCount ?? 5" [tickFormatter]="${name}().tickFormatter" [unit]="${name}().unit"
     [interval]="${name}().interval ?? 'preserveEnd'" [minTickGap]="${name}().minTickGap ?? 5" [angle]="${name}().angle ?? 0"
     [mirror]="${name}().mirror ?? false" [tickSize]="${name}().tickSize ?? 6" [tickMargin]="${name}().tickMargin ?? 2" [tick]="${name}().tick ?? true"

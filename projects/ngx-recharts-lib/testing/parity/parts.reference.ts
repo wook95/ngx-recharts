@@ -9761,6 +9761,316 @@ export const PARTS_REFERENCE = {
   ],
   "hover": []
  },
+ "areaDots": {
+  "plot": {
+   "x": 65,
+   "y": 5,
+   "width": 430,
+   "height": 260
+  },
+  "xAxes": [
+   {
+    "line": [
+     65,
+     265,
+     495,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 65
+     },
+     {
+      "value": "B",
+      "at": 208.33333333333334
+     },
+     {
+      "value": "C",
+      "at": 351.6666666666667
+     },
+     {
+      "value": "D",
+      "at": 495
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     65,
+     5,
+     65,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 265
+     },
+     {
+      "value": "15",
+      "at": 200
+     },
+     {
+      "value": "30",
+      "at": 135
+     },
+     {
+      "value": "45",
+      "at": 70
+     },
+     {
+      "value": "60",
+      "at": 5
+     }
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "kind": "areaFill",
+    "box": [
+     65,
+     13.666999816894531,
+     430,
+     251.3330078125
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 0.6
+   },
+   {
+    "kind": "areaLine",
+    "box": [
+     65,
+     13.666999816894531,
+     430,
+     195.00003051757812
+    ],
+    "fill": "none",
+    "stroke": "rgb(136, 132, 216)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "dot",
+    "box": [
+     62,
+     158,
+     6,
+     6
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "rgb(136, 132, 216)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   },
+   {
+    "kind": "dot",
+    "box": [
+     205.3333282470703,
+     205.6666717529297,
+     6,
+     6
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "rgb(136, 132, 216)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   },
+   {
+    "kind": "dot",
+    "box": [
+     348.6666564941406,
+     10.666666984558105,
+     6,
+     6.000000953674316
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "rgb(136, 132, 216)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   },
+   {
+    "kind": "dot",
+    "box": [
+     492,
+     93,
+     6,
+     6
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "rgb(136, 132, 216)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   }
+  ],
+  "hover": []
+ },
+ "areaDotsDefault": {
+  "plot": {
+   "x": 65,
+   "y": 5,
+   "width": 430,
+   "height": 260
+  },
+  "xAxes": [
+   {
+    "line": [
+     65,
+     265,
+     495,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 65
+     },
+     {
+      "value": "B",
+      "at": 208.33333333333334
+     },
+     {
+      "value": "C",
+      "at": 351.6666666666667
+     },
+     {
+      "value": "D",
+      "at": 495
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     65,
+     5,
+     65,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 265
+     },
+     {
+      "value": "15",
+      "at": 200
+     },
+     {
+      "value": "30",
+      "at": 135
+     },
+     {
+      "value": "45",
+      "at": 70
+     },
+     {
+      "value": "60",
+      "at": 5
+     }
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "kind": "areaFill",
+    "box": [
+     65,
+     13.666999816894531,
+     430,
+     251.3330078125
+    ],
+    "fill": "rgb(49, 130, 189)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 0.6
+   },
+   {
+    "kind": "areaLine",
+    "box": [
+     65,
+     13.666999816894531,
+     430,
+     195.00003051757812
+    ],
+    "fill": "none",
+    "stroke": "rgb(49, 130, 189)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "dot",
+    "box": [
+     62,
+     158,
+     6,
+     6
+    ],
+    "fill": "rgb(49, 130, 189)",
+    "stroke": "rgb(49, 130, 189)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   },
+   {
+    "kind": "dot",
+    "box": [
+     205.3333282470703,
+     205.6666717529297,
+     6,
+     6
+    ],
+    "fill": "rgb(49, 130, 189)",
+    "stroke": "rgb(49, 130, 189)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   },
+   {
+    "kind": "dot",
+    "box": [
+     348.6666564941406,
+     10.666666984558105,
+     6,
+     6.000000953674316
+    ],
+    "fill": "rgb(49, 130, 189)",
+    "stroke": "rgb(49, 130, 189)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   },
+   {
+    "kind": "dot",
+    "box": [
+     492,
+     93,
+     6,
+     6
+    ],
+    "fill": "rgb(49, 130, 189)",
+    "stroke": "rgb(49, 130, 189)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 0.6
+   }
+  ],
+  "hover": []
+ },
  "labelNull": {
   "plot": {
    "x": 65,

@@ -113,6 +113,8 @@ const LABEL_CASES: Record<string, PartsParityCase> = {
   labelOnArea: { ...still, chart: 'area', parts: [{ ...area, label: true }] },
   labelStyled: { ...still, parts: [{ ...a, label: { position: 'top', fill: 'red', offset: 12 } }] },
   labelAngled: { ...still, parts: [{ ...a, label: { position: 'insideTop', angle: -90, offset: 20 } }] },
+  areaDots: { ...still, chart: 'area', parts: [{ ...area, dot: true }] },
+  areaDotsDefault: { ...still, chart: 'area', parts: [{ is: 'Area', dataKey: 'b', dot: true }] },
   labelNull: { ...still, parts: [{ ...a, dataKey: 'z', label: { position: 'top' } }] },
   labelOnRange: { ...still, data: [{ name: 'A', r: [5, 20] }, { name: 'B', r: [10, 40] }], parts: [{ ...a, dataKey: 'r', label: { position: 'top' } }] },
   labelOnStack: { ...still, parts: [{ ...a, stackId: 's', label: true }, { ...b, stackId: 's', label: true }] },
