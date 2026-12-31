@@ -24,6 +24,7 @@ const data = months.map((name, i) => ({
   name, short: name.slice(0, 1) + i, a: [40, 30, 20, 27, 18, 23, 34, 50, 12, 44, 29, 37][i],
   big: 10 ** (i % 6), v: [2, 5, 6, 11, 14, 18, 21, 30, 32, 41, 44, 60][i], t: Date.UTC(2024, i, 1),
 }));
+const places = ['Page One', 'Page Two', 'North America', 'South and Central America', 'Asia'].map((name, i) => ({ name, a: [40, 30, 20, 27, 18][i] }));
 const base: AxisParityCase = {
   chart: 'line', width: 500, height: 300, data, xAxis: { dataKey: 'name' }, yAxis: {}, grid: {}, dataKey: 'a',
 };
@@ -63,6 +64,13 @@ export const AXIS_CASES: Record<string, AxisParityCase> = {
   spacedX: x({ tickSize: 12, tickMargin: 8 }),
   spacedY: y({ tickSize: 12, tickMargin: 8 }),
   withoutTicks: x({ tick: false }),
+  twoWordNames: { ...base, ...down, chart: 'bar', data: places, yAxis: { dataKey: 'name', type: 'category' } },
+  twoWordNamesRight: { ...base, ...down, chart: 'bar', data: places, yAxis: { dataKey: 'name', type: 'category', orientation: 'right' } },
+  twoWordNamesWide: { ...base, ...down, chart: 'bar', data: places, yAxis: { dataKey: 'name', type: 'category', width: 120 } },
+  twoWordNamesSmall: { ...base, ...down, chart: 'bar', data: places, yAxis: { dataKey: 'name', type: 'category' }, css: 'body { font: 12px Arial; }' },
+  twoWordNamesX: x({}, { data: places, width: 170 }),
+  unitWithSpace: y({ unit: ' kilometres' }),
+  noAxisWidth: y({ width: 0 }),
   cssLineHeight: { ...base, ...down, chart: 'bar', height: 335, yAxis: { dataKey: 'name', type: 'category' }, css: 'body { line-height: 1.5; }' },
   cssLineHeightY: y({ tickCount: 11, domain: [0, 100], interval: 'preserveStart' }, { css: 'body { line-height: 1.5; }' }),
   cssLetterSpacing: x({}, { css: 'body { letter-spacing: 2px; }' }),

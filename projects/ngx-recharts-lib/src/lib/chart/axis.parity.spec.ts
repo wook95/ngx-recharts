@@ -22,7 +22,7 @@ const COMMON = '[data]="c().data" [width]="c().width" [height]="c().height" [lay
 const PARTS = `
   <svg:g ngx-cartesian-grid [horizontal]="c().grid?.['horizontal'] ?? true" [vertical]="c().grid?.['vertical'] ?? true"
     [syncWithTicks]="c().grid?.['syncWithTicks'] ?? false"></svg:g>
-  ${axis('x', 'category', 'bottom')}${axis('y', 'number', 'left')}`;
+  ${axis('x', 'category', 'bottom')}${axis('y', 'number', 'left').replace('ngx-y-axis', 'ngx-y-axis [width]="y().width ?? 60"')}`;
 
 @Component({
   standalone: true,
