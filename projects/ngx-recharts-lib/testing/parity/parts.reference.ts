@@ -187,14 +187,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     232.4375,
+     231.09375,
      277,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     282.15625,
+     213.09375,
+     281.59375,
      14,
      10.5
     ],
@@ -205,14 +205,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     267.546875,
+     268,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     249.546875,
-     282.15625,
+     250,
+     281.59375,
      14,
      10.5
     ],
@@ -436,14 +436,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(255, 115, 0)",
     "textBox": [
-     232.4375,
+     231.09375,
      277,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     285.0729064941406,
+     213.09375,
+     284.5104064941406,
      14,
      4.66668701171875
     ],
@@ -454,14 +454,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(0, 0, 255)",
     "textBox": [
-     267.546875,
+     268,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     249.546875,
-     285.0729064941406,
+     250,
+     284.5104064941406,
      14,
      4.66668701171875
     ],
@@ -713,14 +713,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     197.328125,
+     194.640625,
      277,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     179.328125,
-     282.15625,
+     176.640625,
+     281.59375,
      14,
      10.5
     ],
@@ -731,14 +731,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     232.4375,
+     231.546875,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     285.0729064941406,
+     213.546875,
+     284.5104064941406,
      14,
      4.66668701171875
     ],
@@ -749,14 +749,14 @@ export const PARTS_REFERENCE = {
     "text": "n",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     268.4375,
+     268.453125,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     250.4375,
-     285.0729064941406,
+     250.453125,
+     284.5104064941406,
      14,
      4.66668701171875
     ],
@@ -767,14 +767,14 @@ export const PARTS_REFERENCE = {
     "text": "s",
     "color": "rgb(255, 115, 0)",
     "textBox": [
-     304.4375,
+     305.359375,
      277,
-     6.234375,
-     18
+     8,
+     17
     ],
     "icon": [
-     286.4375,
-     285.0729064941406,
+     287.359375,
+     284.5104064941406,
      14,
      4.66668701171875
     ],
@@ -918,14 +918,14 @@ export const PARTS_REFERENCE = {
     "text": "Points",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     233.984375,
+     231.765625,
      277,
-     40.015625,
-     18
+     44.46875,
+     17
     ],
     "icon": [
-     215.984375,
-     280.40625,
+     213.765625,
+     279.84375,
      14,
      14
     ],
@@ -1065,14 +1065,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(204, 204, 204)",
     "textBox": [
-     232.4375,
+     231.09375,
      277,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     282.15625,
+     213.09375,
+     281.59375,
      14,
      10.5
     ],
@@ -1083,14 +1083,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     267.546875,
+     268,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     249.546875,
-     282.15625,
+     250,
+     281.59375,
      14,
      10.5
     ],
@@ -1230,14 +1230,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(255, 0, 0)",
     "textBox": [
-     232.4375,
+     231.09375,
      277,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     282.15625,
+     213.09375,
+     281.59375,
      14,
      10.5
     ],
@@ -1248,14 +1248,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     267.546875,
+     268,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     249.546875,
-     282.15625,
+     250,
+     281.59375,
      14,
      10.5
     ],
@@ -1337,9 +1337,9 @@ export const PARTS_REFERENCE = {
     "kind": "bar",
     "box": [
      75.75,
-     79.66666412353516,
+     191.6666717529297,
      4,
-     149.33334350585938
+     37.33332824707031
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -1351,9 +1351,9 @@ export const PARTS_REFERENCE = {
     "kind": "bar",
     "box": [
      183.25,
-     117,
+     165.53334045410156,
      4,
-     112
+     63.46665954589844
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -1365,6 +1365,90 @@ export const PARTS_REFERENCE = {
     "kind": "bar",
     "box": [
      290.75,
+     139.39999389648438,
+     4,
+     89.60000610351562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     398.25,
+     113.26667022705078,
+     4,
+     115.73332977294922
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     83.75,
+     173,
+     4,
+     56
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     191.25,
+     146.86666870117188,
+     4,
+     82.13333129882812
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     298.75,
+     120.73332977294922,
+     4,
+     108.26667022705078
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     406.25,
+     94.5999984741211,
+     4,
+     134.39999389648438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     91.75,
      154.3333282470703,
      4,
      74.66667175292969
@@ -1378,7 +1462,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     398.25,
+     199.25,
      128.1999969482422,
      4,
      100.80000305175781
@@ -1392,10 +1476,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     75.75,
-     79.66666412353516,
+     306.75,
+     102.06666564941406,
      4,
-     149.33334350585938
+     126.93333435058594
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -1406,7 +1490,77 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     183.25,
+     414.25,
+     187.93333435058594,
+     4,
+     41.06666564941406
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     99.75,
+     135.6666717529297,
+     4,
+     93.33332824707031
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     207.25,
+     109.53333282470703,
+     4,
+     119.46666717529297
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     314.75,
+     83.4000015258789,
+     4,
+     145.60000610351562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     422.25,
+     169.26666259765625,
+     4,
+     59.73333740234375
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     107.75,
      117,
      4,
      112
@@ -1420,7 +1574,217 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     290.75,
+     215.25,
+     90.86666870117188,
+     4,
+     138.13333129882812
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     322.75,
+     176.73333740234375,
+     4,
+     52.26666259765625
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     430.25,
+     150.60000610351562,
+     4,
+     78.39999389648438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     115.75,
+     98.33333587646484,
+     4,
+     130.66665649414062
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     223.25,
+     184.1999969482422,
+     4,
+     44.80000305175781
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     330.75,
+     158.06666564941406,
+     4,
+     70.93333435058594
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     438.25,
+     131.93333435058594,
+     4,
+     97.06666564941406
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     123.75,
+     191.6666717529297,
+     4,
+     37.33332824707031
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     231.25,
+     165.53334045410156,
+     4,
+     63.46665954589844
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     338.75,
+     139.39999389648438,
+     4,
+     89.60000610351562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     446.25,
+     113.26667022705078,
+     4,
+     115.73332977294922
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     131.75,
+     173,
+     4,
+     56
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     239.25,
+     146.86666870117188,
+     4,
+     82.13333129882812
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     346.75,
+     120.73332977294922,
+     4,
+     108.26667022705078
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     454.25,
+     94.5999984741211,
+     4,
+     134.39999389648438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     139.75,
      154.3333282470703,
      4,
      74.66667175292969
@@ -1434,7 +1798,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     398.25,
+     247.25,
      128.1999969482422,
      4,
      100.80000305175781
@@ -1448,10 +1812,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     75.75,
-     79.66666412353516,
+     354.75,
+     102.06666564941406,
      4,
-     149.33334350585938
+     126.93333435058594
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -1462,10 +1826,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     183.25,
-     117,
+     462.25,
+     187.93333435058594,
      4,
-     112
+     41.06666564941406
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -1476,10 +1840,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     290.75,
-     154.3333282470703,
+     147.75,
+     135.6666717529297,
      4,
-     74.66667175292969
+     93.33332824707031
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -1490,10 +1854,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     398.25,
-     128.1999969482422,
+     255.25,
+     109.53333282470703,
      4,
-     100.80000305175781
+     119.46666717529297
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -1504,10 +1868,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     75.75,
-     79.66666412353516,
+     362.75,
+     83.4000015258789,
      4,
-     149.33334350585938
+     145.60000610351562
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -1518,374 +1882,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     183.25,
-     117,
+     470.25,
+     169.26666259765625,
      4,
-     112
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     154.3333282470703,
-     4,
-     74.66667175292969
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     128.1999969482422,
-     4,
-     100.80000305175781
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     79.66666412353516,
-     4,
-     149.33334350585938
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     117,
-     4,
-     112
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     154.3333282470703,
-     4,
-     74.66667175292969
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     128.1999969482422,
-     4,
-     100.80000305175781
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     79.66666412353516,
-     4,
-     149.33334350585938
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     117,
-     4,
-     112
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     154.3333282470703,
-     4,
-     74.66667175292969
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     128.1999969482422,
-     4,
-     100.80000305175781
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     79.66666412353516,
-     4,
-     149.33334350585938
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     117,
-     4,
-     112
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     154.3333282470703,
-     4,
-     74.66667175292969
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     128.1999969482422,
-     4,
-     100.80000305175781
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     79.66666412353516,
-     4,
-     149.33334350585938
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     117,
-     4,
-     112
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     154.3333282470703,
-     4,
-     74.66667175292969
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     128.1999969482422,
-     4,
-     100.80000305175781
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     79.66666412353516,
-     4,
-     149.33334350585938
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     117,
-     4,
-     112
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     154.3333282470703,
-     4,
-     74.66667175292969
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     128.1999969482422,
-     4,
-     100.80000305175781
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     79.66666412353516,
-     4,
-     149.33334350585938
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     117,
-     4,
-     112
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     154.3333282470703,
-     4,
-     74.66667175292969
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     128.1999969482422,
-     4,
-     100.80000305175781
+     59.73333740234375
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -1955,14 +1955,14 @@ export const PARTS_REFERENCE = {
     "text": "circle",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     34.921875,
+     60.375,
      259,
-     35.53125,
-     18
+     37.34375,
+     17
     ],
     "icon": [
-     16.921875,
-     262.40625,
+     42.375,
+     261.84375,
      14,
      14
     ],
@@ -1973,14 +1973,14 @@ export const PARTS_REFERENCE = {
     "text": "cross",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     98.453125,
+     125.71875,
      259,
-     32.890625,
-     18
+     38.234375,
+     17
     ],
     "icon": [
-     80.453125,
-     262.40625,
+     107.71875,
+     261.84375,
      14,
      14
     ],
@@ -1991,14 +1991,14 @@ export const PARTS_REFERENCE = {
     "text": "diamond",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     159.34375,
+     191.953125,
      259,
-     56,
-     18
+     61.375,
+     17
     ],
     "icon": [
-     144.3021240234375,
-     262.40625,
+     176.9114990234375,
+     261.84375,
      8.083251953125,
      14
     ],
@@ -2009,14 +2009,14 @@ export const PARTS_REFERENCE = {
     "text": "line",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     243.34375,
+     281.328125,
      259,
-     24,
-     18
+     24.90625,
+     17
     ],
     "icon": [
-     225.34375,
-     267.0729064941406,
+     263.328125,
+     266.5104064941406,
      14,
      4.66668701171875
     ],
@@ -2027,14 +2027,14 @@ export const PARTS_REFERENCE = {
     "text": "plainline",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     295.34375,
+     334.234375,
      259,
-     55.984375,
-     18
+     58.71875,
+     17
     ],
     "icon": [
-     277.34375,
-     269.40625,
+     316.234375,
+     268.84375,
      14,
      0
     ],
@@ -2045,14 +2045,14 @@ export const PARTS_REFERENCE = {
     "text": "rect",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     379.328125,
+     420.953125,
      259,
-     23.984375,
-     18
+     26.671875,
+     17
     ],
     "icon": [
-     361.328125,
-     264.15625,
+     402.953125,
+     263.59375,
      14,
      10.5
     ],
@@ -2063,14 +2063,14 @@ export const PARTS_REFERENCE = {
     "text": "square",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     431.3125,
-     259,
-     41.765625,
-     18
+     133.734375,
+     277,
+     48.921875,
+     17
     ],
     "icon": [
-     413.3125,
-     262.40625,
+     115.734375,
+     279.84375,
      14,
      14
     ],
@@ -2081,14 +2081,14 @@ export const PARTS_REFERENCE = {
     "text": "star",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     176.671875,
+     210.65625,
      277,
-     23.109375,
-     18
+     26.671875,
+     17
     ],
     "icon": [
-     158.671875,
-     280.0461730957031,
+     192.65625,
+     279.4836730957031,
      14,
      13.314453125
     ],
@@ -2099,14 +2099,14 @@ export const PARTS_REFERENCE = {
     "text": "triangle",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     227.78125,
+     265.328125,
      277,
-     48.875,
-     18
+     52.484375,
+     17
     ],
     "icon": [
-     209.78125,
-     279.32342529296875,
+     247.328125,
+     278.76092529296875,
      14,
      12.12445068359375
     ],
@@ -2117,14 +2117,14 @@ export const PARTS_REFERENCE = {
     "text": "wye",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     304.65625,
+     345.8125,
      277,
-     26.65625,
-     18
+     28.453125,
+     17
     ],
     "icon": [
-     286.65625,
-     281.88543701171875,
+     327.8125,
+     281.32293701171875,
      14,
      12.12445068359375
     ],
@@ -2320,13 +2320,13 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     232.4375,
-     269.59375,
-     7.109375,
-     18
+     231.09375,
+     270.15625,
+     8.90625,
+     17
     ],
     "icon": [
-     198.4375,
+     197.09375,
      264.2284240722656,
      30,
      28.53094482421875
@@ -2338,13 +2338,13 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     283.546875,
-     269.59375,
-     8,
-     18
+     284,
+     270.15625,
+     8.90625,
+     17
     ],
     "icon": [
-     249.546875,
+     250,
      264.2284240722656,
      30,
      28.53094482421875
@@ -2541,14 +2541,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     232.4375,
+     231.09375,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     282.15625,
+     213.09375,
+     281.59375,
      14,
      10.5
     ],
@@ -2559,14 +2559,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     268.4375,
+     268,
      277,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     250.4375,
-     282.15625,
+     250,
+     281.59375,
      14,
      10.5
     ],
@@ -2648,9 +2648,9 @@ export const PARTS_REFERENCE = {
     "kind": "bar",
     "box": [
      75.75,
-     5,
+     159.5,
      6,
-     206
+     51.5
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -2662,9 +2662,9 @@ export const PARTS_REFERENCE = {
     "kind": "bar",
     "box": [
      183.25,
-     56.5,
+     123.44999694824219,
      6,
-     154.5
+     87.55000305175781
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -2676,6 +2676,90 @@ export const PARTS_REFERENCE = {
     "kind": "bar",
     "box": [
      290.75,
+     87.4000015258789,
+     6,
+     123.5999984741211
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     398.25,
+     51.349998474121094,
+     6,
+     159.64999389648438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     85.75,
+     133.75,
+     6,
+     77.25
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     193.25,
+     97.69999694824219,
+     6,
+     113.30000305175781
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     300.75,
+     61.650001525878906,
+     6,
+     149.35000610351562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     408.25,
+     25.600000381469727,
+     6,
+     185.39999389648438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     95.75,
      108,
      6,
      103
@@ -2689,7 +2773,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     398.25,
+     203.25,
      71.94999694824219,
      6,
      139.0500030517578
@@ -2703,10 +2787,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     75.75,
-     5,
+     310.75,
+     35.900001525878906,
      6,
-     206
+     175.10000610351562
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -2717,7 +2801,77 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     183.25,
+     418.25,
+     154.35000610351562,
+     6,
+     56.649993896484375
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     105.75,
+     82.25,
+     6,
+     128.75
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     213.25,
+     46.20000076293945,
+     6,
+     164.8000030517578
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     320.75,
+     10.149999618530273,
+     6,
+     200.85000610351562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     428.25,
+     128.60000610351562,
+     6,
+     82.39999389648438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     115.75,
      56.5,
      6,
      154.5
@@ -2731,7 +2885,217 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     290.75,
+     223.25,
+     20.450000762939453,
+     6,
+     190.5500030517578
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     330.75,
+     138.89999389648438,
+     6,
+     72.10000610351562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     438.25,
+     102.8499984741211,
+     6,
+     108.1500015258789
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     125.75,
+     30.75,
+     6,
+     180.25
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     233.25,
+     149.1999969482422,
+     6,
+     61.80000305175781
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     340.75,
+     113.1500015258789,
+     6,
+     97.8499984741211
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     448.25,
+     77.0999984741211,
+     6,
+     133.89999389648438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     135.75,
+     159.5,
+     6,
+     51.5
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     243.25,
+     123.44999694824219,
+     6,
+     87.55000305175781
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     350.75,
+     87.4000015258789,
+     6,
+     123.5999984741211
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     458.25,
+     51.349998474121094,
+     6,
+     159.64999389648438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     145.75,
+     133.75,
+     6,
+     77.25
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     253.25,
+     97.69999694824219,
+     6,
+     113.30000305175781
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     360.75,
+     61.650001525878906,
+     6,
+     149.35000610351562
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     468.25,
+     25.600000381469727,
+     6,
+     185.39999389648438
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     155.75,
      108,
      6,
      103
@@ -2745,7 +3109,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     398.25,
+     263.25,
      71.94999694824219,
      6,
      139.0500030517578
@@ -2759,10 +3123,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     75.75,
-     5,
+     370.75,
+     35.900001525878906,
      6,
-     206
+     175.10000610351562
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -2773,374 +3137,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     183.25,
-     56.5,
+     478.25,
+     154.35000610351562,
      6,
-     154.5
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     108,
-     6,
-     103
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     71.94999694824219,
-     6,
-     139.0500030517578
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     5,
-     6,
-     206
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     56.5,
-     6,
-     154.5
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     108,
-     6,
-     103
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     71.94999694824219,
-     6,
-     139.0500030517578
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     5,
-     6,
-     206
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     56.5,
-     6,
-     154.5
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     108,
-     6,
-     103
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     71.94999694824219,
-     6,
-     139.0500030517578
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     5,
-     6,
-     206
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     56.5,
-     6,
-     154.5
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     108,
-     6,
-     103
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     71.94999694824219,
-     6,
-     139.0500030517578
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     5,
-     6,
-     206
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     56.5,
-     6,
-     154.5
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     108,
-     6,
-     103
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     71.94999694824219,
-     6,
-     139.0500030517578
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     5,
-     6,
-     206
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     56.5,
-     6,
-     154.5
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     108,
-     6,
-     103
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     71.94999694824219,
-     6,
-     139.0500030517578
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     5,
-     6,
-     206
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     56.5,
-     6,
-     154.5
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     108,
-     6,
-     103
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     71.94999694824219,
-     6,
-     139.0500030517578
+     56.649993896484375
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -3154,14 +3154,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 1",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     70.015625,
+     49.90625,
      241,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     52.015625,
-     246.15625,
+     31.90625,
+     245.59375,
      14,
      10.5
     ],
@@ -3172,14 +3172,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 2",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     202,
+     195.296875,
      241,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     184,
-     246.15625,
+     177.296875,
+     245.59375,
      14,
      10.5
     ],
@@ -3190,14 +3190,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 3",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     333.984375,
+     340.6875,
      241,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     315.984375,
-     246.15625,
+     322.6875,
+     245.59375,
      14,
      10.5
     ],
@@ -3208,14 +3208,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 4",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     70.015625,
+     49.90625,
      259,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     52.015625,
-     264.15625,
+     31.90625,
+     263.59375,
      14,
      10.5
     ],
@@ -3226,14 +3226,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 5",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     202,
+     195.296875,
      259,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     184,
-     264.15625,
+     177.296875,
+     263.59375,
      14,
      10.5
     ],
@@ -3244,14 +3244,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 6",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     333.984375,
+     340.6875,
      259,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     315.984375,
-     264.15625,
+     322.6875,
+     263.59375,
      14,
      10.5
     ],
@@ -3262,14 +3262,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 7",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     70.015625,
+     49.90625,
      277,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     52.015625,
-     282.15625,
+     31.90625,
+     281.59375,
      14,
      10.5
     ],
@@ -3280,14 +3280,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 8",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     202,
+     195.296875,
      277,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     184,
-     282.15625,
+     177.296875,
+     281.59375,
      14,
      10.5
     ],
@@ -3298,14 +3298,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 9",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     333.984375,
+     340.6875,
      277,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     315.984375,
-     282.15625,
+     322.6875,
+     281.59375,
      14,
      10.5
     ],
@@ -3387,9 +3387,9 @@ export const PARTS_REFERENCE = {
     "kind": "bar",
     "box": [
      75.75,
-     5,
+     146,
      18,
-     188
+     47
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -3401,9 +3401,9 @@ export const PARTS_REFERENCE = {
     "kind": "bar",
     "box": [
      183.25,
-     52,
+     113.0999984741211,
      18,
-     141
+     79.9000015258789
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -3415,6 +3415,90 @@ export const PARTS_REFERENCE = {
     "kind": "bar",
     "box": [
      290.75,
+     80.19999694824219,
+     18,
+     112.80000305175781
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     398.25,
+     47.29999923706055,
+     18,
+     145.6999969482422
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     97.75,
+     122.5,
+     18,
+     70.5
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     205.25,
+     89.5999984741211,
+     18,
+     103.4000015258789
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     312.75,
+     56.70000076293945,
+     18,
+     136.3000030517578
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     420.25,
+     23.799999237060547,
+     18,
+     169.1999969482422
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     119.75,
      99,
      18,
      94
@@ -3428,7 +3512,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     398.25,
+     227.25,
      66.0999984741211,
      18,
      126.9000015258789
@@ -3442,10 +3526,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     75.75,
-     5,
+     334.75,
+     33.20000076293945,
      18,
-     188
+     159.8000030517578
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -3456,10 +3540,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     183.25,
-     52,
+     442.25,
+     141.3000030517578,
      18,
-     141
+     51.69999694824219
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -3470,10 +3554,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     290.75,
-     99,
+     141.75,
+     75.5,
      18,
-     94
+     117.5
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -3484,10 +3568,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     398.25,
-     66.0999984741211,
+     249.25,
+     42.599998474121094,
      18,
-     126.9000015258789
+     150.39999389648438
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -3498,10 +3582,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     75.75,
-     5,
+     356.75,
+     9.699999809265137,
      18,
-     188
+     183.3000030517578
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -3512,94 +3596,10 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     183.25,
-     52,
+     464.25,
+     117.80000305175781,
      18,
-     141
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     99,
-     18,
-     94
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     66.0999984741211,
-     18,
-     126.9000015258789
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     75.75,
-     5,
-     18,
-     188
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     183.25,
-     52,
-     18,
-     141
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     290.75,
-     99,
-     18,
-     94
-    ],
-    "fill": "rgb(136, 132, 216)",
-    "stroke": "none",
-    "strokeWidth": "",
-    "strokeDasharray": "",
-    "opacity": 1
-   },
-   {
-    "kind": "bar",
-    "box": [
-     398.25,
-     66.0999984741211,
-     18,
-     126.9000015258789
+     75.19999694824219
     ],
     "fill": "rgb(136, 132, 216)",
     "stroke": "none",
@@ -3613,14 +3613,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 6",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     57,
+     50.296875,
      223,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     39,
-     228.15625,
+     32.296875,
+     227.59375,
      14,
      10.5
     ],
@@ -3631,14 +3631,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 7",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     57,
+     50.296875,
      241,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     39,
-     246.15625,
+     32.296875,
+     245.59375,
      14,
      10.5
     ],
@@ -3649,14 +3649,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 8",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     57,
+     50.296875,
      259,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     39,
-     264.15625,
+     32.296875,
+     263.59375,
      14,
      10.5
     ],
@@ -3667,14 +3667,14 @@ export const PARTS_REFERENCE = {
     "text": "Series number 9",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     57,
+     50.296875,
      277,
-     103.984375,
-     18
+     117.390625,
+     17
     ],
     "icon": [
-     39,
-     282.15625,
+     32.296875,
+     281.59375,
      14,
      10.5
     ],
@@ -3872,12 +3872,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      393,
      205,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      375,
-     210.15625,
+     209.59375,
      14,
      10.5
     ],
@@ -3890,12 +3890,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      393,
      223,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      375,
-     228.15625,
+     227.59375,
      14,
      10.5
     ],
@@ -4091,14 +4091,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     217.4375,
+     216.09375,
      252,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     199.4375,
-     257.15625,
+     198.09375,
+     256.59375,
      14,
      10.5
     ],
@@ -4109,14 +4109,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     252.546875,
+     253,
      252,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     234.546875,
-     257.15625,
+     235,
+     256.59375,
      14,
      10.5
     ],
@@ -4312,14 +4312,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     317.4375,
+     316.09375,
      22,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     299.4375,
-     27.15625,
+     298.09375,
+     26.59375,
      14,
      10.5
     ],
@@ -4330,14 +4330,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     352.546875,
+     353,
      22,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     334.546875,
-     27.15625,
+     335,
+     26.59375,
      14,
      10.5
     ],
@@ -4533,14 +4533,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     232.4375,
+     231.09375,
      5,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     10.15625,
+     213.09375,
+     9.59375,
      14,
      10.5
     ],
@@ -4551,14 +4551,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     267.546875,
+     268,
      5,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     249.546875,
-     10.15625,
+     250,
+     9.59375,
      14,
      10.5
     ],
@@ -4756,12 +4756,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      23,
      5,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      5,
-     10.15625,
+     9.59375,
      14,
      10.5
     ],
@@ -4772,14 +4772,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     58.109375,
+     59.90625,
      5,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     40.109375,
-     10.15625,
+     41.90625,
+     9.59375,
      14,
      10.5
     ],
@@ -4837,12 +4837,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      23,
      141,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      5,
-     146.15625,
+     145.59375,
      14,
      10.5
     ],
@@ -4853,14 +4853,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     58.109375,
+     59.90625,
      141,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     40.109375,
-     146.15625,
+     41.90625,
+     145.59375,
      14,
      10.5
     ],
@@ -5058,12 +5058,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      23,
      277,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      5,
-     282.15625,
+     281.59375,
      14,
      10.5
     ],
@@ -5074,14 +5074,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     58.109375,
+     59.90625,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     40.109375,
-     282.15625,
+     41.90625,
+     281.59375,
      14,
      10.5
     ],
@@ -5277,14 +5277,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     232.4375,
+     231.09375,
      5,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     10.15625,
+     213.09375,
+     9.59375,
      14,
      10.5
     ],
@@ -5295,14 +5295,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     267.546875,
+     268,
      5,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     249.546875,
-     10.15625,
+     250,
+     9.59375,
      14,
      10.5
     ],
@@ -5498,14 +5498,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     232.4375,
+     231.09375,
      141,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     146.15625,
+     213.09375,
+     145.59375,
      14,
      10.5
     ],
@@ -5516,14 +5516,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     267.546875,
+     268,
      141,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     249.546875,
-     146.15625,
+     250,
+     145.59375,
      14,
      10.5
     ],
@@ -5719,14 +5719,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     232.4375,
+     231.09375,
      277,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     214.4375,
-     282.15625,
+     213.09375,
+     281.59375,
      14,
      10.5
     ],
@@ -5737,14 +5737,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     267.546875,
+     268,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     249.546875,
-     282.15625,
+     250,
+     281.59375,
      14,
      10.5
     ],
@@ -5940,14 +5940,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     441.890625,
+     439.1875,
      5,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     423.890625,
-     10.15625,
+     421.1875,
+     9.59375,
      14,
      10.5
     ],
@@ -5958,14 +5958,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     477,
+     476.09375,
      5,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     459,
-     10.15625,
+     458.09375,
+     9.59375,
      14,
      10.5
     ],
@@ -6021,14 +6021,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     441.890625,
+     439.1875,
      141,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     423.890625,
-     146.15625,
+     421.1875,
+     145.59375,
      14,
      10.5
     ],
@@ -6039,14 +6039,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     477,
+     476.09375,
      141,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     459,
-     146.15625,
+     458.09375,
+     145.59375,
      14,
      10.5
     ],
@@ -6242,14 +6242,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     441.890625,
+     439.1875,
      277,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     423.890625,
-     282.15625,
+     421.1875,
+     281.59375,
      14,
      10.5
     ],
@@ -6260,14 +6260,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     477,
+     476.09375,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     459,
-     282.15625,
+     458.09375,
+     281.59375,
      14,
      10.5
     ],
@@ -6279,15 +6279,15 @@ export const PARTS_REFERENCE = {
  },
  "legend_vertical_left_top": {
   "plot": {
-   "x": 101,
+   "x": 101.90625,
    "y": 5,
-   "width": 394,
+   "width": 393.09375,
    "height": 260
   },
   "xAxes": [
    {
     "line": [
-     101,
+     101.90625,
      265,
      495,
      265
@@ -6295,19 +6295,19 @@ export const PARTS_REFERENCE = {
     "ticks": [
      {
       "value": "A",
-      "at": 150.25
+      "at": 151.04296875
      },
      {
       "value": "B",
-      "at": 248.75
+      "at": 249.31640625
      },
      {
       "value": "C",
-      "at": 347.25
+      "at": 347.58984375
      },
      {
       "value": "D",
-      "at": 445.75
+      "at": 445.86328125
      }
     ]
    }
@@ -6315,9 +6315,9 @@ export const PARTS_REFERENCE = {
   "yAxes": [
    {
     "line": [
-     101,
+     101.90625,
      5,
-     101,
+     101.90625,
      265
     ],
     "ticks": [
@@ -6348,9 +6348,9 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     110.8499984741211,
+     111.73359680175781,
      91.66666412353516,
-     37.00000762939453,
+     37,
      173.33334350585938
     ],
     "fill": "rgb(136, 132, 216)",
@@ -6362,7 +6362,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     209.35000610351562,
+     210.0070343017578,
      135,
      37,
      130
@@ -6376,7 +6376,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     307.8500061035156,
+     308.28045654296875,
      178.3333282470703,
      37,
      86.66667175292969
@@ -6390,7 +6390,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     406.3500061035156,
+     406.55389404296875,
      148,
      37,
      117
@@ -6404,7 +6404,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     151.85000610351562,
+     152.7335968017578,
      161,
      37,
      104
@@ -6418,7 +6418,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     250.35000610351562,
+     251.00701904296875,
      208.6666717529297,
      37,
      56.33332824707031
@@ -6432,7 +6432,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     348.8500061035156,
+     349.28045654296875,
      13.666666984558105,
      37,
      251.3333282470703
@@ -6446,7 +6446,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     447.3500061035156,
+     447.55389404296875,
      96,
      37,
      169
@@ -6465,12 +6465,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      23,
      5,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      5,
-     10.15625,
+     9.59375,
      14,
      10.5
     ],
@@ -6483,12 +6483,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      23,
      23,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      5,
-     28.15625,
+     27.59375,
      14,
      10.5
     ],
@@ -6500,15 +6500,15 @@ export const PARTS_REFERENCE = {
  },
  "legend_vertical_left_middle": {
   "plot": {
-   "x": 101,
+   "x": 101.90625,
    "y": 5,
-   "width": 394,
+   "width": 393.09375,
    "height": 260
   },
   "xAxes": [
    {
     "line": [
-     101,
+     101.90625,
      265,
      495,
      265
@@ -6516,19 +6516,19 @@ export const PARTS_REFERENCE = {
     "ticks": [
      {
       "value": "A",
-      "at": 150.25
+      "at": 151.04296875
      },
      {
       "value": "B",
-      "at": 248.75
+      "at": 249.31640625
      },
      {
       "value": "C",
-      "at": 347.25
+      "at": 347.58984375
      },
      {
       "value": "D",
-      "at": 445.75
+      "at": 445.86328125
      }
     ]
    }
@@ -6536,9 +6536,9 @@ export const PARTS_REFERENCE = {
   "yAxes": [
    {
     "line": [
-     101,
+     101.90625,
      5,
-     101,
+     101.90625,
      265
     ],
     "ticks": [
@@ -6569,9 +6569,9 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     110.8499984741211,
+     111.73359680175781,
      91.66666412353516,
-     37.00000762939453,
+     37,
      173.33334350585938
     ],
     "fill": "rgb(136, 132, 216)",
@@ -6583,7 +6583,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     209.35000610351562,
+     210.0070343017578,
      135,
      37,
      130
@@ -6597,7 +6597,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     307.8500061035156,
+     308.28045654296875,
      178.3333282470703,
      37,
      86.66667175292969
@@ -6611,7 +6611,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     406.3500061035156,
+     406.55389404296875,
      148,
      37,
      117
@@ -6625,7 +6625,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     151.85000610351562,
+     152.7335968017578,
      161,
      37,
      104
@@ -6639,7 +6639,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     250.35000610351562,
+     251.00701904296875,
      208.6666717529297,
      37,
      56.33332824707031
@@ -6653,7 +6653,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     348.8500061035156,
+     349.28045654296875,
      13.666666984558105,
      37,
      251.3333282470703
@@ -6667,7 +6667,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     447.3500061035156,
+     447.55389404296875,
      96,
      37,
      169
@@ -6686,12 +6686,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      23,
      132,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      5,
-     137.15625,
+     136.59375,
      14,
      10.5
     ],
@@ -6704,12 +6704,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      23,
      150,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      5,
-     155.15625,
+     154.59375,
      14,
      10.5
     ],
@@ -6721,15 +6721,15 @@ export const PARTS_REFERENCE = {
  },
  "legend_vertical_left_bottom": {
   "plot": {
-   "x": 101,
+   "x": 101.90625,
    "y": 5,
-   "width": 394,
+   "width": 393.09375,
    "height": 260
   },
   "xAxes": [
    {
     "line": [
-     101,
+     101.90625,
      265,
      495,
      265
@@ -6737,19 +6737,19 @@ export const PARTS_REFERENCE = {
     "ticks": [
      {
       "value": "A",
-      "at": 150.25
+      "at": 151.04296875
      },
      {
       "value": "B",
-      "at": 248.75
+      "at": 249.31640625
      },
      {
       "value": "C",
-      "at": 347.25
+      "at": 347.58984375
      },
      {
       "value": "D",
-      "at": 445.75
+      "at": 445.86328125
      }
     ]
    }
@@ -6757,9 +6757,9 @@ export const PARTS_REFERENCE = {
   "yAxes": [
    {
     "line": [
-     101,
+     101.90625,
      5,
-     101,
+     101.90625,
      265
     ],
     "ticks": [
@@ -6790,9 +6790,9 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     110.8499984741211,
+     111.73359680175781,
      91.66666412353516,
-     37.00000762939453,
+     37,
      173.33334350585938
     ],
     "fill": "rgb(136, 132, 216)",
@@ -6804,7 +6804,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     209.35000610351562,
+     210.0070343017578,
      135,
      37,
      130
@@ -6818,7 +6818,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     307.8500061035156,
+     308.28045654296875,
      178.3333282470703,
      37,
      86.66667175292969
@@ -6832,7 +6832,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     406.3500061035156,
+     406.55389404296875,
      148,
      37,
      117
@@ -6846,7 +6846,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     151.85000610351562,
+     152.7335968017578,
      161,
      37,
      104
@@ -6860,7 +6860,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     250.35000610351562,
+     251.00701904296875,
      208.6666717529297,
      37,
      56.33332824707031
@@ -6874,7 +6874,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     348.8500061035156,
+     349.28045654296875,
      13.666666984558105,
      37,
      251.3333282470703
@@ -6888,7 +6888,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     447.3500061035156,
+     447.55389404296875,
      96,
      37,
      169
@@ -6907,12 +6907,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      23,
      259,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      5,
-     264.15625,
+     263.59375,
      14,
      10.5
     ],
@@ -6925,12 +6925,12 @@ export const PARTS_REFERENCE = {
     "textBox": [
      23,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
      5,
-     282.15625,
+     281.59375,
      14,
      10.5
     ],
@@ -7126,14 +7126,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     250,
+     249.546875,
      5,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     232,
-     10.15625,
+     231.546875,
+     9.59375,
      14,
      10.5
     ],
@@ -7144,14 +7144,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     250,
+     249.546875,
      23,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     232,
-     28.15625,
+     231.546875,
+     27.59375,
      14,
      10.5
     ],
@@ -7347,14 +7347,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     250,
+     249.546875,
      132,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     232,
-     137.15625,
+     231.546875,
+     136.59375,
      14,
      10.5
     ],
@@ -7365,14 +7365,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     250,
+     249.546875,
      150,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     232,
-     155.15625,
+     231.546875,
+     154.59375,
      14,
      10.5
     ],
@@ -7568,14 +7568,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     250,
+     249.546875,
      259,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     232,
-     264.15625,
+     231.546875,
+     263.59375,
      14,
      10.5
     ],
@@ -7586,14 +7586,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     250,
+     249.546875,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     232,
-     282.15625,
+     231.546875,
+     281.59375,
      14,
      10.5
     ],
@@ -7607,7 +7607,7 @@ export const PARTS_REFERENCE = {
   "plot": {
    "x": 65,
    "y": 5,
-   "width": 394,
+   "width": 393.09375,
    "height": 260
   },
   "xAxes": [
@@ -7615,25 +7615,25 @@ export const PARTS_REFERENCE = {
     "line": [
      65,
      265,
-     459,
+     458.09375,
      265
     ],
     "ticks": [
      {
       "value": "A",
-      "at": 114.25
+      "at": 114.13671875
      },
      {
       "value": "B",
-      "at": 212.75
+      "at": 212.41015625
      },
      {
       "value": "C",
-      "at": 311.25
+      "at": 310.68359375
      },
      {
       "value": "D",
-      "at": 409.75
+      "at": 408.95703125
      }
     ]
    }
@@ -7674,7 +7674,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     74.8499984741211,
+     74.82734680175781,
      91.66666412353516,
      37,
      173.33334350585938
@@ -7688,7 +7688,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     173.35000610351562,
+     173.1007843017578,
      135,
      37,
      130
@@ -7702,7 +7702,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     271.8500061035156,
+     271.37420654296875,
      178.3333282470703,
      37,
      86.66667175292969
@@ -7716,7 +7716,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     370.3500061035156,
+     369.64764404296875,
      148,
      37,
      117
@@ -7730,9 +7730,9 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     115.8499984741211,
+     115.82734680175781,
      161,
-     37.00000762939453,
+     37,
      104
     ],
     "fill": "rgb(130, 202, 157)",
@@ -7744,7 +7744,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     214.35000610351562,
+     214.1007843017578,
      208.6666717529297,
      37,
      56.33332824707031
@@ -7758,7 +7758,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     312.8500061035156,
+     312.37420654296875,
      13.666666984558105,
      37,
      251.3333282470703
@@ -7772,7 +7772,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     411.3500061035156,
+     410.64764404296875,
      96,
      37,
      169
@@ -7789,14 +7789,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     477,
+     476.09375,
      5,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     459,
-     10.15625,
+     458.09375,
+     9.59375,
      14,
      10.5
     ],
@@ -7807,14 +7807,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     477,
+     476.09375,
      23,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     459,
-     28.15625,
+     458.09375,
+     27.59375,
      14,
      10.5
     ],
@@ -7828,7 +7828,7 @@ export const PARTS_REFERENCE = {
   "plot": {
    "x": 65,
    "y": 5,
-   "width": 394,
+   "width": 393.09375,
    "height": 260
   },
   "xAxes": [
@@ -7836,25 +7836,25 @@ export const PARTS_REFERENCE = {
     "line": [
      65,
      265,
-     459,
+     458.09375,
      265
     ],
     "ticks": [
      {
       "value": "A",
-      "at": 114.25
+      "at": 114.13671875
      },
      {
       "value": "B",
-      "at": 212.75
+      "at": 212.41015625
      },
      {
       "value": "C",
-      "at": 311.25
+      "at": 310.68359375
      },
      {
       "value": "D",
-      "at": 409.75
+      "at": 408.95703125
      }
     ]
    }
@@ -7895,7 +7895,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     74.8499984741211,
+     74.82734680175781,
      91.66666412353516,
      37,
      173.33334350585938
@@ -7909,7 +7909,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     173.35000610351562,
+     173.1007843017578,
      135,
      37,
      130
@@ -7923,7 +7923,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     271.8500061035156,
+     271.37420654296875,
      178.3333282470703,
      37,
      86.66667175292969
@@ -7937,7 +7937,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     370.3500061035156,
+     369.64764404296875,
      148,
      37,
      117
@@ -7951,9 +7951,9 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     115.8499984741211,
+     115.82734680175781,
      161,
-     37.00000762939453,
+     37,
      104
     ],
     "fill": "rgb(130, 202, 157)",
@@ -7965,7 +7965,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     214.35000610351562,
+     214.1007843017578,
      208.6666717529297,
      37,
      56.33332824707031
@@ -7979,7 +7979,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     312.8500061035156,
+     312.37420654296875,
      13.666666984558105,
      37,
      251.3333282470703
@@ -7993,7 +7993,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     411.3500061035156,
+     410.64764404296875,
      96,
      37,
      169
@@ -8010,14 +8010,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     477,
+     476.09375,
      132,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     459,
-     137.15625,
+     458.09375,
+     136.59375,
      14,
      10.5
     ],
@@ -8028,14 +8028,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     477,
+     476.09375,
      150,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     459,
-     155.15625,
+     458.09375,
+     154.59375,
      14,
      10.5
     ],
@@ -8049,7 +8049,7 @@ export const PARTS_REFERENCE = {
   "plot": {
    "x": 65,
    "y": 5,
-   "width": 394,
+   "width": 393.09375,
    "height": 260
   },
   "xAxes": [
@@ -8057,25 +8057,25 @@ export const PARTS_REFERENCE = {
     "line": [
      65,
      265,
-     459,
+     458.09375,
      265
     ],
     "ticks": [
      {
       "value": "A",
-      "at": 114.25
+      "at": 114.13671875
      },
      {
       "value": "B",
-      "at": 212.75
+      "at": 212.41015625
      },
      {
       "value": "C",
-      "at": 311.25
+      "at": 310.68359375
      },
      {
       "value": "D",
-      "at": 409.75
+      "at": 408.95703125
      }
     ]
    }
@@ -8116,7 +8116,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     74.8499984741211,
+     74.82734680175781,
      91.66666412353516,
      37,
      173.33334350585938
@@ -8130,7 +8130,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     173.35000610351562,
+     173.1007843017578,
      135,
      37,
      130
@@ -8144,7 +8144,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     271.8500061035156,
+     271.37420654296875,
      178.3333282470703,
      37,
      86.66667175292969
@@ -8158,7 +8158,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     370.3500061035156,
+     369.64764404296875,
      148,
      37,
      117
@@ -8172,9 +8172,9 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     115.8499984741211,
+     115.82734680175781,
      161,
-     37.00000762939453,
+     37,
      104
     ],
     "fill": "rgb(130, 202, 157)",
@@ -8186,7 +8186,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     214.35000610351562,
+     214.1007843017578,
      208.6666717529297,
      37,
      56.33332824707031
@@ -8200,7 +8200,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     312.8500061035156,
+     312.37420654296875,
      13.666666984558105,
      37,
      251.3333282470703
@@ -8214,7 +8214,7 @@ export const PARTS_REFERENCE = {
    {
     "kind": "bar",
     "box": [
-     411.3500061035156,
+     410.64764404296875,
      96,
      37,
      169
@@ -8231,14 +8231,14 @@ export const PARTS_REFERENCE = {
     "text": "a",
     "color": "rgb(136, 132, 216)",
     "textBox": [
-     477,
+     476.09375,
      259,
-     7.109375,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     459,
-     264.15625,
+     458.09375,
+     263.59375,
      14,
      10.5
     ],
@@ -8249,14 +8249,14 @@ export const PARTS_REFERENCE = {
     "text": "b",
     "color": "rgb(130, 202, 157)",
     "textBox": [
-     477,
+     476.09375,
      277,
-     8,
-     18
+     8.90625,
+     17
     ],
     "icon": [
-     459,
-     282.15625,
+     458.09375,
+     281.59375,
      14,
      10.5
     ],

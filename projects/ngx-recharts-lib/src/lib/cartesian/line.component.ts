@@ -115,6 +115,8 @@ export class LineComponent implements OnDestroy {
         id: this.itemId,
         type: 'line',
         dataKey: this.dataKey(),
+        legendType: this.legendType(),
+        strokeDasharray: this.strokeDasharray(),
         data: this.data().length > 0 ? this.data() : undefined,
         name: this.name()?.toString(),
         stroke: this.stroke(),

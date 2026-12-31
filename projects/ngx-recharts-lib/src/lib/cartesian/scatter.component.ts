@@ -143,6 +143,7 @@ export class ScatterComponent implements OnDestroy {
     return {
       id: this.itemId,
       type: 'scatter',
+      legendType: this.legendType(),
       dataKey: typeof dk === 'string' ? dk : `${dk.x}/${dk.y}`,
       keys: typeof dk === 'string' ? undefined : dk,
       data: own.length > 0 ? own : undefined,

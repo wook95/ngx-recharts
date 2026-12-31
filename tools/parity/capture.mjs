@@ -72,6 +72,9 @@ const { outputFiles } = await esbuild.build({
           </Chart>);
       };
       const showParts = (c: any) => {
+        const css = document.createElement('style');
+        css.textContent = AXIS_CSS;
+        document.head.append(css);
         const Chart: any = { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart, scatter: ScatterChart }[c.chart as string];
         const kinds: any = { Bar, Line, Area, Scatter, Tooltip, Legend, ReferenceLine, ReferenceArea, ReferenceDot };
         render(
@@ -269,7 +272,7 @@ try {
     for (let next = queue.shift(); next; next = queue.shift()) {
       const [kind, name] = next;
       // recharts remembers text sizes without their font, so axes in another font need a page of their own
-      const own = kind === 'axis' ? await open() : page;
+      const own = ['axis', 'parts'].includes(kind) ? await open() : page;
       reference[kind][name] = await measure(own, kind, name);
       if (own !== page) await own.close();
     }

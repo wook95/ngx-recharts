@@ -38,7 +38,7 @@ function hostOf(c: PartsParityCase): Type<unknown> {
   const parts = c.parts.map((part, i) => part.is === 'Legend'
     ? `<ngx-legend ${bind(`$any(c.parts[${i}])`, part)}></ngx-legend>` : part.is === 'Tooltip'
     ? `<ngx-tooltip [isAnimationActive]="false" ${bind(`c.parts[${i}]`, part)}></ngx-tooltip>`
-    : `<svg:g ngx-${part.is.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()} ${['Bar', 'Line'].includes(part.is) ? '[isAnimationActive]="false"' : ''} ${bind(`$any(c.parts[${i}])`, part)}>${
+    : `<svg:g ngx-${part.is.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()} ${['Bar', 'Line', 'Scatter'].includes(part.is) ? '[isAnimationActive]="false"' : ''} ${bind(`$any(c.parts[${i}])`, part)}>${
       (part.errorBars ?? []).map((bar, j) => `<svg:g ngx-error-bar ${bind(`$any(c.parts[${i}]).errorBars[${j}]`, bar)}></svg:g>`).join('')}</svg:g>`);
 
   @Component({

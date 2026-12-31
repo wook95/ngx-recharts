@@ -14,9 +14,39 @@ import {
   symbolStar,
   symbolTriangle,
   symbolWye,
+  SymbolType as D3SymbolType,
 } from 'd3-shape';
 
 export type SymbolType = 'circle' | 'cross' | 'diamond' | 'square' | 'star' | 'triangle' | 'wye';
+
+const SYMBOL_TYPES: Record<string, D3SymbolType> = {
+  circle: symbolCircle,
+  cross: symbolCross,
+  diamond: symbolDiamond,
+  square: symbolSquare,
+  star: symbolStar,
+  triangle: symbolTriangle,
+  wye: symbolWye,
+};
+
+/** Area of a symbol that is as big as its diameter says, the numbers come from recharts */
+const areaOf = (type: string, size: number): number => {
+  const angle = Math.PI / 10;
+  switch (type) {
+    case 'cross': return (5 * size * size) / 9;
+    case 'diamond': return (0.5 * size * size) / Math.sqrt(3);
+    case 'square': return size * size;
+    case 'star': return 1.25 * size * size * (Math.tan(angle) - Math.tan(angle * 2) * Math.tan(angle) ** 2);
+    case 'triangle': return (Math.sqrt(3) * size * size) / 4;
+    case 'wye': return ((21 - 10 * Math.sqrt(3)) * size * size) / 8;
+    default: return (Math.PI * size * size) / 4;
+  }
+};
+
+/** Path around 0,0. Unknown types are circles. */
+export function getSymbolPath(type: string, size: number, sizeType: 'area' | 'diameter' = 'area'): string {
+  return symbol().type(SYMBOL_TYPES[type] ?? symbolCircle).size(sizeType === 'area' ? size : areaOf(type, size))() ?? '';
+}
 
 @Component({
   selector: 'svg:g[ngx-symbols]',
@@ -81,21 +111,8 @@ export class SymbolsComponent {
       && Number.isFinite(this.size());
   });
 
-  private d3SymbolType = computed(() => {
-    switch (this.type()) {
-      case 'cross':    return symbolCross;
-      case 'diamond':  return symbolDiamond;
-      case 'square':   return symbolSquare;
-      case 'star':     return symbolStar;
-      case 'triangle': return symbolTriangle;
-      case 'wye':      return symbolWye;
-      case 'circle':
-      default:         return symbolCircle;
-    }
-  });
-
   symbolPath = computed(() => {
-    const path = symbol().type(this.d3SymbolType()).size(this.size())();
+    const path = getSymbolPath(this.type(), this.size());
     return path ?? '';
   });
 

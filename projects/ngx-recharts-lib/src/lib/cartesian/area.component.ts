@@ -132,6 +132,7 @@ export class AreaComponent implements OnDestroy {
     id: this.itemId,
     type: 'area',
     dataKey: this.dataKey(),
+    legendType: this.legendType(),
     data: this.data().length > 0 ? this.data() : undefined,
     name: this.name()?.toString(),
     fill: this.fill(),
@@ -159,6 +160,8 @@ export class AreaComponent implements OnDestroy {
   fillOpacity = input<number>(0.6);
   stroke = input<string>('#3182bd');
   strokeWidth = input<number>(1);
+  /** Icon in the legend, 'none' leaves the item out */
+  legendType = input<string>('line');
   dot = input<boolean>(false);
   dotSize = input<number>(3);
   connectNulls = input<boolean>(false);

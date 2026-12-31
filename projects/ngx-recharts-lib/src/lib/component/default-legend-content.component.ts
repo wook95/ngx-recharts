@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, computed, output } from '@angular/core';
+import { getSymbolPath } from '../shape/symbols.component';
 
 import { LegendPayload, LegendAlign, LegendVerticalAlign, LegendLayout } from './legend.component';
 import { LegendClickEvent } from '../core/event-types';
@@ -10,6 +11,7 @@ import { LegendClickEvent } from '../core/event-types';
   template: `
     <ul class="recharts-default-legend" [style]="listStyle()">
       @for (entry of payload(); track $index; let i = $index) {
+        @if (entry.type !== 'none') {
         <li
           class="recharts-legend-item"
           [class.inactive]="entry.inactive"
@@ -53,54 +55,19 @@ import { LegendClickEvent } from '../core/event-types';
                   class="recharts-legend-icon" />
               }
 
-              <!-- Circle icon -->
-              @if (getIconType(entry) === 'circle') {
-                <svg:circle
-                  [attr.fill]="getColor(entry)"
-                  cx="16" cy="16" r="8"
-                  class="recharts-legend-icon" />
-              }
-
-              <!-- Square icon -->
-              @if (getIconType(entry) === 'square') {
-                <svg:rect
-                  [attr.fill]="getColor(entry)"
-                  x="8" y="8" width="16" height="16"
-                  class="recharts-legend-icon" />
+              @if (symbolPath(entry); as path) {
+                <svg:path [attr.fill]="getColor(entry)" [attr.d]="path" transform="translate(16, 16)" class="recharts-legend-icon" />
               }
           </svg>
 
           <span
             class="recharts-legend-item-text"
-            [style.color]="getColor(entry)">
-            {{ getFormattedValue(entry, i) }}
-          </span>
+            [style.color]="getColor(entry)">{{ getFormattedValue(entry, i) }}</span>
         </li>
+        }
       }
     </ul>
   `,
-  styles: [`
-    .recharts-default-legend {
-      padding: 0;
-      margin: 0;
-      list-style: none;
-    }
-    
-    .recharts-legend-item {
-      display: inline-block;
-      margin-right: 10px;
-      vertical-align: middle;
-    }
-    
-    .recharts-legend-item.inactive {
-      opacity: 0.6;
-    }
-    
-    .recharts-legend-item-text {
-      margin-left: 4px;
-      vertical-align: middle;
-    }
-  `]
 })
 export class DefaultLegendContentComponent {
   // Inputs
@@ -146,6 +113,12 @@ export class DefaultLegendContentComponent {
 
   getIconType(entry: LegendPayload): string {
     return this.iconType() ?? entry.type ?? 'rect';
+  }
+
+  /** Symbols fill the icon by their diameter, as in recharts */
+  protected symbolPath(entry: LegendPayload): string | null {
+    const type = this.getIconType(entry);
+    return ['none', 'line', 'plainline', 'rect'].includes(type) ? null : getSymbolPath(type, 32, 'diameter');
   }
 
   getColor(entry: LegendPayload): string {

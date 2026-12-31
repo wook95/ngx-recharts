@@ -76,7 +76,10 @@ const REFERENCE_CASES: Record<string, PartsParityCase> = {
 
 const legend = (inputs: Record<string, any> = {}) => ({ is: 'Legend' as const, ...inputs });
 const SYMBOLS = ['line', 'plainline', 'square', 'rect', 'circle', 'cross', 'diamond', 'star', 'triangle', 'wye'];
-const many = Array.from({ length: 9 }, (_, i) => ({ ...a, name: `Series number ${9 - i}` }));
+// Bars of the same data key share one place in recharts, so every bar gets a key of its own
+const KEYS = Array.from({ length: 10 }, (_, i) => `k${i}`);
+const manyKeys = data.map((row, r) => ({ ...row, ...Object.fromEntries(KEYS.map((key, i) => [key, 10 + ((r * 7 + i * 5) % 30)])) }));
+const many = KEYS.slice(0, 9).map((dataKey, i) => ({ ...a, dataKey, name: `Series number ${9 - i}` }));
 
 const LEGEND_CASES: Record<string, PartsParityCase> = {
   legend: { ...still, parts: [b, a, legend()] },
@@ -85,11 +88,11 @@ const LEGEND_CASES: Record<string, PartsParityCase> = {
   legendOnScatter: { ...still, chart: 'scatter', data: errorData, ...numbers, parts: [{ is: 'Scatter', name: 'Points', dataKey: 'a', fill: '#8884d8' }, legend()] },
   legendHidden: { ...still, parts: [{ ...a, hide: true }, b, legend()] },
   legendInactiveColor: { ...still, parts: [{ ...a, hide: true }, b, legend({ inactiveColor: 'red' })] },
-  legendTypes: { ...still, parts: [...SYMBOLS.map(legendType => ({ ...a, name: legendType, legendType })), { ...b, legendType: 'none' }, legend()] },
+  legendTypes: { ...still, data: manyKeys, parts: [...SYMBOLS.map((legendType, i) => ({ ...a, dataKey: KEYS[i], name: legendType, legendType })), { ...b, legendType: 'none' }, legend()] },
   legendIconType: { ...still, parts: [a, b, legend({ iconType: 'star', iconSize: 30 })] },
   legendUnsorted: { ...still, parts: [b, a, legend({ itemSorter: null })] },
-  legendWrapped: { ...still, parts: [...many, legend()] },
-  legendWidth: { ...still, parts: [...many.slice(0, 4), legend({ width: 200 })] },
+  legendWrapped: { ...still, data: manyKeys, parts: [...many, legend()] },
+  legendWidth: { ...still, data: manyKeys, parts: [...many.slice(0, 4), legend({ width: 200 })] },
   legendSize: { ...still, parts: [a, b, legend({ layout: 'vertical', align: 'right', width: 120, height: 90 })] },
   legendMargin: { ...still, margin: { top: 20, right: 40, bottom: 30, left: 10 }, parts: [a, b, legend()] },
   legendStyled: { ...still, parts: [a, b, legend({ wrapperStyle: { top: 10, left: 90, paddingTop: 12 } })] },

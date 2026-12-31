@@ -128,6 +128,7 @@ export class BarComponent implements OnDestroy {
     id: this.itemId,
     type: 'bar',
     dataKey: this.dataKey(),
+    legendType: this.legendType(),
     data: this.data().length > 0 ? this.data() : undefined,
     name: this.name()?.toString(),
     fill: this.fill(),

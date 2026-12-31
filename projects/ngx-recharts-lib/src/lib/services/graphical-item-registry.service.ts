@@ -39,6 +39,9 @@ export interface GraphicalItemInfo {
   fillOpacity?: number;
   /** Stroke width */
   strokeWidth?: number;
+  strokeDasharray?: string;
+  /** Icon in the legend, 'none' leaves the item out */
+  legendType?: string;
 }
 
 /**
@@ -248,12 +251,16 @@ export class GraphicalItemRegistryService {
     type: string;
     color: string;
     dataKey: string;
+    inactive: boolean;
+    payload: { strokeDasharray?: string };
   }> {
-    return this.visibleItems().map(item => ({
+    return this.items().map(item => ({
       value: item.name || item.dataKey,
-      type: this.getLegendShape(item.type),
-      color: item.stroke || item.fill || '#8884d8',
+      type: item.legendType ?? this.getLegendShape(item.type),
+      color: (item.type !== 'bar' && item.type !== 'scatter' && item.stroke && item.stroke !== 'none' ? item.stroke : item.fill) || '#8884d8',
       dataKey: item.dataKey,
+      inactive: !!item.hide,
+      payload: { strokeDasharray: item.strokeDasharray },
     }));
   }
 
@@ -261,7 +268,7 @@ export class GraphicalItemRegistryService {
     const shapeMap: Record<string, string> = {
       'line': 'line',
       'bar': 'rect',
-      'area': 'rect',
+      'area': 'line',
       'scatter': 'circle',
       'pie': 'rect',
       'radar': 'rect',
