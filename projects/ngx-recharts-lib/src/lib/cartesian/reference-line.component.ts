@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, effect, OnDestroy } from '@angular/core';
+import { LabelInput, OwnLabelComponent } from '../component/own-label.component';
 import { ChartMouseEvent } from '../core/event-types';
 import { AxisId } from '../services/cartesian-axis.service';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
@@ -13,6 +14,7 @@ export interface ReferenceLineSegmentPoint {
 @Component({
   selector: 'svg:g[ngx-reference-line]',
   standalone: true,
+  imports: [OwnLabelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'recharts-reference-line',
@@ -40,14 +42,8 @@ export interface ReferenceLineSegmentPoint {
         (mouseenter)="handleMouseEnter($event)"
         (mouseleave)="handleMouseLeave($event)"
       />
-      @if (label()) {
-        <svg:text
-          class="recharts-label"
-          [attr.x]="labelPosition(coords).x"
-          [attr.y]="labelPosition(coords).y"
-          text-anchor="middle"
-          fill="#666"
-        >{{ label() }}</svg:text>
+      @if (label(); as text) {
+        <svg:g ngx-own-label [label]="text" [viewBox]="{ x: min(coords.x1, coords.x2), y: min(coords.y1, coords.y2), width: abs(coords.x2 - coords.x1), height: abs(coords.y2 - coords.y1) }"></svg:g>
       }
     }
   `,
@@ -69,7 +65,8 @@ export class ReferenceLineComponent implements OnDestroy {
   strokeDasharray = input<string>('');
   fill = input<string>('none');
   fillOpacity = input<number>(1);
-  label = input<string | undefined>(undefined);
+  /** A text, or a text (value) with the inputs of a label */
+  label = input<LabelInput | undefined>(undefined);
   /** What happens outside of the axes: not drawn, cut off, drawn anyway, or the axes grow */
   ifOverflow = input<'discard' | 'hidden' | 'visible' | 'extendDomain'>('discard');
   /** Place inside the band of a category */
@@ -145,10 +142,6 @@ export class ReferenceLineComponent implements OnDestroy {
     return x1 === null || y1 === null || x2 === null || y2 === null ? null : { x1, y1, x2, y2 };
   });
 
-  labelPosition(coords: { x1: number; y1: number; x2: number; y2: number }): { x: number; y: number } {
-    return {
-      x: (coords.x1 + coords.x2) / 2,
-      y: (coords.y1 + coords.y2) / 2 - 6,
-    };
-  }
+  protected readonly min = Math.min;
+  protected readonly abs = Math.abs;
 }

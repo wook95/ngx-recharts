@@ -76,10 +76,10 @@ describe('LabelComponent', () => {
   });
 
   describe('fill input', () => {
-    it('should default fill to #666', () => {
+    it('should default fill to #808080', () => {
       const fixture = TestBed.createComponent(LabelComponent);
       fixture.detectChanges();
-      expect(fixture.componentInstance.fill()).toBe('#666');
+      expect(fixture.componentInstance.fill()).toBe('#808080');
     });
 
     it('should accept custom fill color', () => {

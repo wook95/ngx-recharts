@@ -11,10 +11,10 @@ export type LabelPosition =
   | 'insideLeft' | 'insideRight' | 'insideTop' | 'insideBottom'
   | 'insideTopLeft' | 'insideBottomLeft' | 'insideTopRight' | 'insideBottomRight'
   | 'insideStart' | 'insideEnd' | 'end' | 'center' | 'centerTop' | 'centerBottom' | 'middle'
-  | { x?: number; y?: number };
+  | { x?: number | string; y?: number | string };
 
 @Component({
-  selector: 'ngx-label',
+  selector: 'ngx-label, svg:g[ngx-label]',
   standalone: true,
   imports: [NgTemplateOutlet, TextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,7 +54,7 @@ export class LabelComponent {
   textBreakAll = input<boolean>(false);
   angle = input<number>();
   width = input<number>();
-  fill = input<string>('#666');
+  fill = input<string>('#808080');
   children = input<string | number>();
   content = input<TemplateRef<any>>();
   id = input<string>();
@@ -119,7 +119,7 @@ export class LabelComponent {
       return formatter(text);
     }
 
-    return text?.toString() || '';
+    return text?.toString() ?? '';
   });
 
   // Position calculations
@@ -144,123 +144,120 @@ export class LabelComponent {
 
     const { x = 0, y = 0, width = 0, height = 0 } = viewBox;
 
-    if (width === 0 && height === 0) {
-      return { x: 0, y: 0, textAnchor: 'middle' as TextAnchor, verticalAnchor: 'middle' as TextVerticalAnchor };
+    if (typeof position === 'object') {
+      const inside = (value: number | string | undefined, total: number) =>
+        typeof value === 'string' && value.endsWith('%') ? (parseFloat(value) / 100) * total : Number(value ?? 0);
+      return { x: x + inside(position.x, width), y: y + inside(position.y, height), textAnchor: 'end' as TextAnchor, verticalAnchor: 'end' as TextVerticalAnchor };
     }
 
-    if (typeof position === 'object' && 'x' in position) {
-      return {
-        x: x + (position.x || 0),
-        y: y + (position.y || 0),
-        textAnchor: 'start' as TextAnchor,
-        verticalAnchor: 'start' as TextVerticalAnchor
-      };
-    }
-
+    // Boxes that grow to the left or down have their labels the other way round
+    const [dx, dy] = [width >= 0 ? offset : -offset, height >= 0 ? offset : -offset];
+    const [startX, endX] = (width >= 0 ? ['start', 'end'] : ['end', 'start']) as TextAnchor[];
+    const [startY, endY] = (height >= 0 ? ['start', 'end'] : ['end', 'start']) as TextVerticalAnchor[];
     switch (position) {
       case 'top':
         return {
           x: x + width / 2,
-          y: y - offset,
+          y: y - dy,
           textAnchor: 'middle' as TextAnchor,
-          verticalAnchor: 'end' as TextVerticalAnchor
+          verticalAnchor: endY
         };
       case 'bottom':
         return {
           x: x + width / 2,
-          y: y + height + offset,
+          y: y + height + dy,
           textAnchor: 'middle' as TextAnchor,
-          verticalAnchor: 'start' as TextVerticalAnchor
+          verticalAnchor: startY
         };
       case 'left':
         return {
-          x: x - offset,
+          x: x - dx,
           y: y + height / 2,
-          textAnchor: 'end' as TextAnchor,
+          textAnchor: endX,
           verticalAnchor: 'middle' as TextVerticalAnchor
         };
       case 'right':
         return {
-          x: x + width + offset,
+          x: x + width + dx,
           y: y + height / 2,
-          textAnchor: 'start' as TextAnchor,
+          textAnchor: startX,
           verticalAnchor: 'middle' as TextVerticalAnchor
         };
       case 'insideLeft':
         return {
-          x: x + offset,
+          x: x + dx,
           y: y + height / 2,
-          textAnchor: 'start' as TextAnchor,
+          textAnchor: startX,
           verticalAnchor: 'middle' as TextVerticalAnchor
         };
       case 'insideRight':
         return {
-          x: x + width - offset,
+          x: x + width - dx,
           y: y + height / 2,
-          textAnchor: 'end' as TextAnchor,
+          textAnchor: endX,
           verticalAnchor: 'middle' as TextVerticalAnchor
         };
       case 'insideTop':
         return {
           x: x + width / 2,
-          y: y + offset,
+          y: y + dy,
           textAnchor: 'middle' as TextAnchor,
-          verticalAnchor: 'start' as TextVerticalAnchor
+          verticalAnchor: startY
         };
       case 'insideBottom':
         return {
           x: x + width / 2,
-          y: y + height - offset,
+          y: y + height - dy,
           textAnchor: 'middle' as TextAnchor,
-          verticalAnchor: 'end' as TextVerticalAnchor
+          verticalAnchor: endY
         };
       case 'insideTopLeft':
         return {
-          x: x + offset,
-          y: y + offset,
-          textAnchor: 'start' as TextAnchor,
-          verticalAnchor: 'start' as TextVerticalAnchor
+          x: x + dx,
+          y: y + dy,
+          textAnchor: startX,
+          verticalAnchor: startY
         };
       case 'insideTopRight':
         return {
-          x: x + width - offset,
-          y: y + offset,
-          textAnchor: 'end' as TextAnchor,
-          verticalAnchor: 'start' as TextVerticalAnchor
+          x: x + width - dx,
+          y: y + dy,
+          textAnchor: endX,
+          verticalAnchor: startY
         };
       case 'insideBottomLeft':
         return {
-          x: x + offset,
-          y: y + height - offset,
-          textAnchor: 'start' as TextAnchor,
-          verticalAnchor: 'end' as TextVerticalAnchor
+          x: x + dx,
+          y: y + height - dy,
+          textAnchor: startX,
+          verticalAnchor: endY
         };
       case 'insideBottomRight':
         return {
-          x: x + width - offset,
-          y: y + height - offset,
-          textAnchor: 'end' as TextAnchor,
-          verticalAnchor: 'end' as TextVerticalAnchor
+          x: x + width - dx,
+          y: y + height - dy,
+          textAnchor: endX,
+          verticalAnchor: endY
         };
       case 'insideStart':
         return {
-          x: x + offset,
+          x: x + dx,
           y: y + height / 2,
-          textAnchor: 'start' as TextAnchor,
+          textAnchor: startX,
           verticalAnchor: 'middle' as TextVerticalAnchor
         };
       case 'insideEnd':
         return {
-          x: x + width - offset,
+          x: x + width - dx,
           y: y + height / 2,
-          textAnchor: 'end' as TextAnchor,
+          textAnchor: endX,
           verticalAnchor: 'middle' as TextVerticalAnchor
         };
       case 'end':
         return {
-          x: x + width + offset,
+          x: x + width + dx,
           y: y + height / 2,
-          textAnchor: 'start' as TextAnchor,
+          textAnchor: startX,
           verticalAnchor: 'middle' as TextVerticalAnchor
         };
       case 'centerTop':
@@ -268,14 +265,14 @@ export class LabelComponent {
           x: x + width / 2,
           y: y + height / 2,
           textAnchor: 'middle' as TextAnchor,
-          verticalAnchor: 'start' as TextVerticalAnchor
+          verticalAnchor: startY
         };
       case 'centerBottom':
         return {
           x: x + width / 2,
           y: y + height / 2,
           textAnchor: 'middle' as TextAnchor,
-          verticalAnchor: 'end' as TextVerticalAnchor
+          verticalAnchor: endY
         };
       case 'center':
       case 'middle':

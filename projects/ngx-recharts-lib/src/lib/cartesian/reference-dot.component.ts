@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, effect, OnDestroy } from '@angular/core';
+import { LabelInput, OwnLabelComponent } from '../component/own-label.component';
 import { ChartMouseEvent } from '../core/event-types';
 import { AxisId } from '../services/cartesian-axis.service';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
@@ -14,7 +15,7 @@ import { DotComponent } from '../shape/dot.component';
     class: 'recharts-reference-dot',
     '[attr.clip-path]': "ifOverflow() === 'hidden' ? clipPathService?.clipPathUrl() : null",
   },
-  imports: [DotComponent],
+  imports: [DotComponent, OwnLabelComponent],
   template: `
     @if (pixelCoords(); as coords) {
       <svg:g
@@ -36,14 +37,8 @@ import { DotComponent } from '../shape/dot.component';
           [stroke]="stroke()"
           [strokeWidth]="strokeWidth()"
         />
-        @if (label()) {
-          <svg:text
-            class="recharts-label"
-            [attr.x]="coords.x"
-            [attr.y]="coords.y - r() - 4"
-            text-anchor="middle"
-            fill="#666"
-          >{{ label() }}</svg:text>
+        @if (label(); as text) {
+          <svg:g ngx-own-label [label]="text" [viewBox]="{ x: coords.x - r(), y: coords.y - r(), width: 2 * r(), height: 2 * r() }"></svg:g>
         }
       </svg:g>
     }
@@ -64,7 +59,8 @@ export class ReferenceDotComponent implements OnDestroy {
   fill = input<string>('#fff');
   stroke = input<string>('#ccc');
   strokeWidth = input<number>(1);
-  label = input<string | undefined>(undefined);
+  /** A text, or a text (value) with the inputs of a label */
+  label = input<LabelInput | undefined>(undefined);
   /** What happens outside of the axes: not drawn, cut off, drawn anyway, or the axes grow */
   ifOverflow = input<'discard' | 'hidden' | 'visible' | 'extendDomain'>('discard');
 

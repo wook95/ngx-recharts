@@ -8,6 +8,8 @@ import {
   OnDestroy,
   output,
 } from '@angular/core';
+import { LABEL_LIST_HOST, labelEntry } from '../component/label-list-host';
+import { OwnLabelsComponent } from '../component/own-label.component';
 import { ChartData, getValueRange } from '../core/types';
 import { ChartMouseEvent } from '../core/event-types';
 import { ScaleService } from '../services/scale.service';
@@ -37,7 +39,9 @@ const isDrawn = (point: AreaPoint) => point.x !== null && point.y !== null;
 @Component({
   selector: 'svg:g[ngx-area]',
   standalone: true,
+  imports: [OwnLabelsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: LABEL_LIST_HOST, useExisting: AreaComponent }],
   host: {
     '[attr.clip-path]': 'clipPathService?.shouldClip() ? clipPathService.clipPathUrl() : null',
   },
@@ -113,6 +117,10 @@ const isDrawn = (point: AreaPoint) => point.x !== null && point.y !== null;
           }
         }
       }
+      @if (label(); as look) {
+        <svg:g ngx-own-labels [label]="look"></svg:g>
+      }
+      <ng-content select="[ngx-label-list]" />
     }
   `
 })
@@ -163,6 +171,8 @@ export class AreaComponent implements OnDestroy {
   /** Icon in the legend, 'none' leaves the item out */
   legendType = input<string>('line');
   dot = input<boolean>(false);
+  /** true, or the inputs of a label list */
+  label = input<boolean | Record<string, any>>(false);
   dotSize = input<number>(3);
   connectNulls = input<boolean>(false);
   baseValue = input<number | 'dataMin' | 'dataMax' | undefined>(undefined);
@@ -203,6 +213,13 @@ export class AreaComponent implements OnDestroy {
   actualHeight = this.dims.actualHeight;
   plotArea = this.dims.plotArea;
   
+  readonly labelEntries = computed(() => {
+    const rows = this.resolvedData();
+    const stacked = this.stackId() == null ? undefined : this.axisService?.stackedValues(this.item());
+    return this.points().flatMap(({ x, y }, index) =>
+      x === null || y === null || !rows[index] ? [] : labelEntry((stacked?.[index] ?? getValueRange(rows[index], this.dataKey()))?.[1], rows[index], { x, y, width: 0, height: 0 }));
+  });
+
   resolvedData = computed(() => {
     const explicit = this.data();
     return explicit.length > 0 ? explicit : (this.chartDataService?.data() ?? []);

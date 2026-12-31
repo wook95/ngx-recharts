@@ -10,6 +10,7 @@ import {
   input,
   OnDestroy,
 } from '@angular/core';
+import { LabelInput, OwnLabelComponent } from '../component/own-label.component';
 import { TextComponent } from '../component/text.component';
 import { TickTextStyle } from '../util/visible-ticks';
 import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
@@ -30,7 +31,7 @@ export interface ViewBox {
 @Component({
   selector: 'svg:g[ngx-cartesian-axis]',
   standalone: true,
-  imports: [TextComponent],
+  imports: [TextComponent, OwnLabelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg:g class="recharts-cartesian-axis" [attr.transform]="axisTransform()">
@@ -84,18 +85,10 @@ export interface ViewBox {
       }
 
       <!-- Label -->
-      @if (label()) {
-      <svg:text
-        class="recharts-label"
-        [attr.x]="labelPosition().x"
-        [attr.y]="labelPosition().y"
-        [attr.text-anchor]="labelTextAnchor()"
-        [attr.fill]="labelStyle().fill"
-        [attr.transform]="labelTransform()"
-      >
-        {{ label() }}
-      </svg:text>
-      } }
+      @if (label(); as text) {
+        <svg:g ngx-own-label [label]="text" [viewBox]="labelBox()"></svg:g>
+      }
+ }
     </svg:g>
   `,
 })
@@ -125,7 +118,7 @@ export class CartesianAxisComponent implements OnDestroy {
   tickSize = input<number>(6);
   interval = input<AxisInterval>('preserveEnd');
   tick = input<boolean | object>(true);
-  label = input<string | number>();
+  label = input<LabelInput>();
   mirror = input<boolean>(false);
   tickMargin = input<number>(2);
 
@@ -366,10 +359,6 @@ export class CartesianAxisComponent implements OnDestroy {
     fontSize: '12px',
   }));
 
-  labelStyle = computed(() => ({
-    fill: '#666',
-    fontSize: '14px',
-  }));
 
   // Position computations
   axisLineCoords = computed(() => {
@@ -425,27 +414,16 @@ export class CartesianAxisComponent implements OnDestroy {
   textWidth = computed(() => (this.axisDirection() === 'y' ? this.axisSize() : this.actualWidth()));
 
   /** Labels sit at the outer edge of the axis box, next to the tick texts */
-  labelPosition = computed(() => {
+  /** The whole box of the axis next to the plot area */
+  protected labelBox = computed(() => {
     const size = this.boxSize();
+    const [width, height] = [this.actualWidth(), this.actualHeight()];
     switch (this.orientation()) {
-      case 'top': return { x: this.actualWidth() / 2, y: 6 - size };
-      case 'bottom': return { x: this.actualWidth() / 2, y: size + 4 };
-      case 'left': return { x: 10 - size, y: this.actualHeight() / 2 };
-      default: return { x: size - 2, y: this.actualHeight() / 2 };
+      case 'top': return { x: 0, y: -size, width, height: size };
+      case 'left': return { x: -size, y: 0, width: size, height };
+      case 'right': return { x: 0, y: 0, width: size, height };
+      default: return { x: 0, y: 0, width, height: size };
     }
-  });
-
-  labelTextAnchor = computed(() => 'middle');
-
-  labelTransform = computed(() => {
-    const orientation = this.orientation();
-    const pos = this.labelPosition();
-    
-    // Rotate Y-axis labels 90 degrees
-    if (orientation === 'left' || orientation === 'right') {
-      return `rotate(-90, ${pos.x}, ${pos.y})`;
-    }
-    return '';
   });
 
   getTickTransform(coordinate: number): string {

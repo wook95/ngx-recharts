@@ -8,6 +8,8 @@ import {
   OnDestroy,
   output,
 } from '@angular/core';
+import { LABEL_LIST_HOST, labelEntry } from '../component/label-list-host';
+import { OwnLabelsComponent } from '../component/own-label.component';
 import { ChartData, getValueRange } from '../core/types';
 import { TooltipService } from '../services/tooltip.service';
 import { ChartMouseEvent } from '../core/event-types';
@@ -24,6 +26,8 @@ import { ERROR_BAR_HOST, ErrorBarPoint } from './error-bar-host';
 export interface BarRect {
   /** Where the value ends on the axis: the total of the stack so far, null without a value */
   end: number | null;
+  /** Grows to the left or down */
+  flipped: boolean;
   /** Number of the row the bar belongs to */
   index: number;
   x: number;
@@ -37,8 +41,9 @@ export interface BarRect {
 @Component({
   selector: 'svg:g[ngx-bar]',
   standalone: true,
+  imports: [OwnLabelsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: ERROR_BAR_HOST, useExisting: BarComponent }],
+  providers: [{ provide: LABEL_LIST_HOST, useExisting: BarComponent }, { provide: ERROR_BAR_HOST, useExisting: BarComponent }],
   host: {
     '[attr.clip-path]': 'clipPathService?.shouldClip() ? clipPathService.clipPathUrl() : null',
   },
@@ -98,17 +103,12 @@ export interface BarRect {
           (mouseleave)="hover(null); handleBarMouseLeave($event, bar.payload, $index)" />
         }
         }
-        @if (label()) {
-          <svg:text
-            class="recharts-bar-label"
-            [attr.x]="bar.x + bar.width / 2"
-            [attr.y]="bar.y - 4"
-            [attr.text-anchor]="'middle'"
-            [attr.font-size]="'12'"
-            [attr.fill]="'#666'">{{ bar.value }}</svg:text>
-        }
       }
       <ng-content select="[ngx-error-bar]" />
+      @if (label(); as look) {
+        <svg:g ngx-own-labels [label]="look"></svg:g>
+      }
+      <ng-content select="[ngx-label-list]" />
     }
   `
 })
@@ -169,6 +169,7 @@ export class BarComponent implements OnDestroy {
   minPointSize = input<number | ((value: number | null, index: number) => number)>(0);
   background = input<boolean | Record<string, any>>(false);
   radius = input<number | [number, number, number, number]>(0);
+  /** true, or the inputs of a label list */
   label = input<boolean | Record<string, any>>(false);
   legendType = input<string>('rect');
   unit = input<string>('');
@@ -256,6 +257,10 @@ export class BarComponent implements OnDestroy {
 
   /** Middle of the bars with the numbers error bars start from */
   readonly errorPoints = computed((): ErrorBarPoint[] => this.bars().map(({ x, y, width, height, end, payload }) => ({ x: x + width / 2, y: y + height / 2, value: this.vertical() ? { x: end, y: null } : { x: null, y: end }, row: payload })));
+
+  readonly labelEntries = computed(() => this.bars().map(({ x, y, width, height, flipped, end, payload }) => labelEntry(end, payload,
+    !flipped ? { x, y, width, height }
+      : this.vertical() ? { x: x + width, y, width: -width, height } : { x, y: y + height, width, height: -height })));
 
   resolvedData = computed(() => {
     const explicit = this.data();
@@ -407,6 +412,7 @@ export class BarComponent implements OnDestroy {
       const [horizontal, upright] = vertical ? [across, along] : [along, across];
       return [{
         end: values?.[index]?.[1] ?? own?.[1] ?? null,
+        flipped: vertical ? valueEnd < valueStart : valueEnd > valueStart,
         index,
         x: Number(horizontal.at.toFixed(1)),
         y: Number(upright.at.toFixed(1)),

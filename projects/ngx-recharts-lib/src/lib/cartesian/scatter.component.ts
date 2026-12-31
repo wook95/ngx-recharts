@@ -8,6 +8,7 @@ import {
   OnDestroy,
   output,
 } from '@angular/core';
+import { LABEL_LIST_HOST, labelEntry } from '../component/label-list-host';
 import { ChartMouseEvent } from '../core/event-types';
 import { CartesianAxisService } from '../services/cartesian-axis.service';
 import { ChartDataService } from '../services/chart-data.service';
@@ -34,7 +35,7 @@ export interface ScatterPoint {
   selector: 'svg:g[ngx-scatter]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: ERROR_BAR_HOST, useExisting: ScatterComponent }],
+  providers: [{ provide: LABEL_LIST_HOST, useExisting: ScatterComponent }, { provide: ERROR_BAR_HOST, useExisting: ScatterComponent }],
   imports: [SymbolsComponent, CurveComponent],
   host: {
     '[attr.clip-path]': 'clipPathService?.shouldClip() ? clipPathService.clipPathUrl() : null',
@@ -69,6 +70,7 @@ export interface ScatterPoint {
         />
         }
       }
+      <ng-content select="[ngx-label-list]" />
     }
   `,
 })
@@ -172,6 +174,12 @@ export class ScatterComponent implements OnDestroy {
       return getNullableNumericValue(payload, key);
     };
     return { x, y, value: { x: valueOf('x'), y: valueOf('y') }, row: payload };
+  }));
+
+  readonly labelEntries = computed(() => this.scatterPoints().flatMap(({ x, y, size, payload }) => {
+    if (x === null || y === null) return [];
+    const radius = Math.sqrt((size ?? 64) / Math.PI);
+    return labelEntry(undefined, payload, { x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius });
   }));
 
   resolvedData = computed(() => {

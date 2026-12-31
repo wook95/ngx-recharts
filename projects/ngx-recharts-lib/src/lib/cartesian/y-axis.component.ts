@@ -4,6 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
+import { LabelInput } from '../component/own-label.component';
 import { AxisInterval, AxisScale, AxisOrientation, AxisType } from '../core/axis-types';
 import { ChartData } from '../core/types';
 import { CartesianAxisComponent } from './cartesian-axis.component';
@@ -63,7 +64,8 @@ export class YAxisComponent {
   /** Values to show instead of calculated ones */
   ticks = input<(string | number)[]>();
   tickFormatter = input<(value: any, index: number) => string>();
-  label = input<string>();
+  /** A text, or a text (value) with the inputs of a label */
+  label = input<LabelInput>();
   unit = input<string>();
   /** Name of the values in the tooltip of a scatter, the data key unless given */
   name = input<string>();

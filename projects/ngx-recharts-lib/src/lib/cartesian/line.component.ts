@@ -8,6 +8,8 @@ import {
   OnDestroy,
   output,
 } from '@angular/core';
+import { LABEL_LIST_HOST, labelEntry } from '../component/label-list-host';
+import { OwnLabelsComponent } from '../component/own-label.component';
 import { line as d3Line } from 'd3-shape';
 import { CurveType, getCurveFactory } from '../util/curve-factory';
 import { ChartData, getNullableNumericValue } from '../core/types';
@@ -33,8 +35,9 @@ export interface LinePoint {
 @Component({
   selector: 'svg:g[ngx-line]',
   standalone: true,
+  imports: [OwnLabelsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: ERROR_BAR_HOST, useExisting: LineComponent }],
+  providers: [{ provide: LABEL_LIST_HOST, useExisting: LineComponent }, { provide: ERROR_BAR_HOST, useExisting: LineComponent }],
   host: {
     '[attr.clip-path]': 'clipPathService?.shouldClip() ? clipPathService.clipPathUrl() : null',
   },
@@ -94,6 +97,10 @@ export interface LinePoint {
             [attr.stroke-width]="activeDotProps().strokeWidth || 2" />
         }
       }
+      @if (label(); as look) {
+        <svg:g ngx-own-labels [label]="look"></svg:g>
+      }
+      <ng-content select="[ngx-label-list]" />
     }
   `,
 })
@@ -260,6 +267,9 @@ export class LineComponent implements OnDestroy {
       return { x: point.x, y: point.y, value: vertical ? { x: value, y: null } : { x: null, y: value }, row };
     });
   });
+
+  readonly labelEntries = computed(() => this.errorPoints().flatMap(({ x, y, value, row }) =>
+    x === null || y === null ? [] : labelEntry(value.x ?? value.y, row, { x, y, width: 0, height: 0 })));
 
   resolvedData = computed(() => {
     const explicit = this.data();

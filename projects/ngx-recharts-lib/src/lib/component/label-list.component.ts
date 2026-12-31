@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, computed, inject, TemplateRef } from '@angular/core';
+import { LABEL_LIST_HOST } from './label-list-host';
 import { NgTemplateOutlet } from '@angular/common';
 import { LabelComponent, LabelPosition } from './label.component';
 import { TrapezoidViewBox, cartesianToTrapezoid } from '../core/label-types';
@@ -18,19 +19,21 @@ import { CartesianLabelListContextService, PolarLabelListContextService, LabelLi
         }
       } @else {
         @for (entry of labelEntries(); track $index; let i = $index) {
-          <ngx-label
+          @if (getLabelValue(entry, i) !== '') {
+          <svg:g ngx-label
             [viewBox]="entry.viewBox"
             [parentViewBox]="entry.parentViewBox"
             [value]="getLabelValue(entry, i)"
             [position]="position()"
             [offset]="offset()"
             [angle]="angle()"
-            [fill]="fill() || entry.fill || '#666'"
+            [fill]="fill() || entry.fill || '#808080'"
             [textBreakAll]="textBreakAll()"
             [formatter]="formatter()"
             [id]="id() ? id() + '-' + i : undefined"
             [className]="'recharts-label-list-item'">
-          </ngx-label>
+          </svg:g>
+          }
         }
       }
     </svg:g>
@@ -39,6 +42,8 @@ import { CartesianLabelListContextService, PolarLabelListContextService, LabelLi
 export class LabelListComponent {
   private cartesianContext = inject(CartesianLabelListContextService, { optional: true });
   private polarContext = inject(PolarLabelListContextService, { optional: true });
+
+  private host = inject(LABEL_LIST_HOST, { optional: true });
 
   // Inputs
   data = input<ChartData[]>([]);
@@ -60,6 +65,9 @@ export class LabelListComponent {
 
   // Computed label entries from context or data prop
   labelEntries = computed(() => {
+    // Placed in an item
+    if (this.host && this.data().length === 0) return this.host.labelEntries();
+
     // Try cartesian context first
     const cartesianEntries = this.cartesianContext?.getEntries()();
     if (cartesianEntries && cartesianEntries.length > 0) {
@@ -111,18 +119,18 @@ export class LabelListComponent {
     const dataKey = this.dataKey();
 
     if (valueAccessor) {
-      return valueAccessor(entry, index) || '';
+      return valueAccessor(entry, index) ?? '';
     }
 
     if (dataKey && entry.payload) {
-      return getDataValue(entry.payload, dataKey);
+      return getDataValue(entry.payload, dataKey) ?? '';
     }
 
     if (Array.isArray(entry.value)) {
-      return entry.value[entry.value.length - 1] || '';
+      return entry.value[entry.value.length - 1] ?? '';
     }
 
-    return entry.value || '';
+    return entry.value ?? '';
   }
 
   getContentContext(entry: LabelListEntry, index: number) {
