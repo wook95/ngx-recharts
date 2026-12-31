@@ -15,11 +15,11 @@ npm install ngx-recharts-lib
 ```typescript
 import {
   LineChartComponent, LineComponent,
-  XAxisComponent, YAxisComponent, CartesianGridComponent
+  XAxisComponent, YAxisComponent, CartesianGridComponent, TooltipComponent
 } from 'ngx-recharts-lib';
 
 @Component({
-  imports: [LineChartComponent, LineComponent, XAxisComponent, YAxisComponent, CartesianGridComponent],
+  imports: [LineChartComponent, LineComponent, XAxisComponent, YAxisComponent, CartesianGridComponent, TooltipComponent],
   template: `
     <ngx-line-chart [data]="data" [width]="600" [height]="400">
       <svg:g ngx-cartesian-grid [horizontal]="true" [vertical]="false"></svg:g>
@@ -27,6 +27,7 @@ import {
       <svg:g ngx-y-axis></svg:g>
       <svg:g ngx-line dataKey="uv" stroke="#8884d8"></svg:g>
       <svg:g ngx-line dataKey="pv" stroke="#82ca9d"></svg:g>
+      <ngx-tooltip></ngx-tooltip>
     </ngx-line-chart>
   `,
 })
@@ -39,6 +40,8 @@ export class MyComponent {
   ];
 }
 ```
+
+As in recharts, a chart only has a tooltip when it contains a `<ngx-tooltip>`.
 
 ## Supported Charts
 
