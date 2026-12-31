@@ -13,7 +13,7 @@ import { ChartMouseEvent } from '../core/event-types';
 import { ChartMargin } from '../core/types';
 import { TooltipConfig } from '../core/tooltip-types';
 import { ChartLayoutService } from '../services/chart-layout.service';
-import { ResponsiveContainerService } from '../services/responsive-container.service';
+import { injectSurroundingSize, ResponsiveContainerService } from '../services/responsive-container.service';
 import { CHART_TOOLTIP_SERVICE } from '../core/chart-context.token';
 import { TooltipService } from '../services/tooltip.service';
 import { GraphicalItemRegistryService } from '../services/graphical-item-registry.service';
@@ -69,7 +69,7 @@ import { CartesianLabelListContextService } from '../context/label-list-context.
 })
 export class ScatterChartComponent {
   /** Size given by a surrounding ngx-responsive-container, if there is one */
-  private container = inject(ResponsiveContainerService, { optional: true, skipSelf: true });
+  private container = injectSurroundingSize();
   /** Layout of this chart, always present so every part works with the same plot area */
   private layout = inject(ResponsiveContainerService);
   private chartDataService = inject(ChartDataService);

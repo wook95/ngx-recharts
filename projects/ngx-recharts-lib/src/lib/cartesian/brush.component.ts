@@ -1,8 +1,8 @@
-import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, OnDestroy, output, signal, untracked } from '@angular/core';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, Injector, input, linkedSignal, OnDestroy, output, signal, TemplateRef, untracked } from '@angular/core';
 import { TextComponent } from '../component/text.component';
 import { ChartDataService } from '../services/chart-data.service';
-import { ResponsiveContainerService } from '../services/responsive-container.service';
+import { BRUSH_FRAME, ResponsiveContainerService } from '../services/responsive-container.service';
 
 export interface BrushChangeEvent {
   startIndex: number;
@@ -27,13 +27,18 @@ interface BrushState {
 @Component({
   selector: 'svg:g[ngx-brush]',
   standalone: true,
-  imports: [TextComponent],
+  imports: [NgTemplateOutlet, TextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (rows().length > 0 && box().width > 0 && box().height > 0) {
       @let frame = box();
       <svg:g class="recharts-brush" style="user-select: none" (mouseleave)="leave()">
         <svg:rect [attr.x]="frame.x" [attr.y]="frame.y" [attr.width]="frame.width" [attr.height]="frame.height" [attr.fill]="fill()" [attr.stroke]="stroke()" />
+        @if (panorama(); as chart) {
+          <svg:foreignObject [attr.x]="frame.x + 1" [attr.y]="frame.y + 1" [attr.width]="frame.width - 2" [attr.height]="frame.height - 2">
+            <ng-container *ngTemplateOutlet="chart; context: { $implicit: rows() }; injector: frameInjector" />
+          </svg:foreignObject>
+        }
         <svg:rect class="recharts-brush-slide" style="cursor: move" stroke="none" fill-opacity="0.2" [attr.fill]="stroke()"
           [attr.x]="slide().x" [attr.y]="frame.y" [attr.width]="slide().width" [attr.height]="frame.height"
           (mouseenter)="hovered.set(true)" (mouseleave)="hovered.set(false)" (mousedown)="grab($event, 'slide')" (touchstart)="grab($event, 'slide')" />
@@ -76,6 +81,11 @@ export class BrushComponent implements OnDestroy {
   height = input<number>(40);
   /** Rows to choose from when used without a chart */
   data = input<any[] | undefined>(undefined);
+  /**
+   * Small chart of all rows behind the slide. It fills the brush and gets the rows from the template:
+   * `<ng-template #small let-rows><ngx-line-chart [data]="rows" [margin]="none">...</ngx-line-chart></ng-template>`
+   */
+  panorama = input<TemplateRef<{ $implicit: any[] }> | undefined>(undefined);
   travellerWidth = input<number>(5);
   /** Only every n-th row can be chosen */
   gap = input<number>(1);
@@ -96,6 +106,11 @@ export class BrushComponent implements OnDestroy {
   protected readonly grabbed = signal<{ what: Traveller | 'slide'; at: number } | null>(null);
   private leaveTimer: ReturnType<typeof setTimeout> | undefined;
   private release: (() => void) | undefined;
+
+  protected readonly frameInjector = Injector.create({
+    providers: [{ provide: BRUSH_FRAME, useValue: { width: () => this.box().width - 2, height: () => this.box().height - 2 } }],
+    parent: inject(Injector),
+  });
 
   protected readonly rows = computed(() => this.data() ?? this.chartData?.allData() ?? []);
 

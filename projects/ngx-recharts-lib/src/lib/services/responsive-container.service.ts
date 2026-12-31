@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { ChartMargin } from '../core/types';
 
 export interface AxisOffset {
@@ -154,3 +154,10 @@ export class ResponsiveContainerService {
     });
   }
 }
+
+/** Room a brush gives to the chart inside of it */
+export const BRUSH_FRAME = new InjectionToken<{ width: () => number; height: () => number }>('BRUSH_FRAME');
+
+/** Size a chart takes over from around it: the frame of a brush, or else a responsive container */
+export const injectSurroundingSize = () =>
+  inject(BRUSH_FRAME, { optional: true }) ?? inject(ResponsiveContainerService, { optional: true, skipSelf: true });
