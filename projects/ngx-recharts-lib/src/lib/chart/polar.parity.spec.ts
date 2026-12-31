@@ -38,7 +38,7 @@ function hostOf(c: PolarParityCase): Type<unknown> {
     if (part.is === 'Legend') return `<ngx-legend ${inputs}></ngx-legend>`;
     if (part.is === 'Tooltip') return `<ngx-tooltip [isAnimationActive]="false" ${inputs}></ngx-tooltip>`;
     return `<svg:g ngx-${part.is.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()} ${part.is.startsWith('Polar') ? '' : '[isAnimationActive]="false"'} ${inputs}>${
-      (part.cells ?? []).map(fill => `<ngx-cell fill="${fill}"></ngx-cell>`).join('')}${
+      (part.cells ?? []).map(look => `<ngx-cell ${Object.entries(typeof look === 'string' ? { fill: look } : look).map(([key, value]) => `[${key}]="${typeof value === 'string' ? `'${value}'` : value}"`).join(' ')}></ngx-cell>`).join('')}${
       (part.labelLists ?? []).map((list, j) => `<svg:g ngx-label-list ${bind(`$any(c.parts[${i}]).labelLists[${j}]`, list)}></svg:g>`).join('')}</svg:g>`;
   });
 

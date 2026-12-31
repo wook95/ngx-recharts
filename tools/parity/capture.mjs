@@ -82,11 +82,12 @@ const { outputFiles } = await esbuild.build({
           <Chart width={width} height={c.height} data={c.data} layout={c.layout} margin={c.margin} accessibilityLayer={!c.drags}>
             <XAxis {...c.xAxis} />
             <YAxis {...c.yAxis} />
-            {c.parts.map(({ is, errorBars, labelLists, ...inputs }: any, i: number) => {
+            {c.parts.map(({ is, errorBars, labelLists, cells, ...inputs }: any, i: number) => {
               const Part = kinds[is];
               const props = is.startsWith('Reference') || is === 'Legend' || is === 'Brush' ? inputs : { isAnimationActive: false, ...inputs };
-              return errorBars || labelLists
+              return errorBars || labelLists || cells
                 ? <Part key={i} {...props}>
+                    {cells?.map((look: any, j: number) => <Cell key={'c' + j} {...look} />)}
                     {errorBars?.map((bar: any, j: number) => <ErrorBar key={'e' + j} isAnimationActive={false} {...bar} />)}
                     {labelLists?.map((list: any, j: number) => <LabelList key={'l' + j} {...list} />)}
                   </Part>
@@ -110,7 +111,7 @@ const { outputFiles } = await esbuild.build({
               const props = is === 'Legend' || is.startsWith('Polar') ? inputs : { isAnimationActive: false, ...inputs };
               return cells || labelLists
                 ? <Part key={i} {...props}>
-                    {cells?.map((fill: string, j: number) => <Cell key={'c' + j} fill={fill} />)}
+                    {cells?.map((look: any, j: number) => <Cell key={'c' + j} {...(typeof look === 'string' ? { fill: look } : look)} />)}
                     {labelLists?.map((list: any, j: number) => <LabelList key={'l' + j} {...list} />)}
                   </Part>
                 : <Part key={i} {...props} />;

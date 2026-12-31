@@ -8,7 +8,7 @@ export interface PartsParityCase {
   xAxis: Record<string, any>;
   yAxis: Record<string, any>;
   /** Children in drawing order, by their recharts names and inputs */
-  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'Legend' | 'Brush' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; labelLists?: Record<string, any>[]; [input: string]: any }[];
+  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'Legend' | 'Brush' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; labelLists?: Record<string, any>[]; cells?: Record<string, any>[]; [input: string]: any }[];
   margin?: Record<string, number>;
   /** Drags with the mouse one after the other: from x and y in the chart by a number of pixels to the right. A single number is a new width of the chart. */
   drags?: ([number, number, number] | number)[];
@@ -167,7 +167,14 @@ const BRUSH_CASES: Record<string, PartsParityCase> = {
 const described = data.map((row, i) => ({ ...row, text: ['one', 'two words', 'some more words', 'a label of six short words', 'x', 'incomprehensibilities'][i % 6] }));
 const texts = (position: string) => [{ dataKey: 'text', position }];
 
+const cells = [{ fill: 'red' }, { stroke: 'blue', strokeWidth: 3 }, { fill: 'gold', opacity: 0.5 }];
+const painted = data.map((row, i) => ({ ...row, ...(i % 2 ? { fill: 'orange' } : { stroke: 'black' }) }));
+
 export const PARTS_CASES: Record<string, PartsParityCase> = {
+  barCells: { ...base, parts: [TOOLTIP, { ...a, cells, labelLists: [{ position: 'top' }] }, b] },
+  barRowColors: { ...base, data: painted, parts: [TOOLTIP, { ...a, cells: [{}, { fill: 'red' }] }, b] },
+  scatterCells: { ...base, chart: 'scatter', xAxis: { dataKey: 'a', type: 'number' }, yAxis: { dataKey: 'b', type: 'number' }, parts: [{ is: 'Scatter', fill: 'teal', cells, labelLists: [{ dataKey: 'name', position: 'top' }] }], hover: [] },
+  scatterRowColors: { ...base, chart: 'scatter', data: painted, xAxis: { dataKey: 'a', type: 'number' }, yAxis: { dataKey: 'b', type: 'number' }, parts: [{ is: 'Scatter', fill: 'teal' }], hover: [] },
   tooltipUnits: { ...base, chart: 'composed', parts: [TOOLTIP, { ...a, unit: ' cm' }, { ...line, dataKey: 'b', unit: ' kg' }, { ...area, unit: '%' }] },
   barTextInside: { ...base, data: described, parts: [{ ...a, labelLists: texts('inside') }], hover: [] },
   barTextTop: { ...base, data: described, parts: [{ ...a, labelLists: texts('top') }, b], hover: [] },

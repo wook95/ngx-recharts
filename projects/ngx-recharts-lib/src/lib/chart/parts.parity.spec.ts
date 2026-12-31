@@ -1,3 +1,10 @@
+import { CellComponent } from '../component/cell.component';
+import { PieChartComponent } from './pie-chart.component';
+import { PieComponent } from '../polar/pie.component';
+import { FunnelChartComponent } from './funnel-chart.component';
+import { FunnelComponent } from '../cartesian/funnel.component';
+import { RadialBarChartComponent } from './radial-bar-chart.component';
+import { RadialBarComponent } from '../polar/radial-bar.component';
 import { Component, signal, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AXIS_CSS } from '../../../testing/parity/axis.cases';
@@ -28,18 +35,19 @@ import { ScatterChartComponent } from './scatter-chart.component';
 const REFERENCE: Record<string, any> = PARTS_REFERENCE;
 /** Binds only the inputs a case gives, so the defaults are compared too */
 function hostOf(c: PartsParityCase): Type<unknown> {
-  const bind = (path: string, inputs: Record<string, any>) => Object.keys(inputs).filter(key => key !== 'is' && key !== 'errorBars' && key !== 'labelLists').map(key => `[${key}]="${path}['${key}']"`).join(' ');
+  const bind = (path: string, inputs: Record<string, any>) => Object.keys(inputs).filter(key => !['is', 'errorBars', 'labelLists', 'cells'].includes(key)).map(key => `[${key}]="${path}['${key}']"`).join(' ');
   const parts = c.parts.map((part, i) => part.is === 'Legend'
     ? `<ngx-legend ${bind(`$any(c.parts[${i}])`, part)}></ngx-legend>` : part.is === 'Tooltip'
     ? `<ngx-tooltip [isAnimationActive]="false" ${bind(`c.parts[${i}]`, part)}></ngx-tooltip>`
     : `<svg:g ngx-${part.is.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()} ${['Bar', 'Line', 'Scatter'].includes(part.is) ? '[isAnimationActive]="false"' : ''} ${bind(`$any(c.parts[${i}])`, part)}>${
+      (part.cells ?? []).map((cell, j) => `<ngx-cell ${bind(`$any(c.parts[${i}]).cells[${j}]`, cell)}></ngx-cell>`).join('')}${
       (part.errorBars ?? []).map((bar, j) => `<svg:g ngx-error-bar ${bind(`$any(c.parts[${i}]).errorBars[${j}]`, bar)}></svg:g>`).join('')}${
       (part.labelLists ?? []).map((list, j) => `<svg:g ngx-label-list ${bind(`$any(c.parts[${i}]).labelLists[${j}]`, list)}></svg:g>`).join('')}</svg:g>`);
 
   @Component({
     standalone: true,
     imports: [AreaChartComponent, BarChartComponent, ComposedChartComponent, LineChartComponent, ScatterChartComponent,
-      AreaComponent, BarComponent, LineComponent, ScatterComponent, ErrorBarComponent, ReferenceAreaComponent, ReferenceDotComponent, ReferenceLineComponent, XAxisComponent, YAxisComponent, BrushComponent, LabelListComponent, LegendComponent, TooltipComponent],
+      CellComponent, AreaComponent, BarComponent, LineComponent, ScatterComponent, ErrorBarComponent, ReferenceAreaComponent, ReferenceDotComponent, ReferenceLineComponent, XAxisComponent, YAxisComponent, BrushComponent, LabelListComponent, LegendComponent, TooltipComponent],
     template: `<ngx-${c.chart}-chart [data]="c.data" [width]="c.width" [height]="c.height" ${c.layout ? `layout="${c.layout}"` : ''} ${c.margin ? '[margin]="$any(c.margin)"' : ''}>
       <svg:g ngx-x-axis dataKey="" ${bind("$any(c.xAxis)", c.xAxis)}></svg:g><svg:g ngx-y-axis ${bind("$any(c.yAxis)", c.yAxis)}></svg:g>
       ${parts.join('\n')}</ngx-${c.chart}-chart>`.replace('dataKey="" [dataKey]', '[dataKey]'),
@@ -166,5 +174,23 @@ describe('Parts that recharts coordinates cannot show', () => {
     fixture.componentInstance.order.set(['a', 'b', 'tooltip']);
     await settle(fixture);
     expect(order()).toEqual(['bar', 'bar', 'cursor']);
+  });
+
+  it('gives the opacity and class of a cell to its bar, point, sector and trapezoid', () => {
+    @Component({
+      standalone: true,
+      imports: [BarChartComponent, BarComponent, ScatterChartComponent, ScatterComponent, PieChartComponent, PieComponent, FunnelChartComponent, FunnelComponent, RadialBarChartComponent, RadialBarComponent, CellComponent],
+      template: `<ngx-bar-chart [data]="data"><svg:g ngx-bar dataKey="a"><ngx-cell [opacity]="0.4" className="faint"></ngx-cell></svg:g></ngx-bar-chart>
+        <ngx-scatter-chart [data]="data"><svg:g ngx-scatter dataKey="a"><ngx-cell [opacity]="0.4" className="faint"></ngx-cell></svg:g></ngx-scatter-chart>
+        <ngx-pie-chart><svg:g ngx-pie dataKey="a" [data]="data"><ngx-cell [opacity]="0.4" className="faint"></ngx-cell></svg:g></ngx-pie-chart>
+        <ngx-funnel-chart><svg:g ngx-funnel dataKey="a" [data]="data"><ngx-cell [opacity]="0.4" className="faint"></ngx-cell></svg:g></ngx-funnel-chart>
+        <ngx-radial-bar-chart [data]="data"><svg:g ngx-radial-bar dataKey="a"><ngx-cell [opacity]="0.4" className="faint"></ngx-cell></svg:g></ngx-radial-bar-chart>`,
+    })
+    class Host { data = [{ name: 'A', a: 10 }, { name: 'B', a: 5 }]; }
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const faint = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<SVGElement>('.faint'));
+    expect(faint.map(shape => shape.closest('ngx-recharts-wrapper')!.parentElement!.localName + ' ' + (shape.querySelector('[opacity]')?.getAttribute('opacity') ?? shape.style.opacity))).toEqual(
+      ['ngx-bar-chart 0.4', 'ngx-scatter-chart 0.4', 'ngx-pie-chart 0.4', 'ngx-funnel-chart 0.4', 'ngx-radial-bar-chart 0.4']);
   });
 });

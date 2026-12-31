@@ -2,7 +2,7 @@
 export interface PolarPart {
   is: 'Pie' | 'Radar' | 'RadialBar' | 'Funnel' | 'PolarAngleAxis' | 'PolarRadiusAxis' | 'PolarGrid' | 'Tooltip' | 'Legend';
   /** Colors of the Cell children */
-  cells?: string[];
+  cells?: (string | Record<string, any>)[];
   labelLists?: Record<string, any>[];
   [input: string]: any;
 }
@@ -228,7 +228,12 @@ const SUNBURST_CASES: Record<string, PolarParityCase> = {
   sunburstTooltipFill: { ...sunburst({ fill: 'teal' }, TOOLTIP), hover: [[0.67, 0.4]] },
 };
 
+const looks = [{ fill: 'red' }, { stroke: 'blue', strokeWidth: 3 }, { fill: 'gold', opacity: 0.5 }];
+
 export const POLAR_CASES: Record<string, PolarParityCase> = {
+  pieCellLooks: pies(pie({ cells: looks })),
+  radialBarCellLooks: bars(bar({ cells: looks })),
+  funnelCellLooks: funnels(funnel({ cells: looks })),
   ...SUNBURST_CASES,
   ...SANKEY_CASES,
   ...TREEMAP_CASES,
