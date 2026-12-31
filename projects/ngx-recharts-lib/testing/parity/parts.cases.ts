@@ -8,7 +8,8 @@ export interface PartsParityCase {
   xAxis: Record<string, any>;
   yAxis: Record<string, any>;
   /** Children in drawing order, by their recharts names and inputs */
-  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; [input: string]: any }[];
+  parts: { is: 'Bar' | 'Line' | 'Area' | 'Scatter' | 'Tooltip' | 'Legend' | 'ReferenceLine' | 'ReferenceArea' | 'ReferenceDot'; errorBars?: Record<string, any>[]; [input: string]: any }[];
+  margin?: Record<string, number>;
   /** Places of the mouse inside the plot area, as fractions of its size */
   hover: [number, number][];
 }
@@ -73,7 +74,32 @@ const REFERENCE_CASES: Record<string, PartsParityCase> = {
   errorsBeyondDomain: { ...errors, data: errorData.map(row => ({ ...row, e: 45 })), parts: [{ ...a, errorBars: [{ dataKey: 'e' }] }] },
 };
 
+const legend = (inputs: Record<string, any> = {}) => ({ is: 'Legend' as const, ...inputs });
+const SYMBOLS = ['line', 'plainline', 'square', 'rect', 'circle', 'cross', 'diamond', 'star', 'triangle', 'wye'];
+const many = Array.from({ length: 9 }, (_, i) => ({ ...a, name: `Series number ${9 - i}` }));
+
+const LEGEND_CASES: Record<string, PartsParityCase> = {
+  legend: { ...still, parts: [b, a, legend()] },
+  legendOnLine: { ...onLine, parts: [line, { ...line, dataKey: 'b', stroke: 'blue', strokeDasharray: '4 2' }, legend()] },
+  legendOnComposed: { ...still, chart: 'composed', parts: [area, { ...area, dataKey: 'n', stroke: 'none' }, a, { ...line, dataKey: 's' }, legend()] },
+  legendOnScatter: { ...still, chart: 'scatter', data: errorData, ...numbers, parts: [{ is: 'Scatter', name: 'Points', dataKey: 'a', fill: '#8884d8' }, legend()] },
+  legendHidden: { ...still, parts: [{ ...a, hide: true }, b, legend()] },
+  legendInactiveColor: { ...still, parts: [{ ...a, hide: true }, b, legend({ inactiveColor: 'red' })] },
+  legendTypes: { ...still, parts: [...SYMBOLS.map(legendType => ({ ...a, name: legendType, legendType })), { ...b, legendType: 'none' }, legend()] },
+  legendIconType: { ...still, parts: [a, b, legend({ iconType: 'star', iconSize: 30 })] },
+  legendUnsorted: { ...still, parts: [b, a, legend({ itemSorter: null })] },
+  legendWrapped: { ...still, parts: [...many, legend()] },
+  legendWidth: { ...still, parts: [...many.slice(0, 4), legend({ width: 200 })] },
+  legendSize: { ...still, parts: [a, b, legend({ layout: 'vertical', align: 'right', width: 120, height: 90 })] },
+  legendMargin: { ...still, margin: { top: 20, right: 40, bottom: 30, left: 10 }, parts: [a, b, legend()] },
+  legendStyled: { ...still, parts: [a, b, legend({ wrapperStyle: { top: 10, left: 90, paddingTop: 12 } })] },
+  legendOnStack: { ...still, ...down, parts: [{ ...a, stackId: 's' }, { ...b, stackId: 's' }, legend({ verticalAlign: 'top' })] },
+  ...Object.fromEntries(['horizontal', 'vertical'].flatMap(layout => ['left', 'center', 'right'].flatMap(align => ['top', 'middle', 'bottom'].map(verticalAlign =>
+    [`legend_${layout}_${align}_${verticalAlign}`, { ...still, parts: [a, b, legend({ layout, align, verticalAlign })] }])))),
+};
+
 export const PARTS_CASES: Record<string, PartsParityCase> = {
+  ...LEGEND_CASES,
   ...REFERENCE_CASES,
   barCursor: base,
   barCursorInFront: { ...base, parts: [a, b, TOOLTIP] },

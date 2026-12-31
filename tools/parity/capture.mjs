@@ -2,7 +2,7 @@
 // Not part of the test run: use it only to refresh the reference files.
 //
 //   mkdir /tmp/ref && cd /tmp/ref && npm i recharts@3.3.0 react@18 react-dom@18 react-is@18 esbuild playwright-core
-//   REF_DIR=/tmp/ref node tools/parity/capture.mjs
+//   REF_DIR=/tmp/ref node tools/parity/capture.mjs [kind…]
 //
 // Connects to CDP_URL when it is set, otherwise launches the local Chrome.
 import { createRequire } from 'node:module';
@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 
+/** Kinds to refresh, all of them without arguments */
+const only = process.argv.slice(2);
 const refDir = process.env.REF_DIR;
 if (!refDir) throw new Error('Set REF_DIR to a folder with recharts installed');
 const require = createRequire(path.join(refDir, 'package.json'));
@@ -28,7 +30,7 @@ const { outputFiles } = await esbuild.build({
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
-      import { AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine } from 'recharts';
+      import { Legend, AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine } from 'recharts';
       import { LINE_CHART_CASES, HOVER_FRACTIONS } from './line-chart.cases';
       import { AREA_CHART_CASES } from './area-chart.cases';
       import { BAR_CHART_CASES } from './bar-chart.cases';
@@ -71,14 +73,14 @@ const { outputFiles } = await esbuild.build({
       };
       const showParts = (c: any) => {
         const Chart: any = { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart, scatter: ScatterChart }[c.chart as string];
-        const kinds: any = { Bar, Line, Area, Scatter, Tooltip, ReferenceLine, ReferenceArea, ReferenceDot };
+        const kinds: any = { Bar, Line, Area, Scatter, Tooltip, Legend, ReferenceLine, ReferenceArea, ReferenceDot };
         render(
-          <Chart width={c.width} height={c.height} data={c.data} layout={c.layout}>
+          <Chart width={c.width} height={c.height} data={c.data} layout={c.layout} margin={c.margin}>
             <XAxis {...c.xAxis} />
             <YAxis {...c.yAxis} />
             {c.parts.map(({ is, errorBars, ...inputs }: any, i: number) => {
               const Part = kinds[is];
-              const props = is.startsWith('Reference') ? inputs : { isAnimationActive: false, ...inputs };
+              const props = is.startsWith('Reference') || is === 'Legend' ? inputs : { isAnimationActive: false, ...inputs };
               return errorBars
                 ? <Part key={i} {...props}>{errorBars.map((bar: any, j: number) => <ErrorBar key={j} isAnimationActive={false} {...bar} />)}</Part>
                 : <Part key={i} {...props} />;
@@ -89,7 +91,7 @@ const { outputFiles } = await esbuild.build({
       // Everything visible of the parts in drawing order: what it is, its box, colors and strokes
       const partKinds = { referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area-rect', referenceDot: '.recharts-reference-dot-dot', errorBar: '.recharts-errorBar line', cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
       const parts = () => {
-        const svg = document.querySelector('.recharts-surface')!;
+        const svg = document.querySelector('.recharts-wrapper > .recharts-surface')!;
         const origin = svg.getBoundingClientRect();
         return Array.from(svg.querySelectorAll<SVGGraphicsElement>('path, circle, rect, line')).flatMap(e => {
           const kind = Object.entries(partKinds).find(([, selector]) => e.matches(selector))?.[0];
@@ -102,7 +104,17 @@ const { outputFiles } = await esbuild.build({
       (window as any).measureParts = () => {
         const wrapper = document.querySelector<HTMLElement>('.recharts-tooltip-wrapper');
         const visible = !!wrapper && getComputedStyle(wrapper).visibility === 'visible';
-        return { parts: parts(), tooltip: visible ? { label: wrapper!.querySelector('.recharts-tooltip-label')?.textContent ?? '', items: Array.from(wrapper!.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(i => [i.textContent, getComputedStyle(i).color]) } : null };
+        const legend = Array.from(document.querySelectorAll<HTMLElement>('.recharts-legend-item')).map(item => {
+          const origin = document.querySelector('.recharts-wrapper > .recharts-surface')!.getBoundingClientRect();
+          const boxOf = (e: Element | null) => {
+            const box = e?.getBoundingClientRect();
+            return box ? [box.left - origin.left, box.top - origin.top, box.width, box.height] : null;
+          };
+          const text = item.querySelector<HTMLElement>('.recharts-legend-item-text')!;
+          const icon = item.querySelector('svg path, svg line, svg circle, svg rect');
+          return { text: text.textContent!.trim(), color: getComputedStyle(text).color, textBox: boxOf(text), icon: boxOf(icon), fill: icon && getComputedStyle(icon).fill, stroke: icon && getComputedStyle(icon).stroke };
+        });
+        return { parts: parts(), ...(legend.length ? { legend } : {}), tooltip: visible ? { label: wrapper!.querySelector('.recharts-tooltip-label')?.textContent ?? '', items: Array.from(wrapper!.querySelectorAll<HTMLElement>('.recharts-tooltip-item')).map(i => [i.textContent, getComputedStyle(i).color]) } : null };
       };
       (window as any).hoverOf = (name: string) => PARTS_CASES[name].hover;
       const showLine = (c: any) => render(
@@ -231,7 +243,7 @@ try {
         await page.waitForTimeout(80);
         hover.push(await page.evaluate(() => window.measureParts()));
       }
-      return { plot, xAxes, yAxes, parts: still.parts, hover };
+      return { plot, xAxes, yAxes, parts: still.parts, ...(still.legend ? { legend: still.legend } : {}), hover };
     }
     const { bars, lines, dots, areas, curves, areaDots, symbols, scatterLines, grid, texts, ...still } = await page.evaluate(() => window.measure());
     if (kind === 'axis') return { ...still, texts, grid, bars, lines };
@@ -248,7 +260,7 @@ try {
   };
 
   // Fixed order of cases, measured by several pages at the same time
-  const queue = Object.entries(names).flatMap(([kind, list]) => list.map(name => {
+  const queue = Object.entries(names).filter(([kind]) => !only.length || only.includes(kind)).flatMap(([kind, list]) => list.map(name => {
     reference[kind][name] = null;
     return [kind, name];
   }));
@@ -267,6 +279,7 @@ try {
   await browser.close();
 }
 for (const [kind, cases] of Object.entries(reference)) {
+  if (only.length && !only.includes(kind)) continue;
   fs.writeFileSync(
     path.join(parityDir, `${{ vertical: 'vertical-layout', axis: 'axis', parts: 'parts' }[kind] ?? `${kind}-chart`}.reference.ts`),
     `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${{ vertical: 'VERTICAL_LAYOUT', axis: 'AXIS', parts: 'PARTS' }[kind] ?? `${kind.toUpperCase()}_CHART`}_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
