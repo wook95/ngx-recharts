@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { LineChartComponent } from './line-chart.component';
 import { LineComponent } from '../cartesian/line.component';
 import { XAxisComponent } from '../cartesian/x-axis.component';
@@ -26,6 +27,7 @@ const meta: Meta<LineChartComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
+        TooltipComponent,
         LineComponent,
         XAxisComponent,
         YAxisComponent,
@@ -61,6 +63,7 @@ export const Default: Story = {
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'line'"></svg:g>
         <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#8884d8"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-line-chart>
     `,
   }),
@@ -82,6 +85,7 @@ export const MultipleLines: Story = {
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#8884d8"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="pv" stroke="#82ca9d"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="amt" stroke="#ffc658"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-line-chart>
     `,
   }),
@@ -106,6 +110,7 @@ export const WithCustomMargin: Story = {
         <svg:g ngx-y-axis [data]="data" [label]="'Values'"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#8884d8" [strokeWidth]="2"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="pv" stroke="#82ca9d" [strokeWidth]="2"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-line-chart>
     `,
   }),
@@ -127,6 +132,7 @@ export const CleanAPI: Story = {
         <svg:g ngx-y-axis></svg:g>
         <svg:g ngx-line dataKey="uv" stroke="#8884d8"></svg:g>
         <svg:g ngx-line dataKey="pv" stroke="#82ca9d"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-line-chart>
     `,
   }),
@@ -152,6 +158,7 @@ export const UnifiedYDomain: Story = {
         <svg:g ngx-line dataKey="uv" stroke="#8884d8" name="UV (100–4000)"></svg:g>
         <svg:g ngx-line dataKey="pv" stroke="#82ca9d" name="PV (1000–9800)"></svg:g>
         <ngx-legend></ngx-legend>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-line-chart>
     `,
   }),
@@ -177,6 +184,7 @@ export const IndependentYDomain: Story = {
         <svg:g ngx-line dataKey="uv" stroke="#8884d8" name="UV (100–4000)"></svg:g>
         <svg:g ngx-line dataKey="pv" stroke="#82ca9d" name="PV (1000–9800)"></svg:g>
         <ngx-legend></ngx-legend>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-line-chart>
     `,
   }),
@@ -199,6 +207,7 @@ export const WithAutoLegend: Story = {
         <svg:g ngx-line dataKey="uv" stroke="#8884d8" name="UV Data"></svg:g>
         <svg:g ngx-line dataKey="pv" stroke="#82ca9d" name="PV Data"></svg:g>
         <ngx-legend></ngx-legend>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-line-chart>
     `,
   }),
@@ -228,6 +237,7 @@ export const Interactive: Story = {
         <svg:g ngx-x-axis dataKey="name"></svg:g>
         <svg:g ngx-y-axis></svg:g>
         <svg:g ngx-line dataKey="uv" stroke="#8884d8"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-line-chart>
     `,
   }),

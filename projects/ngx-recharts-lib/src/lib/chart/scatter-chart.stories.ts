@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { ScatterChartComponent } from './scatter-chart.component';
 import { ScatterComponent } from '../cartesian/scatter.component';
 import { XAxisComponent } from '../cartesian/x-axis.component';
@@ -32,6 +33,7 @@ const meta: Meta<ScatterChartComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
+        TooltipComponent,
         ScatterComponent,
         XAxisComponent,
         YAxisComponent,
@@ -63,6 +65,7 @@ export const Default: Story = {
         <svg:g ngx-y-axis [data]="scatterData01" dataKey="y" type="number"></svg:g>
         <svg:g ngx-scatter [data]="scatterData01" [dataKey]="{ x: 'x', y: 'y' }"
           fill="#8884d8" name="Series A"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-scatter-chart>
     `,
   }),
@@ -86,6 +89,7 @@ export const TwoSeries: Story = {
           fill="#8884d8" name="Series A"></svg:g>
         <svg:g ngx-scatter [data]="scatterData02" [dataKey]="{ x: 'x', y: 'y' }"
           fill="#82ca9d" name="Series B"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-scatter-chart>
     `,
   }),
@@ -117,6 +121,7 @@ export const Interactive: Story = {
         <svg:g ngx-y-axis [data]="scatterData01" dataKey="y" type="number"></svg:g>
         <svg:g ngx-scatter [data]="scatterData01" [dataKey]="{ x: 'x', y: 'y' }"
           fill="#8884d8" name="Series A"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-scatter-chart>
     `,
   }),

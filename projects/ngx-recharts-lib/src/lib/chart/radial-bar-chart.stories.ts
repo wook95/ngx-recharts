@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { RadialBarChartComponent } from './radial-bar-chart.component';
 import { RadialBarComponent } from '../polar/radial-bar.component';
 import { TooltipService } from '../services/tooltip.service';
@@ -20,7 +21,7 @@ const meta: Meta<RadialBarChartComponent> = {
   component: RadialBarChartComponent,
   decorators: [
     moduleMetadata({
-      imports: [RadialBarComponent],
+      imports: [TooltipComponent, RadialBarComponent],
       providers: [TooltipService, ResponsiveContainerService],
     }),
   ],
@@ -44,6 +45,7 @@ export const Default: Story = {
         cx="50%" cy="50%" [innerRadius]="'10%'" [outerRadius]="'80%'"
         [startAngle]="180" [endAngle]="0">
         <svg:g ngx-radial-bar dataKey="uv" [background]="true" [label]="true"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-radial-bar-chart>
     `,
   }),
@@ -61,6 +63,7 @@ export const FullCircle: Story = {
         cx="50%" cy="50%" [innerRadius]="'20%'" [outerRadius]="'90%'"
         [barSize]="10">
         <svg:g ngx-radial-bar dataKey="uv" [background]="true"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-radial-bar-chart>
     `,
   }),
@@ -78,6 +81,7 @@ export const WithCornerRadius: Story = {
         cx="50%" cy="50%" [innerRadius]="'10%'" [outerRadius]="'80%'"
         [startAngle]="180" [endAngle]="0">
         <svg:g ngx-radial-bar dataKey="uv" [cornerRadius]="10" [background]="true"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-radial-bar-chart>
     `,
   }),
@@ -106,6 +110,7 @@ export const Interactive: Story = {
         (chartMouseMove)="onChartMouseMove($event)"
       >
         <svg:g ngx-radial-bar dataKey="uv" [background]="true" [label]="true"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-radial-bar-chart>
     `,
   }),

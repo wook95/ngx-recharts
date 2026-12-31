@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { BarChartComponent } from './bar-chart.component';
 import { BarComponent } from '../cartesian/bar.component';
 import { XAxisComponent } from '../cartesian/x-axis.component';
@@ -26,6 +27,7 @@ const meta: Meta<BarChartComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
+        TooltipComponent,
         BarComponent,
         XAxisComponent,
         YAxisComponent,
@@ -61,6 +63,7 @@ export const Default: Story = {
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'bar'"></svg:g>
         <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#8884d8"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-bar-chart>
     `,
   }),
@@ -81,6 +84,7 @@ export const MultipleBars: Story = {
         <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#8884d8"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#82ca9d"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-bar-chart>
     `,
   }),
@@ -106,6 +110,7 @@ export const WithCustomColors: Story = {
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#ff7300"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#413ea0"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="amt" fill="#82ca9d"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-bar-chart>
     `,
   }),
@@ -127,6 +132,7 @@ export const CleanAPI: Story = {
         <svg:g ngx-y-axis></svg:g>
         <svg:g ngx-bar dataKey="uv" fill="#8884d8"></svg:g>
         <svg:g ngx-bar dataKey="pv" fill="#82ca9d"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-bar-chart>
     `,
   }),
@@ -156,6 +162,7 @@ export const Interactive: Story = {
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'bar'"></svg:g>
         <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#8884d8"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-bar-chart>
     `,
   }),

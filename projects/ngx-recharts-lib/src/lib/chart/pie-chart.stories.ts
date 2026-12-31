@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { PieChartComponent } from './pie-chart.component';
 import { PieComponent } from '../polar/pie.component';
 import { TooltipService } from '../services/tooltip.service';
@@ -35,7 +36,7 @@ const meta: Meta<PieChartComponent> = {
   component: PieChartComponent,
   decorators: [
     moduleMetadata({
-      imports: [PieComponent],
+      imports: [TooltipComponent, PieComponent],
       providers: [TooltipService, ResponsiveContainerService],
     }),
   ],
@@ -59,6 +60,7 @@ export const Default: Story = {
         <svg:g ngx-pie [data]="data01" dataKey="value" nameKey="name"
           [outerRadius]="80" fill="#8884d8" [label]="true">
         </svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-pie-chart>
     `,
   }),
@@ -77,6 +79,7 @@ export const Donut: Story = {
           [innerRadius]="60" [outerRadius]="80" fill="#8884d8"
           [paddingAngle]="5" [label]="true">
         </svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-pie-chart>
     `,
   }),
@@ -98,6 +101,7 @@ export const TwoPies: Story = {
         <svg:g ngx-pie [data]="data02" dataKey="value" nameKey="name"
           [innerRadius]="70" [outerRadius]="90" fill="#82ca9d" [label]="true">
         </svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-pie-chart>
     `,
   }),
@@ -126,6 +130,7 @@ export const Interactive: Story = {
         <svg:g ngx-pie [data]="data01" dataKey="value" nameKey="name"
           [outerRadius]="80" fill="#8884d8" [label]="true">
         </svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-pie-chart>
     `,
   }),

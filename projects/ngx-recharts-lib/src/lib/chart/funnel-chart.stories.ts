@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { FunnelChartComponent } from './funnel-chart.component';
 import { FunnelComponent } from '../cartesian/funnel.component';
 import { TooltipService } from '../services/tooltip.service';
@@ -18,7 +19,7 @@ const meta: Meta<FunnelChartComponent> = {
   component: FunnelChartComponent,
   decorators: [
     moduleMetadata({
-      imports: [FunnelComponent],
+      imports: [TooltipComponent, FunnelComponent],
       providers: [TooltipService, ResponsiveContainerService],
     }),
   ],
@@ -41,6 +42,7 @@ export const Default: Story = {
     template: `
       <ngx-funnel-chart [data]="data" [width]="width" [height]="height">
         <svg:g ngx-funnel [data]="data" dataKey="value" nameKey="name" fill="#8884d8"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-funnel-chart>
     `,
   }),

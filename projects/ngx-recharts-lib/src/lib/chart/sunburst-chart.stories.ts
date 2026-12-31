@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { SunburstChartComponent } from './sunburst-chart.component';
 import { ResponsiveContainerService } from '../services/responsive-container.service';
 

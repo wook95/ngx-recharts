@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { RadarChartComponent } from './radar-chart.component';
 import { RadarComponent } from '../polar/radar.component';
 import { PolarGridComponent } from '../polar/polar-grid.component';
@@ -23,6 +24,7 @@ const meta: Meta<RadarChartComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
+        TooltipComponent,
         RadarComponent,
         PolarGridComponent,
         PolarAngleAxisComponent,
@@ -53,6 +55,7 @@ export const Default: Story = {
         <svg:g ngx-polar-angle-axis dataKey="subject"></svg:g>
         <svg:g ngx-polar-radius-axis></svg:g>
         <svg:g ngx-radar dataKey="A" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-radar-chart>
     `,
   }),
@@ -74,6 +77,7 @@ export const TwoRadars: Story = {
         <svg:g ngx-polar-radius-axis></svg:g>
         <svg:g ngx-radar dataKey="A" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-radar dataKey="B" stroke="#82ca9d" fill="#82ca9d" [fillOpacity]="0.6"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-radar-chart>
     `,
   }),
@@ -83,7 +87,7 @@ export const TwoRadars: Story = {
   },
 };
 
-export const CircleShape: Story = {
+export const WithDots: Story = {
   render: (args) => ({
     props: { ...args, radarData },
     template: `
@@ -93,7 +97,8 @@ export const CircleShape: Story = {
         <svg:g ngx-polar-angle-axis dataKey="subject"></svg:g>
         <svg:g ngx-polar-radius-axis></svg:g>
         <svg:g ngx-radar dataKey="A" stroke="#ff7300" fill="#ff7300" [fillOpacity]="0.5"
-          [dot]="true" shape="circle"></svg:g>
+          [dot]="true"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-radar-chart>
     `,
   }),
@@ -124,6 +129,7 @@ export const Interactive: Story = {
         <svg:g ngx-polar-angle-axis dataKey="subject"></svg:g>
         <svg:g ngx-polar-radius-axis></svg:g>
         <svg:g ngx-radar dataKey="A" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-radar-chart>
     `,
   }),

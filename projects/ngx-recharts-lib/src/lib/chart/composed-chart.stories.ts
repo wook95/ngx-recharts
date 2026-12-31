@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { ComposedChartComponent } from './composed-chart.component';
 import { LineComponent } from '../cartesian/line.component';
 import { BarComponent } from '../cartesian/bar.component';
@@ -29,6 +30,7 @@ const meta: Meta<ComposedChartComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
+        TooltipComponent,
         LineComponent,
         BarComponent,
         AreaComponent,
@@ -69,6 +71,7 @@ export const LineBarArea: Story = {
         <svg:g ngx-area [data]="data" dataKey="amt" type="monotone" fill="#8884d8" stroke="#8884d8" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#82ca9d"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#ff7300"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-composed-chart>
     `,
   }),
@@ -89,6 +92,7 @@ export const BarWithLine: Story = {
         <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#413ea0"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#ff7300" [strokeWidth]="2"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-composed-chart>
     `,
   }),
@@ -120,6 +124,7 @@ export const AreaWithLine: Story = {
         <svg:g ngx-area [data]="data" dataKey="amt" type="monotone" fill="url(#colorAmt)" stroke="#8884d8" [fillOpacity]="1"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#ff7300" [strokeWidth]="2"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="pv" stroke="#82ca9d" [strokeWidth]="2"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-composed-chart>
     `,
   }),
@@ -141,6 +146,7 @@ export const MultipleBarsWithLine: Story = {
         <svg:g ngx-bar [data]="data" dataKey="uv" fill="#8884d8"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#82ca9d"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="amt" stroke="#ff7300" [strokeWidth]="2"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-composed-chart>
     `,
   }),
@@ -163,6 +169,7 @@ export const CleanAPI: Story = {
         <svg:g ngx-area dataKey="amt" type="monotone" fill="#8884d8" stroke="#8884d8" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-bar dataKey="pv" fill="#82ca9d"></svg:g>
         <svg:g ngx-line dataKey="uv" stroke="#ff7300"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-composed-chart>
     `,
   }),
@@ -194,6 +201,7 @@ export const Interactive: Story = {
         <svg:g ngx-area [data]="data" dataKey="amt" type="monotone" fill="#8884d8" stroke="#8884d8" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-bar [data]="data" dataKey="pv" fill="#82ca9d"></svg:g>
         <svg:g ngx-line [data]="data" dataKey="uv" stroke="#ff7300"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-composed-chart>
     `,
   }),

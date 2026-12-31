@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { TooltipComponent } from '../component/tooltip.component';
 import { AreaChartComponent } from './area-chart.component';
 import { AreaComponent } from '../cartesian/area.component';
 import { XAxisComponent } from '../cartesian/x-axis.component';
@@ -26,6 +27,7 @@ const meta: Meta<AreaChartComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
+        TooltipComponent,
         AreaComponent,
         XAxisComponent,
         YAxisComponent,
@@ -61,6 +63,7 @@ export const Default: Story = {
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'area'"></svg:g>
         <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="uv" type="monotone" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-area-chart>
     `,
   }),
@@ -82,6 +85,7 @@ export const StackedAreas: Story = {
         <svg:g ngx-area [data]="data" dataKey="uv" type="monotone" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="pv" type="monotone" stroke="#82ca9d" fill="#82ca9d" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="amt" type="monotone" stroke="#ffc658" fill="#ffc658" [fillOpacity]="0.6"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-area-chart>
     `,
   }),
@@ -116,6 +120,7 @@ export const WithGradient: Story = {
         <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="uv" type="monotone" stroke="#8884d8" fill="url(#colorUv)" [fillOpacity]="1"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="pv" type="monotone" stroke="#82ca9d" fill="url(#colorPv)" [fillOpacity]="1"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-area-chart>
     `,
   }),
@@ -137,6 +142,7 @@ export const CleanAPI: Story = {
         <svg:g ngx-y-axis></svg:g>
         <svg:g ngx-area dataKey="uv" type="monotone" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
         <svg:g ngx-area dataKey="pv" type="monotone" stroke="#82ca9d" fill="#82ca9d" [fillOpacity]="0.6"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-area-chart>
     `,
   }),
@@ -166,6 +172,7 @@ export const Interactive: Story = {
         <svg:g ngx-x-axis [data]="data" dataKey="name" [chartType]="'area'"></svg:g>
         <svg:g ngx-y-axis [data]="data"></svg:g>
         <svg:g ngx-area [data]="data" dataKey="uv" type="monotone" stroke="#8884d8" fill="#8884d8" [fillOpacity]="0.6"></svg:g>
+        <ngx-tooltip></ngx-tooltip>
       </ngx-area-chart>
     `,
   }),

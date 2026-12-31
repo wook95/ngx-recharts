@@ -27,8 +27,7 @@ import { ResponsiveContainerService } from '../services/responsive-container.ser
     }
 
     <!-- Horizontal lines -->
-    @if (horizontal()) { @for (yCoord of computedHorizontalPoints(); track
-    yCoord) {
+    @if (horizontal()) { @for (yCoord of computedHorizontalPoints(); track $index) {
     <svg:line
       class="recharts-cartesian-grid-horizontal"
       [attr.x1]="x()"
@@ -42,7 +41,7 @@ import { ResponsiveContainerService } from '../services/responsive-container.ser
     } }
 
     <!-- Vertical lines -->
-    @if (vertical()) { @for (xCoord of computedVerticalPoints(); track xCoord) {
+    @if (vertical()) { @for (xCoord of computedVerticalPoints(); track $index) {
     <svg:line
       class="recharts-cartesian-grid-vertical"
       [attr.x1]="xCoord"
