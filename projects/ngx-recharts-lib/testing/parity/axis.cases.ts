@@ -1,0 +1,80 @@
+/** Axes and grids: scales, ticks that make room for their texts, and grid lines. See line-chart.cases.ts. */
+export interface AxisParityCase {
+  chart: 'line' | 'bar';
+  layout?: 'horizontal' | 'vertical';
+  width: number;
+  height: number;
+  data: Record<string, any>[];
+  /** Inputs of the axes by their recharts names */
+  xAxis: Record<string, any>;
+  yAxis: Record<string, any>;
+  grid?: Record<string, any>;
+  dataKey?: string;
+}
+
+/** Text sizes decide which ticks are left out, so both sides use the same font */
+export const AXIS_FONT = '16px Arial, sans-serif';
+
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const data = months.map((name, i) => ({
+  name, short: name.slice(0, 1) + i, a: [40, 30, 20, 27, 18, 23, 34, 50, 12, 44, 29, 37][i],
+  big: 10 ** (i % 6), v: [2, 5, 6, 11, 14, 18, 21, 30, 32, 41, 44, 60][i], t: Date.UTC(2024, i, 1),
+}));
+const base: AxisParityCase = {
+  chart: 'line', width: 500, height: 300, data, xAxis: { dataKey: 'name' }, yAxis: {}, grid: {}, dataKey: 'a',
+};
+const x = (xAxis: Record<string, any>, more: Partial<AxisParityCase> = {}): AxisParityCase =>
+  ({ ...base, ...more, xAxis: { dataKey: 'name', ...xAxis } });
+const y = (yAxis: Record<string, any>, more: Partial<AxisParityCase> = {}): AxisParityCase => ({ ...base, ...more, yAxis });
+const numeric = { dataKey: 'v', type: 'number' };
+const down = { layout: 'vertical' as const, xAxis: { type: 'number' } };
+
+export const AXIS_CASES: Record<string, AxisParityCase> = {
+  crowded: base,
+  crowdedBar: { ...base, chart: 'bar' },
+  preserveStart: x({ interval: 'preserveStart' }),
+  preserveStartEnd: x({ interval: 'preserveStartEnd' }),
+  equidistant: x({ interval: 'equidistantPreserveStart' }),
+  everyTick: x({ interval: 0 }),
+  everyThird: x({ interval: 2 }),
+  wideGap: x({ minTickGap: 60 }),
+  narrowChart: x({}, { width: 230 }),
+  wideChart: x({}, { width: 1100 }),
+  reversed: x({ reversed: true }),
+  reversedStart: x({ reversed: true, interval: 'preserveStart' }),
+  formatted: x({ tickFormatter: (value: string) => value.slice(0, 3) }),
+  formattedLong: x({ tickFormatter: (value: string, index: number) => `${index}: ${value} 2024` }),
+  unit: x({ dataKey: 'short', unit: ' of the year' }),
+  angled: x({ angle: -45 }),
+  topAxis: x({ orientation: 'top' }),
+  ownTicks: x({ ticks: ['January', 'June', 'December'] }),
+  numberTicks: x({ ...numeric, ticks: [0, 15, 33, 60] }),
+  numberMany: x({ ...numeric, tickCount: 20 }),
+  numberDomain: x({ ...numeric, domain: ['dataMin', 'dataMax'] }),
+  hiddenX: x({ hide: true }),
+  yMany: y({ tickCount: 30 }),
+  yInterval: y({ tickCount: 9, interval: 1 }),
+  yFixed: y({ domain: [0, 47], tickCount: 6 }),
+  yOwnTicks: y({ ticks: [0, 10, 45] }),
+  yFormatted: y({ tickFormatter: (value: number) => `${value}k` }),
+  yHidden: y({ hide: true }),
+  log: y({ scale: 'log', domain: [1, 100000] }, { dataKey: 'big' }),
+  logAuto: y({ scale: 'log', domain: ['auto', 'auto'] }, { dataKey: 'big' }),
+  sqrt: y({ scale: 'sqrt' }),
+  sqrtBar: y({ scale: 'sqrt' }, { chart: 'bar' }),
+  pow: y({ scale: 'pow' }),
+  linear: y({ scale: 'linear' }),
+  symlog: y({ scale: 'symlog' }, { dataKey: 'big' }),
+  time: x({ dataKey: 't', type: 'number', scale: 'time', domain: ['dataMin', 'dataMax'], tickFormatter: (value: number) => new Date(value).toISOString().slice(5, 10) }),
+  utc: x({ dataKey: 't', type: 'number', scale: 'utc', domain: ['auto', 'auto'], tickFormatter: (value: number) => new Date(value).toISOString().slice(5, 10) }),
+  sqrtX: x({ ...numeric, scale: 'sqrt' }),
+  bandLine: x({ scale: 'band' }),
+  pointLine: x({ scale: 'point' }),
+  vertical: { ...base, ...down, chart: 'bar', yAxis: { dataKey: 'name', type: 'category' } },
+  verticalFlat: { ...base, ...down, chart: 'bar', height: 160, yAxis: { dataKey: 'name', type: 'category' } },
+  verticalLog: { ...base, chart: 'bar', layout: 'vertical', dataKey: 'big', xAxis: { type: 'number', scale: 'log', domain: [1, 100000] }, yAxis: { dataKey: 'name', type: 'category' } },
+  gridOnlyHorizontal: { ...base, grid: { vertical: false } },
+  gridSync: { ...base, chart: 'bar', grid: { syncWithTicks: true } },
+  noDataKeyNumberX: { ...base, xAxis: { type: 'number' } },
+  noDataKeyX: { ...base, xAxis: {} },
+};

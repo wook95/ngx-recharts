@@ -24,6 +24,7 @@ import { CartesianAxisComponent } from './cartesian-axis.component';
       [dataKey]="dataKey()"
       [tick]="tick()"
       [tickCount]="tickCount()"
+      [ticks]="ticks()"
       [tickFormatter]="tickFormatter()"
       [label]="label()"
       [unit]="unit()"
@@ -59,6 +60,8 @@ export class YAxisComponent {
   orientation = input<AxisOrientation>('left');
   tick = input<boolean>(true);
   tickCount = input<number>(5);
+  /** Values to show instead of calculated ones */
+  ticks = input<(string | number)[]>();
   tickFormatter = input<(value: any) => string>();
   label = input<string>();
   unit = input<string>();

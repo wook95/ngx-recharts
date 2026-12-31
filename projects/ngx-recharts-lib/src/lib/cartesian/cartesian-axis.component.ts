@@ -127,6 +127,8 @@ export class CartesianAxisComponent implements OnDestroy {
   type = input<AxisType>('category');
   dataKey = input<string>('name');
   tickCount = input<number>(5);
+  /** Values to show instead of calculated ones */
+  ticksInput = input<(string | number)[]>(undefined, { alias: 'ticks' });
   tickFormatter = input<(value: any) => string>();
   unit = input<string>();
   name = input<string>();

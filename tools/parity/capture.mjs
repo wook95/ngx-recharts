@@ -28,17 +28,18 @@ const { outputFiles } = await esbuild.build({
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
-      import { AreaChart, Area, BarChart, Bar, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea } from 'recharts';
+      import { AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea } from 'recharts';
       import { LINE_CHART_CASES, HOVER_FRACTIONS } from './line-chart.cases';
       import { AREA_CHART_CASES } from './area-chart.cases';
       import { BAR_CHART_CASES } from './bar-chart.cases';
       import { COMPOSED_CHART_CASES } from './composed-chart.cases';
       import { SCATTER_CHART_CASES } from './scatter-chart.cases';
+      import { AXIS_CASES, AXIS_FONT } from './axis.cases';
       import { VERTICAL_LAYOUT_CASES } from './vertical-layout.cases';
       const Probe = () => { (window as any).plot = usePlotArea(); return null; };
       const colors = ['#111111', '#222222', '#333333', '#444444'];
       let root: any;
-      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES), area: Object.keys(AREA_CHART_CASES), composed: Object.keys(COMPOSED_CHART_CASES), scatter: Object.keys(SCATTER_CHART_CASES), vertical: Object.keys(VERTICAL_LAYOUT_CASES) };
+      (window as any).names = { line: Object.keys(LINE_CHART_CASES), bar: Object.keys(BAR_CHART_CASES), area: Object.keys(AREA_CHART_CASES), composed: Object.keys(COMPOSED_CHART_CASES), scatter: Object.keys(SCATTER_CHART_CASES), vertical: Object.keys(VERTICAL_LAYOUT_CASES), axis: Object.keys(AXIS_CASES) };
       (window as any).fractions = HOVER_FRACTIONS;
       const render = (chart: any) => {
         root?.unmount();
@@ -53,6 +54,18 @@ const { outputFiles } = await esbuild.build({
         ...c.xAxes.map((a: any, i: number) => <XAxis key={'x' + i} label={a.label} orientation={a.orientation as any} xAxisId={a.id ?? 0} dataKey={a.dataKey} type={a.type ?? 'category'} hide={a.hide} reversed={a.reversed} padding={a.padding} domain={a.domain} name={a.name} unit={a.unit} />),
         ...c.yAxes.map((a: any, i: number) => <YAxis key={'y' + i} padding={a.padding} label={a.label} yAxisId={a.id ?? 0} type={a.type ?? 'number'} name={a.name} unit={a.unit} dataKey={a.dataKey} orientation={a.orientation as any} domain={a.domain} hide={a.hide} reversed={a.reversed} allowDataOverflow={a.allowDataOverflow} width={a.width} />),
       ];
+      const showAxes = (c: any) => {
+        document.body.style.font = AXIS_FONT;
+        const [Chart, Item]: any[] = c.chart === 'bar' ? [BarChart, Bar] : [LineChart, Line];
+        render(
+          <Chart width={c.width} height={c.height} data={c.data} layout={c.layout}>
+            <CartesianGrid {...c.grid} />
+            <XAxis {...c.xAxis} />
+            <YAxis {...c.yAxis} />
+            <Item dataKey={c.dataKey} isAnimationActive={false} />
+            <Probe />
+          </Chart>);
+      };
       const showLine = (c: any) => render(
           <LineChart width={c.width} height={c.height} margin={c.margin} data={c.data}>
             {axes(c)}
@@ -100,7 +113,8 @@ const { outputFiles } = await esbuild.build({
             <Probe />
           </ScatterChart>);
       (window as any).show = (kind: string, name: string) =>
-        kind === 'vertical' ? showComposed(VERTICAL_LAYOUT_CASES[name], { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart }[VERTICAL_LAYOUT_CASES[name].chart], 'vertical')
+        kind === 'axis' ? showAxes(AXIS_CASES[name])
+        : kind === 'vertical' ? showComposed(VERTICAL_LAYOUT_CASES[name], { bar: BarChart, line: LineChart, area: AreaChart, composed: ComposedChart }[VERTICAL_LAYOUT_CASES[name].chart], 'vertical')
         : kind === 'scatter' ? showScatter(SCATTER_CHART_CASES[name]) : kind === 'composed' ? showComposed(COMPOSED_CHART_CASES[name]) : kind === 'bar' ? showBar(BAR_CHART_CASES[name]) : kind === 'area' ? showArea(AREA_CHART_CASES[name]) : showLine(LINE_CHART_CASES[name]);
       const toValue = (text: string) => (text === '' || isNaN(Number(text)) ? text : Number(text));
       const num = (e: Element, k: string) => Number(e.getAttribute(k));
@@ -114,6 +128,7 @@ const { outputFiles } = await esbuild.build({
       });
       (window as any).measure = () => ({
         plot: (window as any).plot,
+        grid: ['horizontal', 'vertical'].map(d => all(\`.recharts-cartesian-grid-\${d} line\`).map(l => num(l, d === 'vertical' ? 'x1' : 'y1')).sort((a, b) => a - b)),
         xAxes: axis('.recharts-xAxis', 'x2'),
         yAxes: axis('.recharts-yAxis', 'y2'),
         // Bars are paths that may be drawn upwards, the box is what one sees
@@ -152,7 +167,7 @@ const { outputFiles } = await esbuild.build({
 const cdp = process.env.CDP_URL;
 const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'chrome' });
 const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
-const reference = { line: {}, bar: {}, area: {}, composed: {}, scatter: {}, vertical: {} };
+const reference = { line: {}, bar: {}, area: {}, composed: {}, scatter: {}, vertical: {}, axis: {} };
 try {
   const open = async () => {
     const page = await context.newPage();
@@ -166,7 +181,8 @@ try {
     await page.mouse.move(890, 690);
     await page.evaluate(([k, n]) => window.show(k, n), [kind, name]);
     await page.waitForTimeout(80);
-    const { bars, lines, dots, areas, curves, areaDots, symbols, scatterLines, ...still } = await page.evaluate(() => window.measure());
+    const { bars, lines, dots, areas, curves, areaDots, symbols, scatterLines, grid, ...still } = await page.evaluate(() => window.measure());
+    if (kind === 'axis') return { ...still, grid, bars, lines };
     const hover = [];
     // Scatter charts react to their points, all others to the place on their category axis
     const targets = kind === 'scatter' ? symbols.flat()
@@ -197,8 +213,8 @@ try {
 }
 for (const [kind, cases] of Object.entries(reference)) {
   fs.writeFileSync(
-    path.join(parityDir, `${kind === 'vertical' ? 'vertical-layout' : `${kind}-chart`}.reference.ts`),
-    `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${kind === 'vertical' ? 'VERTICAL_LAYOUT' : `${kind.toUpperCase()}_CHART`}_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
+    path.join(parityDir, `${{ vertical: 'vertical-layout', axis: 'axis' }[kind] ?? `${kind}-chart`}.reference.ts`),
+    `// Generated by tools/parity/capture.mjs from recharts 3.3.0. Do not edit.\n/* eslint-disable */\nexport const ${{ vertical: 'VERTICAL_LAYOUT', axis: 'AXIS' }[kind] ?? `${kind.toUpperCase()}_CHART`}_REFERENCE = ${JSON.stringify(cases, null, 1)};\n`,
   );
   console.log(`captured ${Object.keys(cases).length} ${kind} cases`);
 }

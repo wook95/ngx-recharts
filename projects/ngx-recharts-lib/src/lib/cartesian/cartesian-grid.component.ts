@@ -69,6 +69,8 @@ export class CartesianGridComponent {
   y = input<number>(0);
   width = input<number>(0);
   height = input<number>(0);
+  /** Leaves out the lines at the edges of the plot area unless a tick is there */
+  syncWithTicks = input<boolean>(false);
   horizontal = input<boolean>(true);
   vertical = input<boolean>(true);
   horizontalPoints = input<number[]>([]);
