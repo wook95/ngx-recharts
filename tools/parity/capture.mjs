@@ -30,7 +30,7 @@ const { outputFiles } = await esbuild.build({
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
-      import { Brush, LabelList, Legend, AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine, PieChart, Pie, Cell, RadarChart, RadialBarChart, RadialBar, FunnelChart, Funnel, Radar, PolarAngleAxis, PolarRadiusAxis, PolarGrid } from 'recharts';
+      import { Brush, LabelList, Legend, AreaChart, Area, BarChart, Bar, CartesianGrid, ComposedChart, LineChart, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis, Tooltip, usePlotArea, ErrorBar, ReferenceArea, ReferenceDot, ReferenceLine, PieChart, Pie, Cell, RadarChart, RadialBarChart, RadialBar, FunnelChart, Funnel, Treemap, Radar, PolarAngleAxis, PolarRadiusAxis, PolarGrid } from 'recharts';
       import { LINE_CHART_CASES, HOVER_FRACTIONS } from './line-chart.cases';
       import { AREA_CHART_CASES } from './area-chart.cases';
       import { BAR_CHART_CASES } from './bar-chart.cases';
@@ -101,7 +101,7 @@ const { outputFiles } = await esbuild.build({
         const css = document.createElement('style');
         css.textContent = AXIS_CSS;
         document.head.append(css);
-        const Chart: any = { pie: PieChart, radar: RadarChart, 'radial-bar': RadialBarChart, funnel: FunnelChart }[c.chart as string];
+        const Chart: any = { pie: PieChart, radar: RadarChart, 'radial-bar': RadialBarChart, funnel: FunnelChart, treemap: Treemap }[c.chart as string];
         const kinds: any = { Pie, Radar, RadialBar, Funnel, PolarAngleAxis, PolarRadiusAxis, PolarGrid, Tooltip, Legend };
         render(
           <Chart width={c.width} height={c.height} data={c.data} {...c.inputs}>
@@ -119,7 +119,7 @@ const { outputFiles } = await esbuild.build({
           </Chart>);
       };
       // Everything visible of the parts in drawing order: what it is, its box, colors and strokes
-      const partKinds = { funnel: '.recharts-funnel-trapezoid path', radialBackground: '.recharts-radial-bar-background-sector', radialBar: '.recharts-radial-bar-sector', cursorSector: '.recharts-tooltip-cursor.recharts-sector', polarGridLine: '.recharts-polar-grid-angle line', polarGridRing: '.recharts-polar-grid-concentric-polygon, .recharts-polar-grid-concentric-circle', angleLine: '.recharts-polar-angle-axis-line', angleTick: '.recharts-polar-angle-axis-tick-line', radiusLine: '.recharts-polar-radius-axis-line', radarDot: '.recharts-radar-dot', radar: '.recharts-radar-polygon path', pieSector: '.recharts-pie-sector path', pieLabelLine: '.recharts-pie-label-line', brushSlide: '.recharts-brush-slide', brushTraveller: '.recharts-brush-traveller rect', brushGrip: '.recharts-brush-traveller line', brush: '.recharts-brush > rect', referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area-rect', referenceDot: '.recharts-reference-dot-dot', errorBar: '.recharts-errorBar line', cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
+      const partKinds = { treemapNode: '[class*="recharts-treemap-depth"] .recharts-rectangle', treemapArrow: '[class*="recharts-treemap-depth"] .recharts-polygon', funnel: '.recharts-funnel-trapezoid path', radialBackground: '.recharts-radial-bar-background-sector', radialBar: '.recharts-radial-bar-sector', cursorSector: '.recharts-tooltip-cursor.recharts-sector', polarGridLine: '.recharts-polar-grid-angle line', polarGridRing: '.recharts-polar-grid-concentric-polygon, .recharts-polar-grid-concentric-circle', angleLine: '.recharts-polar-angle-axis-line', angleTick: '.recharts-polar-angle-axis-tick-line', radiusLine: '.recharts-polar-radius-axis-line', radarDot: '.recharts-radar-dot', radar: '.recharts-radar-polygon path', pieSector: '.recharts-pie-sector path', pieLabelLine: '.recharts-pie-label-line', brushSlide: '.recharts-brush-slide', brushTraveller: '.recharts-brush-traveller rect', brushGrip: '.recharts-brush-traveller line', brush: '.recharts-brush > rect', referenceLine: '.recharts-reference-line-line', referenceArea: '.recharts-reference-area-rect', referenceDot: '.recharts-reference-dot-dot', errorBar: '.recharts-errorBar line', cursor: '.recharts-tooltip-cursor', background: '.recharts-bar-background-rectangle, .recharts-bar-background-rectangle path', bar: '.recharts-bar-rectangle path', line: '.recharts-line-curve', areaFill: '.recharts-area-area', areaLine: '.recharts-area-curve', dot: '.recharts-line-dot, .recharts-area-dot', activeDot: '.recharts-active-dot circle', symbol: '.recharts-symbols' };
       const parts = () => {
         const svg = document.querySelector('.recharts-wrapper > .recharts-surface')!;
         const origin = svg.getBoundingClientRect();
@@ -144,7 +144,7 @@ const { outputFiles } = await esbuild.build({
           const icon = item.querySelector('svg path, svg line, svg circle, svg rect');
           return { text: text.textContent!.trim(), color: getComputedStyle(text).color, textBox: boxOf(text), icon: boxOf(icon), fill: icon && getComputedStyle(icon).fill, stroke: icon && getComputedStyle(icon).stroke };
         });
-        const labels = Array.from(document.querySelectorAll<SVGTextElement>('.recharts-wrapper > .recharts-surface text.recharts-label, .recharts-wrapper > .recharts-surface text.recharts-pie-label-text, .recharts-wrapper > .recharts-surface text.recharts-radial-bar-label, .recharts-wrapper > .recharts-surface .recharts-polar-angle-axis-tick text, .recharts-wrapper > .recharts-surface .recharts-polar-radius-axis-tick text, .recharts-wrapper > .recharts-surface .recharts-brush-texts text')).map(text => {
+        const labels = Array.from(document.querySelectorAll<SVGTextElement>('.recharts-wrapper > .recharts-surface text.recharts-label, .recharts-wrapper > .recharts-surface text.recharts-pie-label-text, .recharts-wrapper > .recharts-surface [class*="recharts-treemap-depth"] text:not(:empty), .recharts-wrapper > .recharts-surface text.recharts-radial-bar-label, .recharts-wrapper > .recharts-surface .recharts-polar-angle-axis-tick text, .recharts-wrapper > .recharts-surface .recharts-polar-radius-axis-tick text, .recharts-wrapper > .recharts-surface .recharts-brush-texts text')).map(text => {
           const origin = document.querySelector('.recharts-wrapper > .recharts-surface')!.getBoundingClientRect();
           const box = text.getBoundingClientRect();
           return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };

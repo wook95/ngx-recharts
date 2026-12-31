@@ -8,7 +8,7 @@ export interface PolarPart {
 }
 
 export interface PolarParityCase {
-  chart: 'pie' | 'radar' | 'radial-bar' | 'funnel';
+  chart: 'pie' | 'radar' | 'radial-bar' | 'funnel' | 'treemap';
   width: number;
   height: number;
   data?: Record<string, any>[];
@@ -147,7 +147,34 @@ const FUNNEL_CASES: Record<string, PolarParityCase> = {
   funnelTooltipReversed: { ...funnels(funnel({ reversed: true, width: 240 }), TOOLTIP), hover: [[0.5, 0.9], [0.5, 0.4]] },
 };
 
+const files = [
+  { name: 'axis', children: [{ name: 'Axes', size: 1302 }, { name: 'Axis', size: 24593 }, { name: 'AxisGridLine', size: 652 }, { name: 'AxisLabel', size: 636 }, { name: 'CartesianAxes', size: 6703 }] },
+  { name: 'controls', children: [{ name: 'Anchor', size: 2138 }, { name: 'Click', size: 3824 }, { name: 'Control', size: 1353 }, { name: 'Lists', children: [{ name: 'List', size: 4665 }, { name: 'Drag', size: 2649 }] }] },
+  { name: 'data', children: [{ name: 'Data', size: 20544 }, { name: 'Tree', size: 7147 }] },
+  { name: 'events', size: 9000 },
+];
+const numbers = [{ name: 'A', value: 400 }, { name: 'B', value: 300 }, { name: 'C', value: 200 }, { name: 'D', value: 100 }, { name: 'E', value: 50 }];
+const treemap = (inputs: Record<string, any> = {}, ...parts: PolarPart[]): PolarParityCase =>
+  ({ chart: 'treemap', width: 400, height: 300, data: numbers, inputs: { isAnimationActive: false, ...inputs }, parts, hover: [] });
+
+const TREEMAP_CASES: Record<string, PolarParityCase> = {
+  treemap: treemap(),
+  treemapUnsorted: { ...treemap(), data: [numbers[3], numbers[0], numbers[4], numbers[1]] },
+  treemapTall: { ...treemap(), width: 200, height: 400 },
+  treemapDeep: { ...treemap({ dataKey: 'size' }), data: files },
+  treemapNameKey: { ...treemap({ dataKey: 'amount', nameKey: 'title' }), data: [{ title: 'First', amount: 5 }, { title: 'Second', amount: 3 }] },
+  treemapRatio: { ...treemap({ dataKey: 'size', aspectRatio: 4 / 3 }), data: files },
+  treemapFill: { ...treemap({ dataKey: 'size', fill: '#8884d8', stroke: 'red' }), data: files },
+  treemapOwnFill: { ...treemap(), data: numbers.map((row, i) => (i % 2 ? row : { ...row, fill: 'gold' })) },
+  treemapColors: { ...treemap({ dataKey: 'size', colorPanel: ['red', 'green', 'blue'] }), data: files },
+  treemapZero: { ...treemap(), data: [...numbers.slice(0, 2), { name: 'Z', value: 0 }, { name: 'N', value: -5 }] },
+  treemapNest: { ...treemap({ dataKey: 'size', type: 'nest' }), data: files },
+  treemapTooltip: { ...treemap({ dataKey: 'size' }, TOOLTIP), data: files, hover: [[0.1, 0.1], [0.9, 0.9], [0.5, 0.95]] },
+  treemapTooltipFill: { ...treemap({ fill: 'green' }, TOOLTIP), hover: [[0.2, 0.5], [0.95, 0.95]] },
+};
+
 export const POLAR_CASES: Record<string, PolarParityCase> = {
+  ...TREEMAP_CASES,
   ...FUNNEL_CASES,
   ...RADIAL_BAR_CASES,
   ...RADAR_CASES,

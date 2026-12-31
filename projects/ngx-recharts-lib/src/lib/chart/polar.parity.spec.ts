@@ -20,6 +20,10 @@ import { FunnelChartComponent } from './funnel-chart.component';
 import { PieChartComponent } from './pie-chart.component';
 import { RadarChartComponent } from './radar-chart.component';
 import { RadialBarChartComponent } from './radial-bar-chart.component';
+import { TreemapComponent } from './treemap.component';
+
+/** Charts that are their own item have no -chart in their names */
+const tagOf = (chart: string) => `ngx-${chart}${['treemap'].includes(chart) ? '' : '-chart'}`;
 
 const REFERENCE: Record<string, any> = POLAR_REFERENCE;
 
@@ -38,8 +42,8 @@ function hostOf(c: PolarParityCase): Type<unknown> {
 
   @Component({
     standalone: true,
-    imports: [PieChartComponent, PieComponent, RadarChartComponent, RadarComponent, RadialBarChartComponent, RadialBarComponent, FunnelChartComponent, FunnelComponent, PolarAngleAxisComponent, PolarRadiusAxisComponent, PolarGridComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
-    template: `<ngx-${c.chart}-chart [width]="c.width" [height]="c.height" ${c.data ? '[data]="c.data"' : ''} ${bind('$any(c.inputs)', c.inputs)}>${parts.join('\n')}</ngx-${c.chart}-chart>`,
+    imports: [PieChartComponent, PieComponent, RadarChartComponent, RadarComponent, RadialBarChartComponent, RadialBarComponent, FunnelChartComponent, FunnelComponent, TreemapComponent, PolarAngleAxisComponent, PolarRadiusAxisComponent, PolarGridComponent, CellComponent, LabelListComponent, LegendComponent, TooltipComponent],
+    template: `<${tagOf(c.chart)} [width]="c.width" [height]="c.height" ${c.data ? '[data]="c.data"' : ''} ${bind('$any(c.inputs)', c.inputs)}>${parts.join('\n')}</${tagOf(c.chart)}>`,
   })
   class Host { c = c; }
   return Host;
@@ -48,7 +52,7 @@ function hostOf(c: PolarParityCase): Type<unknown> {
 /** With growing angles recharts draws the points two bands away from the ticks of their names. Here they stay on them. */
 const POINTS_ON_TICKS = ['radarTurned', 'angleReversed'];
 
-describe('Polar and funnel parity with recharts 3.3.0', () => {
+describe('Parity of charts without axes with recharts 3.3.0', () => {
   const css = document.createElement('style');
   css.textContent = AXIS_CSS;
   beforeEach(() => document.head.append(css));

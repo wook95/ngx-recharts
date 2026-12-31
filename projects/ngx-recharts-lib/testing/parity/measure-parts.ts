@@ -2,6 +2,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import { expectClose, query, settle, svgOf } from './measure';
 
 const KINDS = {
+  treemapNode: '[class*="recharts-treemap-depth"] .recharts-rectangle', treemapArrow: '[class*="recharts-treemap-depth"] .recharts-polygon',
   funnel: '.recharts-funnel-trapezoid path',
   radialBackground: '.recharts-radial-bar-background-sector', radialBar: '.recharts-radial-bar-sector', cursorSector: '.recharts-tooltip-cursor.recharts-sector',
   polarGridLine: '.recharts-polar-grid-angle line', polarGridRing: '.recharts-polar-grid-concentric-polygon, .recharts-polar-grid-concentric-circle',
@@ -53,7 +54,7 @@ export function expectParts(fixture: ComponentFixture<unknown>, all: any[], what
 export function expectLabels(fixture: ComponentFixture<unknown>, reference: any[] = [], what: string) {
   const svg = svgOf(fixture);
   const origin = svg.getBoundingClientRect();
-  const labels = query(svg, 'text.recharts-label, text.recharts-pie-label-text, text.recharts-radial-bar-label, .recharts-polar-angle-axis-tick text, .recharts-polar-radius-axis-tick text, .recharts-brush-texts text').map(text => {
+  const labels = query(svg, 'text.recharts-label, text.recharts-pie-label-text, [class*="recharts-treemap-depth"] text, text.recharts-radial-bar-label, .recharts-polar-angle-axis-tick text, .recharts-polar-radius-axis-tick text, .recharts-brush-texts text').map(text => {
     const box = text.getBoundingClientRect();
     return { text: text.textContent!.trim(), box: [box.left - origin.left, box.top - origin.top, box.width, box.height], fill: getComputedStyle(text).fill };
   });
