@@ -159,7 +159,6 @@ export class ChartContainerComponent {
     optional: true,
   });
   private axes = inject(CartesianAxisService, { optional: true });
-  private lastMouseMoveTime = 0;
   private currentDataIndex = -1;
 
   // Chart-level event outputs
@@ -387,13 +386,6 @@ export class ChartContainerComponent {
   });
 
   onMouseMove(event: MouseEvent) {
-    // Simple throttling - only process every 16ms (60fps)
-    const now = Date.now();
-    if (now - this.lastMouseMoveTime < 16) {
-      return;
-    }
-    this.lastMouseMoveTime = now;
-
     const rect = this.elementRef.nativeElement.getBoundingClientRect();
     // Calculate mouse position relative to plot area
     let offsetLeft = this.margin().left;

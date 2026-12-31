@@ -88,5 +88,8 @@ export const SCATTER_CHART_CASES: Record<string, ScatterParityCase> = {
   newData: { ...base, scatters: [{ name: 'one', data: second }] },
 };
 
-/** recharts keeps showing the values of the point before once the other scatter has no point with this number */
-export const STALE_RECHARTS_HOVERS: Record<string, number[]> = { mixedData: [3, 4] };
+/**
+ * recharts cuts the number of the hovered point down to the rows of the shorter source
+ * and lists the values of another point. Here the tooltip belongs to the hovered one.
+ */
+export const HOVERS_CUT_BY_RECHARTS: Record<string, number[]> = { mixedData: [3, 4] };

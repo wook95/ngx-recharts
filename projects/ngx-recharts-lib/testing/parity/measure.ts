@@ -151,7 +151,6 @@ export function cursorCenter(d: string): number {
 }
 
 export function useParityEnvironment() {
-  let now = 0;
   const noTransitions = document.createElement('style');
   // Default fonts differ between machines, their line height decides on which side of the pointer the box fits.
   noTransitions.textContent = '* { transition: none !important; } .recharts-default-tooltip { line-height: 18px; }';
@@ -159,10 +158,4 @@ export function useParityEnvironment() {
   // The tooltip box slides to its place, measure where it ends up.
   beforeAll(() => document.head.append(noTransitions));
   afterAll(() => noTransitions.remove());
-
-  beforeEach(() => {
-    // The container ignores mouse moves closer than 16ms apart.
-    now = Date.now();
-    spyOn(Date, 'now').and.callFake(() => (now += 100));
-  });
 }

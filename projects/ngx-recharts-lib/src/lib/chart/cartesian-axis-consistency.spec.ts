@@ -383,6 +383,14 @@ describe('Cartesian charts place values where their axes say', () => {
     expect(num(bars(all)[3], 'y') + heights[3]).toBeCloseTo(num(bars(all)[1], 'y'), 0);
   });
 
+  it('a quick move out of the plot area closes the tooltip', async () => {
+    const { fixture, all } = await render(ComposedHost);
+    hoverAt(all('svg')[0], 300);
+    hoverAt(all('svg')[0], 1);
+    fixture.detectChanges();
+    expect(all('.recharts-cursor').length).toBe(0);
+  });
+
   it('tooltip rows have the color of their item', async () => {
     const { fixture, all } = await render(ComposedHost);
     hoverAt(all('svg')[0], 300);

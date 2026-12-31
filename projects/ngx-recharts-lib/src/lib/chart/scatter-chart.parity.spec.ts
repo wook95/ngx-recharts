@@ -1,7 +1,7 @@
 import { ApplicationRef, Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SCATTER_CHART_CASES, STALE_RECHARTS_HOVERS, ScatterParityCase } from '../../../testing/parity/scatter-chart.cases';
+import { SCATTER_CHART_CASES, HOVERS_CUT_BY_RECHARTS, ScatterParityCase } from '../../../testing/parity/scatter-chart.cases';
 import { SCATTER_CHART_REFERENCE } from '../../../testing/parity/scatter-chart.reference';
 import {
   absolute, expectClose, expectPlotAndAxes, expectTooltipMatches, measureSymbols, pathPoints, query, settle, svgOf,
@@ -128,7 +128,7 @@ describe('ScatterChart parity with recharts 3.3.0', () => {
         it(`${name}: hover`, async () => {
           const fixture = await render(host, name);
           REFERENCE[name].hover.forEach((_: unknown, step: number) => {
-            if (STALE_RECHARTS_HOVERS[name]?.includes(step)) return;
+            if (HOVERS_CUT_BY_RECHARTS[name]?.includes(step)) return;
             hoverSymbol(fixture, name, step);
             expectHoverMatches(fixture, name, step);
           });
