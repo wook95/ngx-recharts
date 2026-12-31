@@ -30,7 +30,7 @@ export interface FunnelSegment {
   fill: string;
   stroke: string;
   value: number;
-  name: string;
+  name?: string;
   /** Row of the segment */
   payload: any;
   /** Color of a cell or row, the labels take it but not the color of the whole funnel */
@@ -284,12 +284,14 @@ export class FunnelComponent implements OnDestroy, LabelListHost {
         stroke: String(look.stroke ?? this.stroke()),
         look,
         value,
-        name: String(row[this.nameKey()] ?? index),
+        name: textOf(row[this.nameKey()]),
         payload: row,
       };
     });
   });
 
   readonly labelEntries = computed<LabelListEntry[]>(() => this.segments().map(({ x, y, upperWidth, height, name, payload, look }) =>
-    ({ ...labelEntry(name, payload, { x, y, width: upperWidth, height }), fill: look?.fill })));
+    ({ ...labelEntry(payload['name'] ?? name, payload, { x, y, width: upperWidth, height }), fill: look?.fill })));
 }
+
+const textOf = (name: unknown) => (name === null || name === undefined ? undefined : String(name));

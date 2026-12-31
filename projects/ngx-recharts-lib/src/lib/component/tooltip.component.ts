@@ -316,7 +316,7 @@ export class TooltipComponent {
         return result[1] || item.name || item.dataKey;
       }
     }
-    return item.name || item.dataKey;
+    return item.name ?? item.dataKey;
   }
 
   getItemValue(item: TooltipPayload): string {

@@ -111,7 +111,7 @@ export class TreemapComponent {
   /** Every node after its parent */
   nodes = computed(() => {
     const root = this.root();
-    if (!root.children.length || root.width <= 0 || root.height <= 0) return [];
+    if (root.width <= 0 || root.height <= 0) return [];
     const flatten = (node: TreemapNode): TreemapNode[] => [node, ...node.children.flatMap(flatten)];
     return this.type() === 'nest' ? [root, ...root.children] : flatten(root);
   });

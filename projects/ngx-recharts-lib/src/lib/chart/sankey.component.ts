@@ -47,7 +47,7 @@ const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
         <svg:g class="recharts-sankey-nodes">
           @for (node of nodes(); track $index) {
             @if (node.width && node.height) {
-              <svg:rect class="recharts-rectangle recharts-sankey-node" [attr.x]="node.x" [attr.y]="node.y" [attr.width]="node.width" [attr.height]="node.height"
+              <svg:path class="recharts-rectangle recharts-sankey-node" [attr.d]="'M' + node.x + ',' + node.y + 'h' + node.width + 'v' + node.height + 'h' + -node.width + 'Z'"
                 [attr.fill]="look(node).fill ?? '#0088fe'" fill-opacity="0.8" [attr.stroke]="look(node).stroke" [attr.stroke-width]="look(node).strokeWidth"
                 (mouseenter)="enterNode($event, node.index)" (mouseleave)="leave(); sankeyMouseLeave.emit(nodeEvent($event, node))" (click)="sankeyClick.emit(nodeEvent($event, node))" />
             }
@@ -131,7 +131,7 @@ export class SankeyComponent {
 
   /** Look of a node, or of all links */
   protected look(node?: SankeyNode): SankeyLook {
-    return node ? { ...(node.row.fill ? { fill: node.row.fill } : {}), ...this.node() } : this.link();
+    return node ? this.node() : this.link();
   }
 
   protected nameOf({ row }: SankeyNode): string {

@@ -171,7 +171,7 @@ export class RadialBarComponent implements OnDestroy, LabelListHost {
         const it = bar();
         return !it || this.hide() ? null : polarToCartesian(this.centerX(), this.centerY(), (it.innerRadius + it.outerRadius) / 2, (it.startAngle + it.endAngle) / 2);
       },
-      payload: () => (bar() ? [{ name: this.name() || this.dataKey(), value: bar().value, dataKey: this.dataKey(), color: this.fill(), payload: bar().payload }] : []),
+      payload: () => (bar() ? [{ name: this.name() || this.dataKey(), value: bar().payload[this.dataKey()], dataKey: this.dataKey(), color: this.fill(), payload: bar().payload }] : []),
     });
   }
 

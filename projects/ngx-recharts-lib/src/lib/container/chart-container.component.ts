@@ -351,14 +351,18 @@ export class ChartContainerComponent {
   });
 
   /** Hovered row of a polar chart, the last one when the data got shorter */
-  private readonly polarIndex = computed(() => Math.min(this.hover()?.index ?? -1, this.rows().length - 1));
+  private readonly polarIndex = computed(() => {
+    const hover = this.hover();
+    return hover ? Math.min(hover.index, this.rows().length - 1) : -1;
+  });
 
   /** Radars and radial bars show the row whose category is closest to the pointer */
   private readonly polarTooltip = computed<TooltipState | null>(() => {
     const hover = this.hover();
+    if (!hover) return null;
     const index = this.polarIndex();
     const row = this.rows()[index];
-    const place = hover?.point && this.polarAxes?.tooltipPlace(index, hover.point.x, hover.point.y);
+    const place = hover.point && this.polarAxes?.tooltipPlace(index, hover.point.x, hover.point.y);
     if (!row || !place) return null;
     return {
       indexIn: () => index,

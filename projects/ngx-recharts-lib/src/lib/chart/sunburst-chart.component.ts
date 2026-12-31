@@ -52,8 +52,10 @@ const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
         <svg:g class="recharts-sunburst">
           @for (sector of sectors(); track $index) {
             <svg:g>
-              <svg:path class="recharts-sector" [attr.d]="sector.path" [attr.fill]="sector.fill" [attr.stroke]="stroke()" [attr.stroke-width]="padding()"
-                (mouseenter)="enter($event, $index)" (mouseleave)="leave($event, sector)" (click)="sunburstClick.emit(eventOf($event, sector))" />
+              @if (sector.path) {
+                <svg:path class="recharts-sector" [attr.d]="sector.path" [attr.fill]="sector.fill" [attr.stroke]="stroke()" [attr.stroke-width]="padding()"
+                  (mouseenter)="enter($event, $index)" (mouseleave)="leave($event, sector)" (click)="sunburstClick.emit(eventOf($event, sector))" />
+              }
               <svg:text ngx-text pointer-events="none" paint-order="stroke fill" textAnchor="middle" verticalAnchor="end" alignment-baseline="middle"
                 [x]="sector.text.x" [y]="sector.text.y" [children]="'' + sector.value" [fill]="textOptions().fill ?? '#808080'"
                 [attr.stroke]="textOptions().stroke" [attr.font-size]="textOptions().fontSize" [attr.font-weight]="textOptions().fontWeight"></svg:text>
@@ -125,7 +127,8 @@ export class SunburstChartComponent {
           {
             row, index, value, fill,
             name: String(row[this.nameKey()] ?? ''),
-            path: sectorPath(innerRadius, innerRadius + thickness, from, to, cx, cy),
+            // Without room outside of the inner radius only the values are left
+            path: thickness > 0 ? sectorPath(innerRadius, innerRadius + thickness, from, to, cx, cy) : '',
             text: at((from + to) / 2),
             start: at(from),
           },
@@ -158,7 +161,7 @@ export class SunburstChartComponent {
       itemId: 'sunburst',
       index: place,
       center: () => sector()?.start ?? null,
-      payload: () => (sector() ? [{ name: sector().name, value: sector().value, dataKey: this.dataKey(), color: this.fill(), payload: sector().row }] : []),
+      payload: () => (sector() ? [{ name: sector().name || undefined, value: sector().value, dataKey: this.dataKey(), color: this.fill(), payload: sector().row }] : []),
     });
     this.sunburstMouseEnter.emit(this.eventOf(event, sector()));
   }

@@ -82,8 +82,6 @@ export class TrapezoidComponent {
     const height = this.height();
 
     if (![x, y, upperWidth, lowerWidth, height].every(Number.isFinite)
-      || upperWidth < 0
-      || lowerWidth < 0
       || height <= 0) {
       return null;
     }
