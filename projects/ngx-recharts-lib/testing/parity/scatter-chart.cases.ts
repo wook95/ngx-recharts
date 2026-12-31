@@ -89,7 +89,7 @@ export const SCATTER_CHART_CASES: Record<string, ScatterParityCase> = {
 };
 
 /**
- * recharts cuts the number of the hovered point down to the rows of the shorter source
+ * recharts cuts the number of the hovered point down to the rows of all scatters with own data
  * and lists the values of another point. Here the tooltip belongs to the hovered one.
  */
 export const HOVERS_CUT_BY_RECHARTS: Record<string, number[]> = { mixedData: [3, 4] };
