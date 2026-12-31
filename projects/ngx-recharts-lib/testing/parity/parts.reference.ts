@@ -6777,6 +6777,476 @@ export const PARTS_REFERENCE = {
    }
   ]
  },
+ "barOutline": {
+  "plot": {
+   "x": 65,
+   "y": 5,
+   "width": 430,
+   "height": 260
+  },
+  "xAxes": [
+   {
+    "line": [
+     65,
+     265,
+     495,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "A",
+      "at": 118.75
+     },
+     {
+      "value": "B",
+      "at": 226.25
+     },
+     {
+      "value": "C",
+      "at": 333.75
+     },
+     {
+      "value": "D",
+      "at": 441.25
+     }
+    ]
+   }
+  ],
+  "yAxes": [
+   {
+    "line": [
+     65,
+     5,
+     65,
+     265
+    ],
+    "ticks": [
+     {
+      "value": "0",
+      "at": 265
+     },
+     {
+      "value": "15",
+      "at": 200
+     },
+     {
+      "value": "30",
+      "at": 135
+     },
+     {
+      "value": "45",
+      "at": 70
+     },
+     {
+      "value": "60",
+      "at": 5
+     }
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "kind": "bar",
+    "box": [
+     75.75,
+     91.66666412353516,
+     41,
+     173.33334350585938
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     183.25,
+     135,
+     41,
+     130
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     290.75,
+     178.3333282470703,
+     41,
+     86.66667175292969
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     398.25,
+     148,
+     41,
+     117
+    ],
+    "fill": "rgb(136, 132, 216)",
+    "stroke": "none",
+    "strokeWidth": "",
+    "strokeDasharray": "",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     120.75,
+     161,
+     41,
+     104
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "rgb(0, 0, 255)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     228.25,
+     208.6666717529297,
+     41,
+     56.33332824707031
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "rgb(0, 0, 255)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     335.75,
+     13.666666984558105,
+     41,
+     251.3333282470703
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "rgb(0, 0, 255)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   },
+   {
+    "kind": "bar",
+    "box": [
+     443.25,
+     96,
+     41,
+     169
+    ],
+    "fill": "rgb(130, 202, 157)",
+    "stroke": "rgb(0, 0, 255)",
+    "strokeWidth": "1px",
+    "strokeDasharray": "none",
+    "opacity": 1
+   }
+  ],
+  "hover": [
+   {
+    "parts": [
+     {
+      "kind": "cursor",
+      "box": [
+       65,
+       5.5,
+       107.5,
+       259
+      ],
+      "fill": "rgb(204, 204, 204)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       75.75,
+       91.66666412353516,
+       41,
+       173
+      ],
+      "fill": "rgb(255, 215, 0)",
+      "stroke": "rgb(255, 0, 0)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       183.25,
+       135,
+       41,
+       130
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       290.75,
+       178.3333282470703,
+       41,
+       86.66667175292969
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       398.25,
+       148,
+       41,
+       117
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       120.75,
+       161,
+       41,
+       104
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "rgb(0, 0, 255)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       228.25,
+       208.6666717529297,
+       41,
+       56.33332824707031
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "rgb(0, 0, 255)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       335.75,
+       13.666666984558105,
+       41,
+       251.3333282470703
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "rgb(0, 0, 255)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       443.25,
+       96,
+       41,
+       169
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "rgb(0, 0, 255)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     }
+    ],
+    "tooltip": {
+     "label": "A",
+     "items": [
+      [
+       "a : 40",
+       "rgb(136, 132, 216)"
+      ],
+      [
+       "b : 24",
+       "rgb(130, 202, 157)"
+      ]
+     ]
+    }
+   },
+   {
+    "parts": [
+     {
+      "kind": "cursor",
+      "box": [
+       280,
+       5.5,
+       107.5,
+       259
+      ],
+      "fill": "rgb(204, 204, 204)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       75.75,
+       91.66666412353516,
+       41,
+       173.33334350585938
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       183.25,
+       135,
+       41,
+       130
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       290.75,
+       178.3333282470703,
+       41,
+       85.99998474121094
+      ],
+      "fill": "rgb(255, 215, 0)",
+      "stroke": "rgb(255, 0, 0)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       398.25,
+       148,
+       41,
+       117
+      ],
+      "fill": "rgb(136, 132, 216)",
+      "stroke": "none",
+      "strokeWidth": "",
+      "strokeDasharray": "",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       120.75,
+       161,
+       41,
+       104
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "rgb(0, 0, 255)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       228.25,
+       208.6666717529297,
+       41,
+       56.33332824707031
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "rgb(0, 0, 255)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       335.75,
+       13.666666984558105,
+       41,
+       251.3333282470703
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "rgb(0, 0, 255)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     },
+     {
+      "kind": "bar",
+      "box": [
+       443.25,
+       96,
+       41,
+       169
+      ],
+      "fill": "rgb(130, 202, 157)",
+      "stroke": "rgb(0, 0, 255)",
+      "strokeWidth": "1px",
+      "strokeDasharray": "none",
+      "opacity": 1
+     }
+    ],
+    "tooltip": {
+     "label": "C",
+     "items": [
+      [
+       "a : 20",
+       "rgb(136, 132, 216)"
+      ],
+      [
+       "b : 58",
+       "rgb(130, 202, 157)"
+      ]
+     ]
+    }
+   }
+  ]
+ },
  "activeBarNotShared": {
   "plot": {
    "x": 65,

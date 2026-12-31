@@ -46,6 +46,7 @@ export const PARTS_CASES: Record<string, PartsParityCase> = {
   notSharedDown: { ...base, ...down, parts: [{ ...TOOLTIP, shared: false }, a, b], hover: [[0.05, 0.08], [0.95, 0.3], [0.05, 0.92]] },
   notSharedStacked: { ...base, parts: [{ ...TOOLTIP, shared: false }, { ...a, stackId: 's' }, { ...b, stackId: 's' }], hover: [[0.12, 0.95], [0.12, 0.4]] },
   activeBar: { ...base, parts: [TOOLTIP, { ...a, activeBar: { fill: 'gold', stroke: 'red', strokeWidth: 2 } }, b] },
+  barOutline: { ...base, parts: [TOOLTIP, { ...a, activeBar: { fill: 'gold', stroke: 'red' } }, { ...b, stroke: 'blue' }] },
   activeBarNotShared: { ...base, parts: [{ ...TOOLTIP, shared: false }, { ...a, activeBar: { fill: 'gold' } }, { ...b, activeBar: { fill: 'pink' } }], hover: [[0.08, 0.9], [0.17, 0.95]] },
   minPointSize: { ...base, parts: [{ ...a, dataKey: 's', minPointSize: 8 }, { ...b, dataKey: 'z', minPointSize: 5 }], hover: [] },
   minPointSizeDown: { ...base, ...down, parts: [{ ...a, dataKey: 's', minPointSize: 8 }, { ...b, dataKey: 'z', minPointSize: 5 }], hover: [] },
